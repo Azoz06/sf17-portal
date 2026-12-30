@@ -1,0 +1,448 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "meta": {
+      "orderCounter": {
+        ".read": true,
+        ".write": "newData.isNumber() && (((!data.exists()) && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+      }
+    },
+
+    "users": {
+      ".indexOn": ["phone"],
+      ".read": "(query.orderByChild === 'phone' && query.equalTo !== null) || (auth != null && (root.child('allowedUids').child(auth.uid).val() === true || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true)",
+        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true)",
+
+        "permissions": {
+          ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true)"
+        }
+      }
+    },
+
+    "directory": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true)",
+      "$uid": {
+        ".validate": "newData.hasChildren(['name'])",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "role": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "leaders": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid === 'SIb1LReAH9QBpSNLmFbOlHKhixH3' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23')",
+      "$uid": {
+        ".validate": "newData.val() === true"
+      }
+    },
+
+    "LeaderData": {
+      ".indexOn": ["createdAt"],
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || auth.uid === 'SIb1LReAH9QBpSNLmFbOlHKhixH3' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23')",
+
+      "$rid": {
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || auth.uid === 'SIb1LReAH9QBpSNLmFbOlHKhixH3' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23')",
+
+        ".write": "((!data.exists()) && newData.hasChildren(['requestId','createdAt','name','email','phone','nationalId','university','college','major','level','studentId','position','committee','status','agreement']) && newData.child('requestId').val() === $rid && newData.child('createdAt').isNumber() && newData.child('agreement').val() === true) || (auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || auth.uid === 'SIb1LReAH9QBpSNLmFbOlHKhixH3' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23'))",
+
+        "requestId": { ".validate": "newData.isString() && newData.val() === $rid" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "name": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "phone": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "nationalId": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "university": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "college": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "major": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "level": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "studentId": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "position": { ".validate": "newData.isString() && (newData.val() === 'قائد' || newData.val() === 'نائب')" },
+        "committee": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "agreement": { ".validate": "newData.val() === true" },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'جديد' || newData.val() === 'تم الاستلام' || newData.val() === 'قيد المراجعة' || newData.val() === 'مقابلة' || newData.val() === 'مقبول' || newData.val() === 'مرفوض' || newData.val() === 'منسحب')"
+        },
+        "notes": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+        "updatedAt": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+        "updatedByUid": { ".validate": "newData.isString()" },
+        "updatedByName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "updatedByEmail": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "finalDecisionAt": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+        "finalEditUsed": { ".validate": "newData.isBoolean()" },
+        "finalEditAt": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+        "finalEditBy": {
+          "uid": { ".validate": "newData.isString()" },
+          "name": { ".validate": "newData.isString() && newData.val().length <= 120" },
+          "email": { ".validate": "newData.isString() && newData.val().length <= 120" },
+          "$other": { ".validate": false }
+        },
+
+        "history": {
+          "$hid": {
+            ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || auth.uid === 'SIb1LReAH9QBpSNLmFbOlHKhixH3' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23')",
+            "to": { ".validate": "newData.isString() && (newData.val() === 'جديد' || newData.val() === 'تم الاستلام' || newData.val() === 'قيد المراجعة' || newData.val() === 'مقابلة' || newData.val() === 'مقبول' || newData.val() === 'مرفوض' || newData.val() === 'منسحب')" },
+            "from": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "at": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+            "byUid": { ".validate": "newData.isString()" },
+            "byName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "byEmail": { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "note": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+            "$other": { ".validate": true }
+          }
+        },
+
+        "$other": { ".validate": false }
+      }
+    },
+
+    "leadersSettings": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || auth.uid === 'mhZawnYRTId7z8VozNhytxuiH2t2' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23')",
+        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || auth.uid === 'mhZawnYRTId7z8VozNhytxuiH2t2' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23')",
+
+        "name": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "role": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "team": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "phone": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "notes": { ".validate": "newData.isString() && newData.val().length <= 240" },
+        "updatedAt": { ".validate": "newData.isNumber()" },
+
+        "$other": { ".validate": false }
+      }
+    },
+
+    "allowedUids": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true)",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".validate": "newData.val() === true"
+      }
+    },
+
+    "members": {
+      ".indexOn": ["leaderUid", "createdAt"],
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || root.child('users').child(auth.uid).child('permissions').child('pages').child('members').val() === true || (query.orderByChild === 'leaderUid' && query.equalTo === auth.uid))",
+      ".write": false,
+
+      "$mid": {
+        ".read": "auth != null && (data.child('leaderUid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || root.child('users').child(auth.uid).child('permissions').child('pages').child('members').val() === true)",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true)",
+
+        "leaderUid": { ".validate": "newData.isString() && newData.val().length > 0" },
+        "leaderName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "name": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "phone": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "team": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "status": { ".validate": "newData.isString() && (newData.val() === 'نشط' || newData.val() === 'غير نشط')" },
+        "notes": { ".validate": "newData.isString() && newData.val().length <= 240" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "createdByUid": { ".validate": "newData.isString()" },
+        "createdByName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+
+        "$other": { ".validate": true }
+      }
+    },
+
+    "projects": {
+      ".indexOn": ["createdAt"],
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || root.child('users').child(auth.uid).child('permissions').child('pages').child('projects').val() === true)",
+
+      "$pid": {
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || root.child('users').child(auth.uid).child('permissions').child('pages').child('projects').val() === true)",
+
+        ".validate": "newData.hasChildren(['title'])",
+
+        "title":         { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+        "date":          { ".validate": "newData.isNumber()" },
+        "details":       { ".validate": "newData.isString() && newData.val().length <= 4000" },
+        "assignedTo":    { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "createdAt":     { ".validate": "newData.isNumber()" },
+        "createdByUid":  { ".validate": "newData.isString()" },
+        "createdByName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "updatedAt":     { ".validate": "newData.isNumber()" },
+        "updatedByUid":  { ".validate": "newData.isString()" },
+        "updatedByName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+
+        "$other": { ".validate": true }
+      }
+    },
+
+    "orders": {
+      ".read": "auth != null",
+      ".indexOn": ["createdAt"],
+      "$orderId": {
+        ".read": "auth != null",
+        "assignedTo": {
+          ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (((!data.exists() || data.val() === null) && newData.val() === auth.uid)))",
+          ".validate": "newData.val() === null || newData.val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin'"
+        },
+        ".write": "(((!data.exists()) && newData.hasChildren(['order_id','name','email','subject','message','agreement','status','createdAt']) && newData.child('order_id').val() === $orderId && newData.child('status').val() === 'new' && newData.child('createdAt').isNumber() && newData.child('agreement').val() === true) || ((auth != null) && data.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || data.child('assignedTo').val() === auth.uid)))"
+      }
+    },
+
+    "orderTokens": {
+      "$token": {
+        ".read": false,
+        ".write": "!data.exists() && newData.hasChildren(['orderId','createdAt','expiresAt']) && newData.child('orderId').isString() && newData.child('createdAt').isNumber() && newData.child('expiresAt').isNumber() && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= (now + 604800000)"
+      }
+    },
+
+    "tokensByOrder": {
+      "$orderId": {
+        ".read": "auth != null",
+        "$token": {
+          ".write": "!data.exists() && newData.val() === true && root.child('orderTokens').child($token).child('orderId').val() === $orderId && root.child('orderTokens').child($token).child('expiresAt').val() > now",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+
+    "publicOrdersByToken": {
+      "$token": {
+        ".read": "true",
+
+        ".write": "((!data.exists()) && newData.hasChildren(['orderId','status','createdAt','expiresAt','name','email','subject','message']) && newData.child('orderId').isString() && newData.child('status').val() === 'new' && newData.child('createdAt').isNumber() && newData.child('expiresAt').isNumber() && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= (now + 604800000)) || ((data.exists()) && (auth != null) && data.child('expiresAt').isNumber() && data.child('expiresAt').val() > now && newData.child('orderId').val() === data.child('orderId').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('expiresAt').val() === data.child('expiresAt').val() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('orders').child(data.child('orderId').val()).child('assignedTo').val() === auth.uid || auth.uid === 'mhZawnYRTId7z8VozNhytxuiH2t2' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23'))",
+
+        "orderId": { ".validate": "newData.isString()" },
+
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'new' || newData.val() === 'review' || newData.val() === 'replied' || newData.val() === 'closed' || newData.val() === 'declined')"
+        },
+
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "expiresAt": { ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= (now + 604800000)" },
+
+        "name": { ".validate": "newData.isString()" },
+        "email": { ".validate": "newData.isString()" },
+        "subject": { ".validate": "newData.isString()" },
+        "message": { ".validate": "newData.isString()" },
+
+        "updatedAt": { ".validate": "newData.isNumber()" },
+        "reviewAt": { ".validate": "newData.isNumber()" },
+        "repliedAt": { ".validate": "newData.isNumber()" },
+        "closedAt": { ".validate": "newData.isNumber()" },
+
+        "statusHistory": { ".validate": true },
+        "finalReply": { ".validate": true },
+
+        "$other": { ".validate": true }
+      }
+    },
+
+    "joinRequests": {
+      ".indexOn": ["createdAt", "phone", "committee", "subTeam", "committee2"],
+
+      ".read": "(query.orderByChild === 'phone' && query.equalTo !== null) || (auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || root.child('users').child(auth.uid).child('permissions').child('pages').child('join').val() === true || (root.child('users').child(auth.uid).child('team').val() !== null && root.child('users').child(auth.uid).child('team').val() !== '' && (query.orderByChild === 'committee' || query.orderByChild === 'subTeam' || query.orderByChild === 'committee2') && query.equalTo === root.child('users').child(auth.uid).child('team').val())))",
+
+      "$rid": {
+
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || (root.child('users').child(auth.uid).child('team').val() !== null && root.child('users').child(auth.uid).child('team').val() !== '' && (root.child('users').child(auth.uid).child('team').val() === data.child('committee').val() || root.child('users').child(auth.uid).child('team').val() === data.child('subTeam').val() || (root.child('users').child(auth.uid).child('team').val() === data.child('committee2').val() && data.child('referredToSecond').val() === true))) || root.child('bookingsByRequest').child($rid).child('employeeUid').val() === auth.uid)",
+
+        ".write": "((!data.exists()) && newData.hasChildren(['requestId','createdAt','name','email','phone','committee','status','agreement']) && newData.child('requestId').val() === $rid && (newData.child('createdAt').isNumber() || newData.child('createdAt').child('.sv').val() === 'timestamp')) || (auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || ((root.child('users').child(auth.uid).child('team').val() !== null && root.child('users').child(auth.uid).child('team').val() !== '' && (root.child('users').child(auth.uid).child('team').val() === data.child('committee').val() || root.child('users').child(auth.uid).child('team').val() === data.child('subTeam').val() || (root.child('users').child(auth.uid).child('team').val() === data.child('committee2').val() && data.child('referredToSecond').val() === true))) && (newData.exists() || (root.child('users').child(auth.uid).child('permissions').child('canDeleteJoin').val() === true && (data.child('status').val() === 'مقبول' || data.child('status').val() === 'مرفوض' || data.child('status').val() === 'منسحب'))))))",
+
+        "requestId": { ".validate": "newData.isString() && newData.val() === $rid" },
+        "createdAt": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+        "name": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "nationalId": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{10}$/)" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "phone": { ".validate": "newData.isString() && newData.val().length <= 20" },
+
+        "committee": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "committee2": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "subTeam": { ".validate": "newData.isString() && newData.val().length <= 80" },
+
+        "major": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "academicLevel": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "universityId": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "isKsu": { ".validate": "newData.isString() && newData.val().length <= 10" },
+        "volunteerExperience": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+        "cvLink": { ".validate": "newData.isString() && newData.val().length <= 500" },
+
+        "committeeAnswers": {
+          ".validate": "newData.hasChildren() || newData.val() === null",
+          "$idx": {
+            ".validate": "newData.hasChildren(['question','answer'])",
+            "question": { ".validate": "newData.isString() && newData.val().length <= 500" },
+            "answer": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "about": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+        "experience": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+        "reason": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+
+        "dataConsent": { ".validate": "newData.isBoolean()" },
+        "leadershipNomination": { ".validate": "newData.isBoolean()" },
+        "agreement": { ".validate": "newData.val() === true" },
+
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'جديد' || newData.val() === 'تم الاستلام' || newData.val() === 'قيد المراجعة' || newData.val() === 'مقابلة' || newData.val() === 'مقبول' || newData.val() === 'مرفوض' || newData.val() === 'منسحب')"
+        },
+        "notes": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+        "updatedAt": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+        "updatedByUid": { ".validate": "newData.isString()" },
+        "updatedByName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "updatedByEmail": { ".validate": "newData.isString() && newData.val().length <= 120" },
+
+        "referredToSecond": { ".validate": "newData.isBoolean()" },
+        "referredAt": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+        "referredFromCommittee": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "referredReason": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+
+        "finalDecisionAt": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+        "finalEditUsed": { ".validate": "newData.isBoolean()" },
+        "finalEditAt": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+
+        "bookingId": {
+          ".write": "newData.isString() || (auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true))",
+          ".validate": "newData.isString()"
+        },
+
+        "history": {
+          "$hid": {
+
+            ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || (root.child('users').child(auth.uid).child('team').val() !== null && root.child('users').child(auth.uid).child('team').val() !== '' && (root.child('users').child(auth.uid).child('team').val() === root.child('joinRequests').child($rid).child('committee').val() || root.child('users').child(auth.uid).child('team').val() === root.child('joinRequests').child($rid).child('subTeam').val() || (root.child('users').child(auth.uid).child('team').val() === root.child('joinRequests').child($rid).child('committee2').val() && root.child('joinRequests').child($rid).child('referredToSecond').val() === true))))",
+
+            "to": {
+              ".validate": "newData.isString() && (newData.val() === 'جديد' || newData.val() === 'تم الاستلام' || newData.val() === 'قيد المراجعة' || newData.val() === 'مقابلة' || newData.val() === 'مقبول' || newData.val() === 'مرفوض' || newData.val() === 'منسحب')"
+            },
+            "from": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "at": { ".validate": "newData.isNumber() || newData.child('.sv').val() === 'timestamp'" },
+            "byUid": { ".validate": "newData.isString()" },
+            "byName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "byEmail": { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "note": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+            "$other": { ".validate": true }
+          }
+        },
+
+        "$other": { ".validate": true }
+      }
+    },
+
+    "bookingsByRequest": {
+      "$rid": {
+        ".write": "((!data.exists()) && newData.hasChildren(['employeeUid','bookingId']) && newData.child('employeeUid').isString() && newData.child('bookingId').isString()) || (auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true)) || (data.exists() && newData.child('bookingId').val() === data.child('bookingId').val() && newData.hasChildren(['employeeUid','bookingId']) && newData.child('employeeUid').isString())",
+        "employeeUid": { ".validate": "newData.isString()" },
+        "bookingId": { ".validate": "newData.isString()" }
+      }
+    },
+
+    "bookings": {
+      ".read": "(query.orderByChild === 'slotKey') || (auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || (query.orderByChild === 'employeeUid' && query.equalTo === auth.uid)))",
+      ".indexOn": ["employeeUid", "slotKey", "requestId"],
+
+      "$bookingId": {
+        ".read": "true",
+
+        ".write": "((!data.exists()) && newData.hasChildren(['requestId','phone','date','time','slotKey','employeeUid','status','createdAt']) && newData.child('status').val() === 'scheduled' && newData.child('createdAt').isNumber()) || (auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || data.child('employeeUid').val() === auth.uid)) || (data.exists() && data.child('status').val() === 'scheduled' && newData.child('status').val() === 'scheduled' && newData.child('requestId').val() === data.child('requestId').val() && newData.child('phone').val() === data.child('phone').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.hasChildren(['requestId','phone','date','time','slotKey','employeeUid','status','createdAt']))",
+
+        "requestId": { ".validate": "newData.isString()" },
+        "phone": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "participantName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "date": { ".validate": "newData.isString()" },
+        "dayKey": { ".validate": "newData.isString()" },
+        "dayLabel": { ".validate": "newData.isString()" },
+        "displayDate": { ".validate": "newData.isString()" },
+        "time": { ".validate": "newData.isString()" },
+        "slotKey": { ".validate": "newData.isString()" },
+        "employeeUid": { ".validate": "newData.isString()" },
+        "employeeName": { ".validate": "newData.isString()" },
+        "status": { ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'scheduled' || newData.val() === 'attended' || newData.val() === 'cancelled')" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "attendedAt": { ".validate": "newData.isNumber()" },
+
+        "$other": { ".validate": false }
+      }
+    },
+
+    "schedule": {
+      ".read": true,
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true)"
+    },
+
+    "transferRequests": {
+      ".read": "auth != null",
+      ".indexOn": ["fromUid"],
+
+      "$reqId": {
+        ".write": "auth != null",
+
+        "bookingId": { ".validate": "newData.isString()" },
+        "fromUid": { ".validate": "newData.isString()" },
+        "fromName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "toUid": { ".validate": "newData.isString()" },
+        "toName": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "status": { ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'rejected')" },
+        "createdAt": { ".validate": "newData.isNumber()" }
+      }
+    },
+
+    "lookups": {
+      "emails": { "$key": { ".read": true, ".write": true } },
+      "phones": { "$key": { ".read": true, ".write": true } },
+      "nationalIds": { "$key": { ".read": true, ".write": true } },
+      "universityIds": { "$key": { ".read": true, ".write": true } }
+    },
+
+    "securityLoginLogs": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true)",
+      "$logId": {
+        ".write": "auth != null && newData.child('uid').val() === auth.uid",
+        "uid": { ".validate": "newData.isString()" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": true }
+      }
+    },
+
+    "adminSettings": {
+      ".read": false,
+      ".write": false,
+
+      "joinStatusGate": {
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('allowedUids').child(auth.uid).val() === true || (root.child('users').child(auth.uid).child('team').val() !== null && root.child('users').child(auth.uid).child('team').val() !== '') || auth.uid === 'mhZawnYRTId7z8VozNhytxuiH2t2' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23')",
+        ".write": "auth != null && (auth.uid === 'mhZawnYRTId7z8VozNhytxuiH2t2' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23')",
+
+        "hint": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999999" },
+        "salt": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80" },
+        "passHash": { ".validate": "newData.isString() && newData.val().matches(/^[0-9a-fA-F]{64}$/)" },
+
+        "$other": { ".validate": false }
+      },
+
+      "$other": { ".validate": false }
+    },
+
+    "config": {
+      "appConfig": {
+        ".read": true,
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || auth.uid === 'mhZawnYRTId7z8VozNhytxuiH2t2' || auth.uid === '2fPJ4kJiCPdnBsSExjaFzmmEkej2' || auth.uid === 'Zz94fkji9rTMm4YmoQlJamFWte23')",
+
+        "sheetsWebAppUrl": { ".validate": "newData.isString() && newData.val().length <= 300" },
+
+        "emailjs": {
+          "enabled": { ".validate": "newData.isBoolean()" },
+          "publicKey": { ".validate": "newData.isString() && newData.val().length <= 120" },
+          "serviceId": { ".validate": "newData.isString() && newData.val().length <= 120" },
+          "templateId": { ".validate": "newData.isString() && newData.val().length <= 120" },
+          "$other": { ".validate": false }
+        },
+
+        "updatedAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
