@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>إنشاء حساب جديد</title>
+
+<!-- Icons & Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer">
+
+<!-- معلومات أساسية -->
+<meta name="description" content="مبادرة ديوان بجامعة الملك سعود - #ديوان_عِنان_الثقافة.">
+<meta name="keywords" content="جامعة الملك سعود, مبادرة ديوان, diwan, ثقافة, عمادة شؤون الطلاب, الشراكة الطلابية, مشاريع, ادب, شعر">
+<meta name="author" content="مبادرة ديوان | Diwan Spp">
+<meta http-equiv="content-language" content="ar">
+
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="/img/icon/Diwan icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/icon/Diwan icon.ico">
+<link rel="shortcut icon" href="/img/icon/Diwan icon.ico">
+
+<!-- Apple Touch Icon -->
+<link rel="apple-touch-icon" sizes="180x180" href="/img/icon/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="مبادرة ديوان | Diwan Spp">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- Open Graph -->
+<meta property="og:title" content="مبادرة ديوان | Diwan Spp">
+<meta property="og:description" content="مبادرة ديوان للثقافة ميدان .">
+<meta property="og:image" content="https://diwanspp.com/img/assist/website cover@4x.png">
+<meta property="og:url" content="https://diwanspp.com">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="مبادرة ديوان | Diwan Spp">
+<meta name="twitter:description" content="انشطة ومشاريع مبادرة ديوان بجامعة الملك سعود.">
+<meta name="twitter:image" content="https://diwanspp.com/img/assist/website cover@4x.png">
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #f0f2f5;
+  margin: 0;
+}
+
+.register-box {
+  background: #fff;
+  padding: 40px;
+  border-radius: 12px;
+  width: 350px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.register-box h1 {
+  margin-bottom: 20px;
+}
+
+.register-box input,
+.register-box button {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.register-box input {
+  text-align: right;
+}
+
+.register-box button {
+  background: #28a745;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-top: 15px;
+}
+
+.register-box button:hover {
+  background: #218838;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="register-box" id="registerBox" style="display:none;">
+
+  <h1>إنشاء حساب جديد</h1>
+
+  <input
+    type="text"
+    id="name"
+    placeholder="الاسم الكامل"
+    required
+  >
+
+  <input
+    type="email"
+    id="email"
+    placeholder="البريد الإلكتروني"
+    required
+  >
+
+  <input
+    type="password"
+    id="password"
+    placeholder="كلمة المرور"
+    required
+  >
+
+  <input
+    type="text"
+    id="position"
+    placeholder="المنصب"
+    required
+  >
+
+  <input
+    type="text"
+    id="team"
+    placeholder="الفريق / اللجنة"
+    required
+  >
+
+  <button id="registerBtn">
+    تسجيل
+  </button>
+
+</div>
+
+<script type="module">
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  set
+} from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
+
+
+// ===============================
+// إعداد Firebase
+// ===============================
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyDyg-Z3Q_I8mAainqEKWZ0khv9NE_mNJWI",
+          authDomain: "reg-sf17-t1.firebaseapp.com",
+          databaseURL: "https://reg-sf17-t1-default-rtdb.firebaseio.com",
+          projectId: "reg-sf17-t1",
+          storageBucket: "reg-sf17-t1.firebasestorage.app",
+          messagingSenderId: "249303181715",
+          appId: "1:249303181715:web:24559a4b267fe17f882066",
+          measurementId: "G-WS7VV1256E"
+        };
+
+
+// تشغيل Firebase
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const database = getDatabase(app);
+
+
+// ===============================
+// حماية الصفحة بكلمة مرور
+// ===============================
+
+(async function passwordProtect() {
+
+  const { value: password } = await Swal.fire({
+
+    title: 'كلمة المرور مطلوبة',
+
+    input: 'password',
+
+    inputLabel: 'الرجاء إدخال كلمة المرور للوصول للصفحة',
+
+    inputPlaceholder: 'كلمة المرور',
+
+    inputAttributes: {
+      autocapitalize: 'off',
+      autocorrect: 'off'
+    },
+
+    allowOutsideClick: false,
+
+    allowEscapeKey: false
+
+  });
+
+
+  const correctPassword = 'diwan1234';
+
+
+  if (password === correctPassword) {
+
+    document.getElementById('registerBox').style.display = 'block';
+
+  } else {
+
+    Swal.fire({
+
+      icon: 'error',
+
+      title: 'كلمة المرور خاطئة',
+
+      text: 'لا يمكنك الوصول للصفحة',
+
+      confirmButtonText: 'حسناً'
+
+    }).then(() => {
+
+      location.reload();
+
+    });
+
+  }
+
+})();
+
+
+// ===============================
+// تسجيل المستخدم
+// ===============================
+
+const registerBtn = document.getElementById('registerBtn');
+
+
+registerBtn.addEventListener('click', async () => {
+
+  // الحصول على البيانات
+
+  const name =
+    document.getElementById('name').value.trim();
+
+  const email =
+    document.getElementById('email').value.trim();
+
+  const password =
+    document.getElementById('password').value;
+
+  const position =
+    document.getElementById('position').value.trim();
+
+  const team =
+    document.getElementById('team').value.trim();
+
+
+  // ===============================
+  // التحقق من الحقول
+  // ===============================
+
+  if (
+    !name ||
+    !email ||
+    !password ||
+    !position ||
+    !team
+  ) {
+
+    Swal.fire({
+
+      icon: 'warning',
+
+      title: 'الرجاء ملء جميع الحقول',
+
+      confirmButtonText: 'حسناً'
+
+    });
+
+    return;
+
+  }
+
+
+  // ===============================
+  // جاري التسجيل
+  // ===============================
+
+  Swal.fire({
+
+    title: 'جاري تسجيل البيانات...',
+
+    allowOutsideClick: false,
+
+    allowEscapeKey: false,
+
+    didOpen: () => {
+
+      Swal.showLoading();
+
+    }
+
+  });
+
+
+  try {
+
+    // ===============================
+    // إنشاء حساب Firebase Authentication
+    // ===============================
+
+    const userCredential =
+      await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+
+    const uid = userCredential.user.uid;
+
+
+    // ===============================
+    // حفظ بيانات المستخدم في RTDB
+    // ===============================
+
+    await set(
+      ref(database, 'users/' + uid),
+      {
+
+        name: name,
+
+        email: email,
+
+        position: position,
+
+        team: team
+
+      }
+    );
+
+
+    // ===============================
+    // نجاح
+    // ===============================
+
+    await Swal.fire({
+
+      icon: 'success',
+
+      title: 'تم التسجيل!',
+
+      text: `مرحباً ${name}`,
+
+      confirmButtonText: 'حسناً'
+
+    });
+
+
+    // ===============================
+    // إعادة تعيين الحقول
+    // ===============================
+
+    document.getElementById('name').value = '';
+
+    document.getElementById('email').value = '';
+
+    document.getElementById('password').value = '';
+
+    document.getElementById('position').value = '';
+
+    document.getElementById('team').value = '';
+
+
+  } catch (error) {
+
+    console.error(error);
+
+
+    // ===============================
+    // رسائل أخطاء Firebase
+    // ===============================
+
+    let errorMessage = error.message;
+
+
+    if (error.code === 'auth/email-already-in-use') {
+
+      errorMessage = 'هذا البريد الإلكتروني مستخدم مسبقاً.';
+
+    }
+
+    else if (error.code === 'auth/invalid-email') {
+
+      errorMessage = 'البريد الإلكتروني غير صحيح.';
+
+    }
+
+    else if (error.code === 'auth/weak-password') {
+
+      errorMessage = 'كلمة المرور ضعيفة. يجب أن تكون أقوى.';
+
+    }
+
+
+    Swal.fire({
+
+      icon: 'error',
+
+      title: 'فشل التسجيل',
+
+      text: errorMessage,
+
+      confirmButtonText: 'حسناً'
+
+    });
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>

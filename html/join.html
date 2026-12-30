@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>انضم إلينا – الملتقى العلمي</title>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Custom font — files live at thmanyahsans/ next to index.html. */
+        @font-face {
+            font-family: 'thmanyahsans';
+            src: url('/thmanyahsans/thmanyahsans-Regular.woff2') format('woff2'),
+                 url('/thmanyahsans/thmanyahsans-Regular.otf') format('opentype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'thmanyahsans';
+            src: url('/thmanyahsans/thmanyahsans-Bold.woff2') format('woff2'),
+                 url('/thmanyahsans/thmanyahsans-Bold.otf') format('opentype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --brand-white:  #FFFFFF;
+            --brand-cyan:   #00D1FF;
+            --brand-blue:   #0084BD;
+            --brand-navy:   #002670;
+            --brand-black:  #000000;
+
+            --diwan-1: var(--brand-blue);
+            --diwan-2: var(--brand-blue);
+            --diwan-3: #E6F8FF;
+            --diwan-4: var(--brand-navy);
+            --diwan-5: var(--brand-navy);
+            --success: #16a34a;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'thmanyahsans', 'IBM Plex Sans Arabic', sans-serif;
+            background: linear-gradient(160deg, var(--brand-navy), var(--brand-blue));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            margin: 0;
+        }
+
+        .form-card {
+            background-color: #fff;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 850px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .logo-wrap { width: 100%; display: flex; align-items: center; justify-content: center; }
+        .logo-wrap img {
+            max-width: 60%; max-height: 60%;
+            width: auto; height: auto; object-fit: contain; margin: 0 auto;
+        }
+
+        /* Stepper */
+        .stepper-container { background: #f9fafb; padding: 1.25rem; border-bottom: 1px solid #edf2f7; }
+        .stepper { display: flex; justify-content: space-between; position: relative; max-width: 400px; margin: 0 auto; }
+        .stepper::before {
+            content: ""; position: absolute; top: 50%; left: 0; right: 0;
+            height: 2px; background: #e2e8f0; transform: translateY(-50%); z-index: 1;
+        }
+        .step-item {
+            position: relative; z-index: 2; width: 32px; height: 32px; border-radius: 50%;
+            background: #fff; border: 2px solid #e2e8f0; display: flex; align-items: center;
+            justify-content: center; font-weight: bold; color: #94a3b8;
+            transition: all 0.3s ease; font-size: 0.875rem;
+        }
+        .step-item.active { border-color: var(--brand-blue); color: var(--brand-blue); background: var(--diwan-3); transform: scale(1.1); }
+        .step-item.completed { background: var(--success); border-color: var(--success); color: #fff; }
+
+        /* Form Steps */
+        .form-step { display: none; }
+        .form-step.active { display: block; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Section blocks inside a step (البيانات الشخصية / الأكاديمية ...) */
+        .field-section { border: 1px solid #e5e7eb; border-radius: 1.25rem; padding: 1.25rem; background: #fff; }
+        .field-section + .field-section { margin-top: 1.25rem; }
+        .field-section-title {
+            display: flex; align-items: center; gap: 8px;
+            color: var(--brand-navy); font-weight: 700; font-size: 0.95rem;
+            padding-bottom: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9;
+        }
+        .field-section-title i { color: var(--brand-blue); }
+
+        /* Selection cards */
+        .option-card {
+            border: 1.5px solid #e5e7eb; transition: all 0.15s ease; cursor: pointer;
+            position: relative; background: #fff;
+        }
+        .option-card:hover { border-color: var(--brand-cyan); }
+        .option-card.selected { border-color: var(--brand-blue); background: var(--diwan-3); }
+        .option-card input[type="radio"], .option-card input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand-blue), var(--brand-navy));
+            color: white; transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-primary:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: #f3f4f6; color: var(--brand-navy); display: flex; align-items: center; justify-content: center; }
+
+        @media (max-width: 640px) {
+            .btn-group { flex-direction: column-reverse; gap: 12px; }
+            .btn-group button { width: 100%; padding: 1rem; }
+        }
+
+        /* Rating */
+        .rating-item {
+            width: 42px; height: 42px; border-radius: 10px; border: 2px solid #e5e7eb;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s; font-weight: bold;
+        }
+        .rating-item.selected { background: var(--brand-blue); color: white; border-color: var(--brand-blue); box-shadow: 0 0 0 2px var(--brand-blue); }
+        .rating-scale { display: flex; justify-content: space-between; max-width: 260px; margin-top: 0.4rem; font-size: 11px; color: #9ca3af; font-weight: 500; }
+
+        /* Consent */
+        .agreement-box {
+            border: 1.5px solid #e5e7eb; border-radius: 1rem; padding: 1rem 1.1rem;
+            display: flex; align-items: flex-start; gap: 10px; background: #fff;
+        }
+        .agreement-box.required { border-color: #fca5a5; background: #fef2f2; }
+        .agreement-box input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--brand-blue); }
+
+        /* Info notes */
+        .helper-note {
+            background: #E6F8FF; border: 1px solid #b9ecff; color: var(--brand-navy);
+            font-size: 0.78rem; font-weight: 600; border-radius: 0.75rem;
+            padding: 0.75rem 1rem; margin-top: 0.5rem; line-height: 1.6;
+        }
+
+        /* Committee / team intro cards */
+        .intro-box {
+            background: linear-gradient(135deg, #E6F8FF, #ffffff);
+            border: 1px solid #b9ecff; border-radius: 1.25rem; padding: 1.1rem 1.25rem; margin-bottom: 1.5rem;
+        }
+        .intro-box h3 { color: var(--brand-navy); font-weight: 700; font-size: 1.05rem; margin-bottom: 0.4rem; }
+        .intro-box p { color: #475569; font-size: 0.8rem; line-height: 1.8; }
+        .intro-box .sub-desc { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #b9ecff; }
+        .intro-box .sub-desc b { color: var(--brand-blue); }
+
+        /* Errors */
+        .has-error input, .has-error textarea, .has-error select, .has-error .rating-container { border-color: var(--danger) !important; }
+        .has-error .option-card { border-color: var(--danger) !important; }
+        .has-error .agreement-box { border-color: var(--danger) !important; }
+        .error-text { color: var(--danger); font-size: 0.8rem; font-weight: 600; margin-top: 0.4rem; display: none; }
+        .has-error .error-text { display: block; }
+
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+
+        html, body, * {
+            font-family: "thmanyahsans", "IBM Plex Sans Arabic", Arial, sans-serif;
+            font-feature-settings: "ss01" 1;
+            -webkit-font-feature-settings: "ss01" 1;
+        }
+
+        /* Only the chosen committee's block — and inside it, only the chosen
+           team's block — is ever displayed. Everything else is display:none,
+           which is also what the validator and the answer collector use to
+           decide what counts (offsetParent === null → ignored). */
+        .committee-questions { display: none; }
+        .committee-questions.active { display: block; }
+        .team-questions { display: none; }
+        .team-questions.active { display: block; }
+        .conditional-block { display: none; }
+        .conditional-block.active { display: block; }
+
+        /* شبكة اختيار الفريق: أعمدة بدل عمود واحد طويل، لتناسب التصميم أفضل */
+        .team-pick-grid{ display:grid; gap:0.65rem; }
+        .team-pick-grid.cols-2{ grid-template-columns: repeat(2, 1fr); }
+        .team-pick-grid.cols-3{ grid-template-columns: repeat(3, 1fr); }
+        @media (max-width: 640px){
+            .team-pick-grid.cols-2, .team-pick-grid.cols-3{ grid-template-columns: 1fr; }
+        }
+
+        /* ✅ أسئلة الفريق أصبحت خطوة مستقلة (خطوة 5) بدل ما تطلع تحت
+           شبكة اختيار الفريق مباشرة — هذا العنوان يوضح أي فريق/قسم هذه الأسئلة له */
+        .team-questions-heading{
+            display:flex; align-items:center; gap:8px;
+            color: var(--brand-blue); font-weight:800; font-size:.85rem;
+            background: #E6F8FF; border:1px solid #b9ecff;
+            border-radius: 999px; padding:6px 14px; margin-bottom:1.1rem; width:fit-content;
+        }
+        .no-extra-questions{
+            text-align:center; color:#64748b; font-weight:700; font-size:.85rem;
+            padding: 1.25rem; border:1px dashed #cbd5e1; border-radius: 1rem; background:#f8fafc;
+        }
+
+        .q-label { display: block; font-weight: 700; font-size: 0.875rem; margin-bottom: 0.5rem; color: #111827; }
+        .q-input { width: 100%; padding: 0.85rem; border: 1px solid #e5e7eb; border-radius: 0.85rem; outline: none; transition: all .2s; font-size: 0.85rem; }
+        .q-input:focus { box-shadow: 0 0 0 2px var(--brand-blue); border-color: var(--brand-blue); }
+        .form-group + .form-group { margin-top: 1.4rem; }
+    </style>
+</head>
+<body>
+
+    <div class="form-card">
+        <!-- Stepper — 5 steps: بيانات / خبرات / اللجنة / أسئلة اللجنة / أسئلة الفريق + الإقرارات -->
+        <div class="stepper-container" id="stepperSection" style="display: none;">
+            <div class="stepper">
+                <div class="step-item active" data-step="1">1</div>
+                <div class="step-item" data-step="2">2</div>
+                <div class="step-item" data-step="3">3</div>
+                <div class="step-item" data-step="4">4</div>
+                <div class="step-item" data-step="5" id="stepDot5">5</div>
+            </div>
+        </div>
+
+        <form id="joinForm" class="p-6 md:p-10" novalidate>
+
+            <!-- ==========================================================
+                 Step 1: البيانات الشخصية + البيانات الأكاديمية (مجمّعة)
+                 ========================================================== -->
+            <div class="form-step active" data-step="1">
+                <div class="text-center space-y-6">
+                    <div class="logo-wrap">
+                        <img src="/img/sf17-logo.png" alt="Logo">
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-[#002670]">الإنضمــام إلى الملتقى العلمي</h1>
+
+                    <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl text-right">
+                        <p class="text-amber-800 text-xs md:text-sm leading-relaxed font-bold">
+                            <i class="fas fa-info-circle ml-1"></i>
+                            تقديم هذا الطلب لا يعني القبول النهائي حيث تخضع جميع الطلبات للمراجعة والتقييم من قبل اللجنة المختصة
+                        </p>
+                    </div>
+
+                    <div class="text-right mt-6">
+
+                        <!-- البيانات الشخصية -->
+                        <div class="field-section">
+                            <div class="field-section-title"><i class="fas fa-user"></i> البيانات الشخصية</div>
+
+                            <div class="form-group" id="group-name">
+                                <label class="q-label">الاسم الثلاثي</label>
+                                <input type="text" id="name" name="name" class="q-input" placeholder="أدخل اسمك الكامل">
+                                <p class="error-text">يرجى إدخال الاسم الثلاثي</p>
+                            </div>
+
+                            <div class="form-group" id="group-phone">
+                                <label class="q-label">رقم الجوال</label>
+                                <input type="tel" id="phone" name="phone" class="q-input" placeholder="05xxxxxxxx">
+                                <p class="error-text">يرجى إدخال رقم جوال صحيح (10 أرقام)</p>
+                            </div>
+
+                            <div class="form-group" id="group-email">
+                                <label class="q-label">البريد الإلكتروني</label>
+                                <input type="email" id="email" name="email" class="q-input" placeholder="example@gmail.com">
+                                <p class="error-text" id="emailErrorText">يرجى إدخال بريد إلكتروني صحيح</p>
+                                <p class="helper-note"><i class="fas fa-circle-info ml-1"></i> يرجى استخدام بريد إلكتروني شخصي (مثل gmail.com أو outlook.com وغيرها) — لا يُقبل البريد الجامعي الرسمي (ksu.edu.sa أو أي صيغة رسمية أخرى).</p>
+                            </div>
+                        </div>
+
+                        <!-- البيانات الأكاديمية -->
+                        <div class="field-section">
+                            <div class="field-section-title"><i class="fas fa-graduation-cap"></i> البيانات الأكاديمية</div>
+
+                            <div class="form-group" id="group-major">
+                                <label class="q-label">التخصص</label>
+                                <input type="text" id="major" name="major" class="q-input" placeholder="أدخل تخصصك">
+                                <p class="error-text">يرجى إدخال التخصص</p>
+                            </div>
+
+                            <div class="form-group" id="group-academicLevel">
+                                <label class="q-label">المستوى الدراسي</label>
+                                <select id="academicLevel" name="academicLevel" class="q-input bg-white">
+                                    <option value="">اختر المستوى الدراسي</option>
+                                    <option value="المستوى الأول">المستوى الأول</option>
+                                    <option value="المستوى الثاني">المستوى الثاني</option>
+                                    <option value="المستوى الثالث">المستوى الثالث</option>
+                                    <option value="المستوى الرابع">المستوى الرابع</option>
+                                    <option value="المستوى الخامس">المستوى الخامس</option>
+                                    <option value="المستوى السادس">المستوى السادس</option>
+                                    <option value="المستوى السابع">المستوى السابع</option>
+                                    <option value="المستوى الثامن">المستوى الثامن</option>
+                                    <option value="مستوى دراسات عليا">دراسات عليا</option>
+                                    <option value="خريج">خريج</option>
+                                </select>
+                                <p class="error-text">يرجى اختيار المستوى الدراسي</p>
+                            </div>
+
+                            <div class="form-group" id="group-universityId">
+                                <label class="q-label">الرقم الجامعي</label>
+                                <input type="text" id="universityId" name="universityId" inputmode="numeric" class="q-input" placeholder="أدخل رقمك الجامعي">
+                                <p class="error-text">يرجى إدخال الرقم الجامعي</p>
+                            </div>
+
+                            <div class="form-group" id="group-isKsu">
+                                <label class="q-label">هل أنت طالب / خريج جامعة الملك سعود؟</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="option-card p-3 rounded-xl flex items-center justify-center gap-2">
+                                        <input type="radio" name="isKsu" value="نعم">
+                                        <span class="text-sm font-bold">نعم</span>
+                                    </label>
+                                    <label class="option-card p-3 rounded-xl flex items-center justify-center gap-2">
+                                        <input type="radio" name="isKsu" value="لا">
+                                        <span class="text-sm font-bold">لا</span>
+                                    </label>
+                                </div>
+                                <p class="error-text">يرجى تحديد الإجابة</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="nextStep(1)" class="btn-primary w-full py-4 rounded-xl text-lg font-bold mt-4 shadow-lg">
+                        ابدأ التقديـــــم <i class="fas fa-arrow-left mr-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==========================================================
+                 Step 2: الخبرات والسيرة الذاتية
+                 ========================================================== -->
+            <div class="form-step" data-step="2">
+                <div class="mb-6 text-right">
+                    <h2 class="text-xl md:text-2xl font-bold text-[#002670]">الخبرات والسيرة الذاتية</h2>
+                    <p class="text-gray-500 text-sm">يرجى تعبئة البيانات التالية</p>
+                </div>
+
+                <div class="field-section text-right">
+                    <div class="field-section-title"><i class="fas fa-briefcase"></i> الخبرة والمرفقات</div>
+
+                    <div class="form-group" id="group-volunteerExperience">
+                        <label class="q-label">هل سبق لك التطوع في الأنشطة اللاصفية؟ زودنا بخبراتك</label>
+                        <textarea id="volunteerExperience" name="volunteerExperience" rows="4" class="q-input" placeholder="اذكر خبراتك التطوعية السابقة إن وجدت"></textarea>
+                    </div>
+
+                    <div class="form-group" id="group-cvLink">
+                        <label class="q-label">السيرة الذاتية <span class="text-gray-400 font-normal">(اختياري)</span></label>
+                        <input type="url" id="cvLink" name="cvLink" class="q-input" placeholder="رابط جوجل درايف لسيرتك الذاتية">
+                        <p class="error-text">الرابط غير صحيح، يجب أن يبدأ بـ http:// أو https://</p>
+                        <p class="helper-note"><i class="fas fa-circle-info ml-1"></i> يرجى رفع السيرة الذاتية على جوجل درايف ولصق الرابط هنا، مع الحرص على ضبط خاصية الوصول بحيث يكون بإمكان أي شخص يملك الرابط الاطّلاع عليها (Anyone with the link).</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-8 btn-group">
+                    <button type="button" onclick="prevStep(2)" class="btn-secondary px-8 py-3 rounded-xl font-bold">السابق</button>
+                    <button type="button" onclick="nextStep(2)" class="btn-primary px-10 py-3 rounded-xl font-bold">التالي</button>
+                </div>
+            </div>
+
+            <!-- ==========================================================
+                 Step 3: اختيار اللجنة
+                 ========================================================== -->
+            <div class="form-step" data-step="3">
+                <div class="mb-6 text-right">
+                    <h2 class="text-xl md:text-2xl font-bold text-[#002670]">اللجنة التي ترغب في الانضمام إليها</h2>
+                    <p class="text-gray-500 text-sm">يرجى اختيار لجنة واحدة فقط</p>
+                </div>
+
+                <div class="form-group" id="group-committee">
+                    <div class="grid grid-cols-1 gap-3 max-h-[55vh] overflow-y-auto pr-1 custom-scroll text-right">
+                        <label class="option-card p-4 rounded-xl">
+                            <input type="radio" name="committee" value="لجنة العلاقات العامة">
+                            <h3 class="font-bold text-[#0084BD] text-sm md:text-base">لجنة العلاقات العامة</h3>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">القلب النابض للتواصل المؤسسي داخل الملتقى العلمي، تعمل على بناء الجسور بين جميع الأطراف المشاركة، ونقل صورة ملتقى علمي متكامل يعكس قيم التميز والإحترافية.</p>
+                        </label>
+                        <label class="option-card p-4 rounded-xl">
+                            <input type="radio" name="committee" value="لجنة التسويق">
+                            <h3 class="font-bold text-[#0084BD] text-sm md:text-base">لجنة التسويق</h3>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">اللجنة المسؤولة عن رسم صورة الملتقى في أذهان الجمهور المستهدف، وصياغة استراتيجيات ترويجية مبتكرة تعزز حضور الملتقى وتجذب المشاركين.</p>
+                        </label>
+                        <label class="option-card p-4 rounded-xl">
+                            <input type="radio" name="committee" value="اللجنة الإعلامية">
+                            <h3 class="font-bold text-[#0084BD] text-sm md:text-base">اللجنة الإعلامية</h3>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">اللجنة المسؤولة عن نقل صورة الملتقى وإبرازه إعلاميًا، من خلال إنتاج محتوى إعلامي دقيق ومؤثر يعكس الإحترافية والجدية. وتتكون من ثلاثة فرق: المحتوى، التصوير والمونتاج، التصميم.</p>
+                        </label>
+                        <label class="option-card p-4 rounded-xl">
+                            <input type="radio" name="committee" value="لجنة التخطيط والتنفيذ">
+                            <h3 class="font-bold text-[#0084BD] text-sm md:text-base">لجنة التخطيط والتنفيذ</h3>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">اللجنة المسؤولة عن ضمان انسيابية العمليات والإعدادات التقنية والمكانية لكل حدث، وتعتبر العمود الفقري لتسيير فعاليات الملتقى.</p>
+                        </label>
+                        <label class="option-card p-4 rounded-xl">
+                            <input type="radio" name="committee" value="لجنة الموارد البشرية">
+                            <h3 class="font-bold text-[#0084BD] text-sm md:text-base">لجنة الموارد البشرية</h3>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">اللجنة المسؤولة عن إدارة كل ما يخص أعضاء الملتقى، مع ضمان تعزيز روح التعاون والتواصل الداخلي ومتابعة مساهماتهم بشكل فعّال.</p>
+                        </label>
+                        <label class="option-card p-4 rounded-xl">
+                            <input type="radio" name="committee" value="لجنة شؤون المشاركين">
+                            <h3 class="font-bold text-[#0084BD] text-sm md:text-base">لجنة شؤون المشاركين</h3>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">تُعنى بإدارة جميع الأمور المتعلقة بالمشاركين والمحكّمين، بدءً من استقبال المشاركات ومراجعتها، وصولًا إلى متابعة استفساراتهم وتسهيل تجربتهم في الملتقى. وتتكون من قسمين: فزّاع، والفرز.</p>
+                        </label>
+                    </div>
+                    <p class="error-text">يرجى اختيار اللجنة التي ترغب في الانضمام إليها</p>
+                </div>
+
+                <div class="flex justify-between mt-8 btn-group">
+                    <button type="button" onclick="prevStep(3)" class="btn-secondary px-8 py-3 rounded-xl font-bold">السابق</button>
+                    <button type="button" onclick="nextStep(3)" class="btn-primary px-10 py-3 rounded-xl font-bold">التالي</button>
+                </div>
+            </div>
+
+            <!-- ==========================================================
+                 Step 4: أسئلة اللجنة المختارة (بدون أسئلة الفريق الفرعية —
+                 تلك انتقلت للخطوة 5 حتى لا تظهر ملتصقة تحت شبكة اختيار الفريق)
+                 ========================================================== -->
+            <div class="form-step" data-step="4">
+                <div class="mb-6 text-right">
+                    <h2 class="text-xl md:text-2xl font-bold text-[#002670]">أسئلة اللجنة</h2>
+                    <p class="text-gray-500 text-sm" id="committeeNameHint">أسئلة خاصة باللجنة التي اخترتها</p>
+                </div>
+
+                <div class="text-right max-h-[65vh] overflow-y-auto px-1 custom-scroll" id="committeeQuestionsContainer">
+
+                    <!-- ===== لجنة العلاقات العامة ===== -->
+                    <div class="committee-questions" data-committee="لجنة العلاقات العامة">
+                        <div class="intro-box">
+                            <h3>لجنة العلاقات العامة</h3>
+                            <p>القلب النابض للتواصل المؤسسي داخل الملتقى العلمي، تعمل على بناء الجسور بين جميع الأطراف المشاركة، ونقل صورة ملتقى علمي متكامل يعكس قيم التميز والإحترافية.</p>
+                            <div class="sub-desc">
+                                <p><b>الدعم المؤسسي:</b> توفير الرعايات لفعاليات الملتقى ودعم باقي الفرق من ناحية التواصل مع الجهات الخارجية.</p>
+                                <p class="mt-2"><b>التواصل الخارجي:</b> التواصل مع الجهات والأشخاص لتقديم ورش العمل وتوفير الرعايات اللازمة لتمكين المشاركين.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">الرغبة المطلوبة</label>
+                            <div class="team-pick-grid cols-2">
+                                <label class="option-card p-3.5 rounded-xl flex items-center gap-3">
+                                    <input type="radio" class="sub-team" name="subTeam_pr" value="الدعم المؤسسي">
+                                    <span class="text-sm font-bold">الدعم المؤسسي</span>
+                                </label>
+                                <label class="option-card p-3.5 rounded-xl flex items-center gap-3">
+                                    <input type="radio" class="sub-team" name="subTeam_pr" value="التواصل الخارجي">
+                                    <span class="text-sm font-bold">التواصل الخارجي</span>
+                                </label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الرغبة</p>
+                        </div>
+
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">هل سبق لك المشاركة في أعمال تطوعية أو تنظيمية؟</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center gap-2">
+                                    <input type="radio" name="pr_volunteered" value="نعم"><span class="text-sm font-bold">نعم</span>
+                                </label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center gap-2">
+                                    <input type="radio" name="pr_volunteered" value="لا"><span class="text-sm font-bold">لا</span>
+                                </label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الإجابة</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">ما هي المهارات التي تمتلكها ويمكن أن تضيفها للجنة العلاقات العامة؟</label>
+                            <textarea rows="3" class="q-input" name="pr_skills"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">لو طلب منك التواصل مع جهة رسمية ولم تحصل على رد بعد عدة محاولات، ماذا ستفعل؟</label>
+                            <textarea rows="3" class="q-input" name="pr_noreply"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">هل لديك خبرة سابقة في التواصل مع جهات حكومية أو أهلية؟ إذا كانت الإجابة نعم، كيف كانت وسيلة التواصل؟</label>
+                            <textarea rows="3" class="q-input" name="pr_govExperience"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                    </div>
+
+                    <!-- ===== لجنة التسويق ===== -->
+                    <div class="committee-questions" data-committee="لجنة التسويق">
+                        <div class="intro-box">
+                            <h3>لجنة التسويق</h3>
+                            <p>اللجنة المسؤولة عن رسم صورة الملتقى في أذهان الجمهور المستهدف، وصياغة استراتيجيات ترويجية مبتكرة تعزز حضور الملتقى وتجذب المشاركين.</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">عَرّف عن نفسك في أسطر قليلة، وما الذي دفعك للانضمام إلى لجنة التسويق في الملتقى العلمي؟</label>
+                            <textarea rows="4" class="q-input" name="mk_intro"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+
+                        <div class="form-group" data-req="rating">
+                            <label class="q-label">كيف تقيّم قدرتك على العمل ضمن فريق والتواصل؟</label>
+                            <div class="flex gap-2.5 rating-container">
+                                <div class="rating-item" onclick="setRating('mk_teamwork', this, 1)">1</div>
+                                <div class="rating-item" onclick="setRating('mk_teamwork', this, 2)">2</div>
+                                <div class="rating-item" onclick="setRating('mk_teamwork', this, 3)">3</div>
+                                <div class="rating-item" onclick="setRating('mk_teamwork', this, 4)">4</div>
+                                <div class="rating-item" onclick="setRating('mk_teamwork', this, 5)">5</div>
+                                <input type="hidden" name="mk_teamwork" id="mk_teamwork">
+                            </div>
+                            <div class="rating-scale"><span>ضعيفة</span><span>ممتازة</span></div>
+                            <p class="error-text">يرجى التقييم</p>
+                        </div>
+
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">ما المنصة التي ترى أنك الأكثر إبداعاً في ابتكار أفكار محتوى تناسب جمهورها؟</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="mk_platform" value="تيك توك"><span class="text-sm font-bold">تيك توك</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="mk_platform" value="إنستغرام"><span class="text-sm font-bold">إنستغرام</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="mk_platform" value="إكس"><span class="text-sm font-bold">إكس</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="mk_platform" value="لينكد إن"><span class="text-sm font-bold">لينكد إن</span></label>
+                            </div>
+                            <p class="error-text">يرجى اختيار منصة</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">اقترح فكرة مبتكرة لمقطع فيديو قصير تخدم الترويج للملتقى العلمي (صياغة الفكرة فقط)</label>
+                            <textarea rows="4" class="q-input" name="mk_videoIdea"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">ما هي الخطوات التي تتبعها لبناء خطة تسويقية بسيطة لحدث أو فعالية معينة؟</label>
+                            <textarea rows="4" class="q-input" name="mk_plan"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                    </div>
+
+                    <!-- ===== اللجنة الإعلامية (ثلاثة فرق — أسئلتها في الخطوة 5) ===== -->
+                    <div class="committee-questions" data-committee="اللجنة الإعلامية">
+                        <div class="intro-box">
+                            <h3>اللجنة الإعلامية</h3>
+                            <p>اللجنة المسؤولة عن نقل صورة الملتقى وإبرازه إعلاميًا، من خلال إنتاج محتوى إعلامي دقيق ومؤثر يعكس الإحترافية والجدية.</p>
+                            <div class="sub-desc">
+                                <p><b>فريق المحتوى:</b> إنتاج المعلومات والمواد المعرفية التي تعكس غنى الملتقى وأهدافه، مع الحفاظ على جودة ودقة كل ما يُقدم للمشاركين والجمهور.</p>
+                                <p class="mt-2"><b>فريق التصوير والمونتاج:</b> توثيق كل لحظة بجودة عالية واحترافية، لنقل تجربة الملتقى بصريًا للجمهور.</p>
+                                <p class="mt-2"><b>فريق التصميم:</b> الجانب البصري للملتقى، حيث تعكس التصاميم الهوية البصرية والرسائل الأساسية للفعاليات بطريقة مبتكرة وجذابة.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">الرغبة المطلوبة</label>
+                            <div class="team-pick-grid cols-3">
+                                <label class="option-card p-3.5 rounded-xl flex items-center gap-3">
+                                    <input type="radio" class="sub-team branch" name="subTeam_media" value="فريق المحتوى"><span class="text-sm font-bold">فريق المحتوى</span>
+                                </label>
+                                <label class="option-card p-3.5 rounded-xl flex items-center gap-3">
+                                    <input type="radio" class="sub-team branch" name="subTeam_media" value="فريق التصوير والمونتاج"><span class="text-sm font-bold">فريق التصوير والمونتاج</span>
+                                </label>
+                                <label class="option-card p-3.5 rounded-xl flex items-center gap-3">
+                                    <input type="radio" class="sub-team branch" name="subTeam_media" value="فريق التصميم"><span class="text-sm font-bold">فريق التصميم</span>
+                                </label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الفريق</p>
+                            <p class="helper-note"><i class="fas fa-circle-info ml-1"></i> بعد اختيار الفريق، اضغط "التالي" لتصلك أسئلة الفريق في الخطوة القادمة.</p>
+                        </div>
+                    </div>
+
+                    <!-- ===== لجنة التخطيط والتنفيذ ===== -->
+                    <div class="committee-questions" data-committee="لجنة التخطيط والتنفيذ">
+                        <div class="intro-box">
+                            <h3>لجنة التخطيط والتنفيذ</h3>
+                            <p>اللجنة المسؤولة عن ضمان انسيابية العمليات والإعدادات التقنية والمكانية لكل حدث، وتعتبر العمود الفقري لتسيير فعاليات الملتقى.</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">لماذا اخترت اللجنة التنفيذية؟</label>
+                            <textarea rows="3" class="q-input" name="ex_why"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">ماذا تعتقد أن يكون دورك داخل اللجنة؟</label>
+                            <textarea rows="3" class="q-input" name="ex_role"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">مكان الإقامة (الحي)</label>
+                            <input type="text" class="q-input" name="ex_district" placeholder="اسم الحي">
+                            <p class="error-text">يرجى إدخال الحي</p>
+                        </div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">كم من الوقت تستطيع/ين تخصيصه للملتقى؟</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ex_hours" value="ساعة - ساعتين"><span class="text-sm font-bold">ساعة - ساعتين</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ex_hours" value="3-5 ساعات"><span class="text-sm font-bold">3-5 ساعات</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ex_hours" value="5-7 ساعات"><span class="text-sm font-bold">5-7 ساعات</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ex_hours" value="أكثر من 7 ساعات"><span class="text-sm font-bold">أكثر من 7 ساعات</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الوقت</p>
+                        </div>
+                        <div class="form-group" data-req="rating">
+                            <label class="q-label">مدى استعدادك لاستلام الرعايات أو حضور فعاليات الملتقى</label>
+                            <div class="flex gap-2.5 rating-container">
+                                <div class="rating-item" onclick="setRating('ex_readiness', this, 1)">1</div>
+                                <div class="rating-item" onclick="setRating('ex_readiness', this, 2)">2</div>
+                                <div class="rating-item" onclick="setRating('ex_readiness', this, 3)">3</div>
+                                <div class="rating-item" onclick="setRating('ex_readiness', this, 4)">4</div>
+                                <div class="rating-item" onclick="setRating('ex_readiness', this, 5)">5</div>
+                                <input type="hidden" name="ex_readiness" id="ex_readiness">
+                            </div>
+                            <div class="rating-scale"><span>غير مستعد/ة</span><span>مستعد/ة</span></div>
+                            <p class="error-text">يرجى التقييم</p>
+                        </div>
+                    </div>
+
+                    <!-- ===== لجنة الموارد البشرية ===== -->
+                    <div class="committee-questions" data-committee="لجنة الموارد البشرية">
+                        <div class="intro-box">
+                            <h3>لجنة الموارد البشرية</h3>
+                            <p>اللجنة المسؤولة عن إدارة كل ما يخص أعضاء الملتقى، مع ضمان تعزيز روح التعاون والتواصل الداخلي ومتابعة مساهماتهم بشكل فعّال.</p>
+                        </div>
+
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">الرغبة المطلوبة</label>
+                            <div class="team-pick-grid cols-2">
+                                <label class="option-card p-3.5 rounded-xl flex items-center gap-3"><input type="radio" class="sub-team" name="subTeam_hr" value="قسم التوثيق"><span class="text-sm font-bold">قسم التوثيق</span></label>
+                                <label class="option-card p-3.5 rounded-xl flex items-center gap-3"><input type="radio" class="sub-team" name="subTeam_hr" value="قسم التحفيز"><span class="text-sm font-bold">قسم التحفيز</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الرغبة</p>
+                        </div>
+
+                        <div class="form-group" data-req="rating">
+                            <label class="q-label">مدى معرفتك بإعداد نماذج قوقل (Google Form)</label>
+                            <div class="flex gap-2.5 rating-container">
+                                <div class="rating-item" onclick="setRating('hr_forms', this, 1)">1</div>
+                                <div class="rating-item" onclick="setRating('hr_forms', this, 2)">2</div>
+                                <div class="rating-item" onclick="setRating('hr_forms', this, 3)">3</div>
+                                <div class="rating-item" onclick="setRating('hr_forms', this, 4)">4</div>
+                                <div class="rating-item" onclick="setRating('hr_forms', this, 5)">5</div>
+                                <input type="hidden" name="hr_forms" id="hr_forms">
+                            </div>
+                            <div class="rating-scale"><span>ضعيفة</span><span>ممتازة</span></div>
+                            <p class="error-text">يرجى التقييم</p>
+                        </div>
+
+                        <div class="form-group" data-req="rating">
+                            <label class="q-label">مدى معرفتك بإعداد الشيت (Google Sheet, Excel)</label>
+                            <div class="flex gap-2.5 rating-container">
+                                <div class="rating-item" onclick="setRating('hr_sheets', this, 1)">1</div>
+                                <div class="rating-item" onclick="setRating('hr_sheets', this, 2)">2</div>
+                                <div class="rating-item" onclick="setRating('hr_sheets', this, 3)">3</div>
+                                <div class="rating-item" onclick="setRating('hr_sheets', this, 4)">4</div>
+                                <div class="rating-item" onclick="setRating('hr_sheets', this, 5)">5</div>
+                                <input type="hidden" name="hr_sheets" id="hr_sheets">
+                            </div>
+                            <div class="rating-scale"><span>ضعيفة</span><span>ممتازة</span></div>
+                            <p class="error-text">يرجى التقييم</p>
+                        </div>
+
+                        <div class="form-group" data-req="rating">
+                            <label class="q-label">مدى تفرغك</label>
+                            <div class="flex gap-2.5 rating-container">
+                                <div class="rating-item" onclick="setRating('hr_availability', this, 1)">1</div>
+                                <div class="rating-item" onclick="setRating('hr_availability', this, 2)">2</div>
+                                <div class="rating-item" onclick="setRating('hr_availability', this, 3)">3</div>
+                                <div class="rating-item" onclick="setRating('hr_availability', this, 4)">4</div>
+                                <div class="rating-item" onclick="setRating('hr_availability', this, 5)">5</div>
+                                <input type="hidden" name="hr_availability" id="hr_availability">
+                            </div>
+                            <div class="rating-scale"><span>غير متفرغ/ة</span><span>متفرغ/ة</span></div>
+                            <p class="error-text">يرجى التقييم</p>
+                        </div>
+
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">في حال تكليفك بمهمة، هل تستطيع/ين الالتزام بتسليم المهمة في الوقت المحدد؟</label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="hr_deadline" value="نعم"><span class="text-sm font-bold">نعم</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="hr_deadline" value="لا"><span class="text-sm font-bold">لا</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="hr_deadline" value="ربما"><span class="text-sm font-bold">ربما</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الإجابة</p>
+                        </div>
+                    </div>
+
+                    <!-- ===== لجنة شؤون المشاركين (قسمان — أسئلتها في الخطوة 5) ===== -->
+                    <div class="committee-questions" data-committee="لجنة شؤون المشاركين">
+                        <div class="intro-box">
+                            <h3>لجنة شؤون المشاركين</h3>
+                            <p>تُعنى بإدارة جميع الأمور المتعلقة بالمشاركين والمحكّمين، بدءًا من استقبال المشاركات ومراجعتها، وصولًا إلى متابعة استفساراتهم وتسهيل تجربتهم في الملتقى.</p>
+                            <div class="sub-desc">
+                                <p><b>قسم فزّاع:</b> المسؤول عن استقبال استفسارات المشاركين والرد الآلي.</p>
+                                <p class="mt-2"><b>قسم الفرز:</b> المعنيّ بمراجعة المشاركات وفرزها وفق المعايير والمتطلبات المعتمدة.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">الرغبة المطلوبة</label>
+                            <div class="team-pick-grid cols-2">
+                                <label class="option-card p-3.5 rounded-xl flex items-center gap-3"><input type="radio" class="sub-team branch" name="subTeam_part" value="قسم فزّاع"><span class="text-sm font-bold">قسم فزّاع</span></label>
+                                <label class="option-card p-3.5 rounded-xl flex items-center gap-3"><input type="radio" class="sub-team branch" name="subTeam_part" value="قسم الفرز"><span class="text-sm font-bold">قسم الفرز</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد القسم</p>
+                            <p class="helper-note"><i class="fas fa-circle-info ml-1"></i> بعد اختيار القسم، اضغط "التالي" لتصلك أسئلة القسم في الخطوة القادمة.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ✅ تظهر فقط للجان بلا فرق فرعية (لا خطوة 5 لها) — الإقرارات
+                     + زر الإرسال يصيران جزءًا من نفس الخطوة 4 بدل خطوة منفصلة فارغة -->
+                <div id="step4FinalActions" style="display:none;">
+                    <div class="space-y-3 mt-6">
+                        <div class="form-group" id="group-dataConsent4">
+                            <label class="agreement-box required">
+                                <input type="checkbox" id="dataConsent4" name="dataConsent4">
+                                <span class="text-sm font-bold text-[#002670]">أقر وأوافق على مشاركة بياناتي المقدمة في هذا النموذج بغرض الفرز والتقييم وغير ذلك من الأغراض المتعلقة بإجراءات الانضمام للملتقى <span class="text-red-500">(إلزامي)</span></span>
+                            </label>
+                            <p class="error-text">يجب الموافقة على هذا الإقرار لإتمام التقديم</p>
+                        </div>
+
+                        <div class="form-group" id="group-leadershipNomination4">
+                            <label class="agreement-box">
+                                <input type="checkbox" id="leadershipNomination4" name="leadershipNomination4">
+                                <span class="text-sm font-medium text-[#002670]">أرغب بترشيح نفسي لتولي القيادة <span style="font-weight: bold;">إذا توفرت الفرصة</span> <span class="text-gray-500 font-normal">(اختياري)</span></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-8 btn-group">
+                    <button type="button" onclick="prevStep(4)" class="btn-secondary px-8 py-3 rounded-xl font-bold">السابق</button>
+                    <button type="button" id="step4ActionBtn" onclick="handleStep4Action()" class="btn-primary px-10 py-3 rounded-xl font-bold">التالي</button>
+                </div>
+            </div>
+
+            <!-- ==========================================================
+                 Step 5: تظهر فقط للجان التي لها فرق فرعية بأسئلة خاصة
+                 (اللجنة الإعلامية / لجنة شؤون المشاركين) — أسئلة الفريق + الإقرارات + الإرسال
+                 ========================================================== -->
+            <div class="form-step" data-step="5">
+                <div class="mb-6 text-right">
+                    <h2 class="text-xl md:text-2xl font-bold text-[#002670]">أسئلة إضافية وإتمام الطلب</h2>
+                    <p class="text-gray-500 text-sm">آخر خطوة قبل إرسال طلبك</p>
+                </div>
+
+                <div class="text-right max-h-[65vh] overflow-y-auto px-1 custom-scroll" id="teamQuestionsContainer">
+
+                    <!-- فريق المحتوى (5 أسئلة) -->
+                    <div class="team-questions" data-committee="اللجنة الإعلامية" data-team="فريق المحتوى">
+                        <div class="team-questions-heading"><i class="fas fa-pen-nib"></i> أسئلة فريق المحتوى</div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">عرّفنا بنفسك، وشاركنا أبرز تجاربك أو مهاراتك التي ترى أنها تؤهلك للانضمام إلى فريق المحتوى</label>
+                            <textarea rows="4" class="q-input" name="mc_intro"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">لماذا ترغب بالانضمام إلى فريق المحتوى في الملتقى العلمي؟</label>
+                            <textarea rows="3" class="q-input" name="mc_why"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">ما المهارة أو الشيء الذي تعتقد أنك ستضيفه للفريق؟</label>
+                            <textarea rows="3" class="q-input" name="mc_addition"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">لديك فعالية قادمة للملتقى، اقترح فكرتين لمحتوى يمكن نشره قبل الفعالية</label>
+                            <textarea rows="4" class="q-input" name="mc_ideas"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">ما مدى قدرتك على الالتزام بمواعيد تسليم المحتوى؟</label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="mc_commitment" value="ممتازة"><span class="text-sm font-bold">ممتازة</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="mc_commitment" value="متوسطة"><span class="text-sm font-bold">متوسطة</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="mc_commitment" value="ضعيفة"><span class="text-sm font-bold">ضعيفة</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الإجابة</p>
+                        </div>
+                    </div>
+
+                    <!-- فريق التصوير والمونتاج (5 أسئلة إلزامية + ملف أعمال اختياري) -->
+                    <div class="team-questions" data-committee="اللجنة الإعلامية" data-team="فريق التصوير والمونتاج">
+                        <div class="team-questions-heading"><i class="fas fa-video"></i> أسئلة فريق التصوير والمونتاج</div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">ما مستوى خبرتك في مجال التصوير والإخراج؟</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ph_level" value="مبتدئ"><span class="text-sm font-bold">مبتدئ</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ph_level" value="متوسط"><span class="text-sm font-bold">متوسط</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ph_level" value="متقدم"><span class="text-sm font-bold">متقدم</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ph_level" value="محترف"><span class="text-sm font-bold">محترف</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد المستوى</p>
+                        </div>
+
+                        <div class="form-group" data-req="checkbox">
+                            <label class="q-label">ما المجالات التي لديك خبرة فيها؟ (يمكن اختيار أكثر من خيار)</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center text-center"><input type="checkbox" name="ph_fields" value="التصوير الفوتوغرافي"><span class="text-[11px] font-bold">التصوير الفوتوغرافي</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center text-center"><input type="checkbox" name="ph_fields" value="تصوير الفيديو"><span class="text-[11px] font-bold">تصوير الفيديو</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center text-center"><input type="checkbox" name="ph_fields" value="الإخراج"><span class="text-[11px] font-bold">الإخراج</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center text-center"><input type="checkbox" name="ph_fields" value="المونتاج"><span class="text-[11px] font-bold">المونتاج</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center text-center"><input type="checkbox" name="ph_fields" value="صناعة المحتوى"><span class="text-[11px] font-bold">صناعة المحتوى</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center text-center"><input type="checkbox" name="ph_fields" value="الإضاءة"><span class="text-[11px] font-bold">الإضاءة</span></label>
+                            </div>
+                            <p class="error-text">يرجى اختيار مجال واحد على الأقل</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">ما برامج المونتاج أو التصميم التي تعرف استخدامها؟ مع ذكر مستوى إتقانك لكل برنامج</label>
+                            <textarea rows="3" class="q-input" name="ph_software"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">لماذا اخترت فريق التصوير والمونتاج تحديدًا، وما الذي تتوقع أن تضيفه للفريق؟</label>
+                            <textarea rows="3" class="q-input" name="ph_why"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">كيف تتعامل مع العمل تحت الضغط والالتزام بمواعيد تسليم المحتوى؟</label>
+                            <textarea rows="3" class="q-input" name="ph_pressure"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="q-label">شاركنا ملف أعمالك <span class="text-gray-400 font-normal">(اختياري)</span></label>
+                            <input type="url" class="q-input optional-url" name="ph_portfolio" placeholder="رابط جوجل درايف لملف أعمالك">
+                            <p class="error-text">الرابط غير صحيح، يجب أن يبدأ بـ http:// أو https://</p>
+                            <p class="helper-note"><i class="fas fa-circle-info ml-1"></i> ارفع ملف أعمالك على جوجل درايف والصق الرابط هنا، مع ضبط الوصول ليكون متاحًا لأي شخص يملك الرابط.</p>
+                        </div>
+                    </div>
+
+                    <!-- فريق التصميم (5 أسئلة) -->
+                    <div class="team-questions" data-committee="اللجنة الإعلامية" data-team="فريق التصميم">
+                        <div class="team-questions-heading"><i class="fas fa-palette"></i> أسئلة فريق التصميم</div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">هل لديك خبرة سابقة في مجال التصميم؟ أخبرنا عنها</label>
+                            <textarea rows="4" class="q-input" name="ds_experience"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">ما هي البرامج التي تجيد استخدامها؟</label>
+                            <textarea rows="3" class="q-input" name="ds_software"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">ما مدى قدرتك على التعامل مع ضغط العمل وتعدد المهام؟</label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ds_pressure" value="ممتازة"><span class="text-sm font-bold">ممتازة</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ds_pressure" value="متوسطة"><span class="text-sm font-bold">متوسطة</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="ds_pressure" value="ضعيفة"><span class="text-sm font-bold">ضعيفة</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الإجابة</p>
+                        </div>
+                        <div class="form-group" data-req="url">
+                            <label class="q-label">شاركنا ملف أعمالك <span class="text-red-500">(إلزامي)</span></label>
+                            <input type="url" class="q-input" name="ds_portfolio" placeholder="رابط جوجل درايف لملف أعمالك">
+                            <p class="error-text">ملف الأعمال إلزامي لفريق التصميم، يرجى إرفاق رابط صحيح</p>
+                            <p class="helper-note"><i class="fas fa-circle-info ml-1"></i> ارفع ملف أعمالك على جوجل درايف والصق الرابط هنا، مع ضبط الوصول ليكون متاحًا لأي شخص يملك الرابط.</p>
+                        </div>
+                        <div class="form-group" data-req="rating">
+                            <label class="q-label">ما مدى تفرغك والتزامك بمهام الفريق؟</label>
+                            <div class="flex gap-2.5 rating-container">
+                                <div class="rating-item" onclick="setRating('ds_availability', this, 1)">1</div>
+                                <div class="rating-item" onclick="setRating('ds_availability', this, 2)">2</div>
+                                <div class="rating-item" onclick="setRating('ds_availability', this, 3)">3</div>
+                                <div class="rating-item" onclick="setRating('ds_availability', this, 4)">4</div>
+                                <div class="rating-item" onclick="setRating('ds_availability', this, 5)">5</div>
+                                <input type="hidden" name="ds_availability" id="ds_availability">
+                            </div>
+                            <div class="rating-scale"><span>غير متفرغ/ة</span><span>متفرغ/ة</span></div>
+                            <p class="error-text">يرجى التقييم</p>
+                        </div>
+                    </div>
+
+                    <!-- قسم فزّاع (5 أسئلة) -->
+                    <div class="team-questions" data-committee="لجنة شؤون المشاركين" data-team="قسم فزّاع">
+                        <div class="team-questions-heading"><i class="fas fa-headset"></i> أسئلة قسم فزّاع</div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">هل لديك معلومات سابقة عن الملتقى العلمي؟ إذا كانت الإجابة لا، هل تستطيع فهم كل ما يتعلق بالملتقى العلمي لمساعدة المشاركين؟</label>
+                            <textarea rows="3" class="q-input" name="fz_knowledge"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">هل لديك القدرة على تخصيص جزء من وقتك في اليوم للرد على الاستفسارات؟</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fz_dailyTime" value="نعم"><span class="text-sm font-bold">نعم</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fz_dailyTime" value="لا"><span class="text-sm font-bold">لا</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الإجابة</p>
+                        </div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">هل لديك الوقت والالتزام الكافي للمشاركة في مهام لجنة المتحدثين؟</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fz_speakersTime" value="نعم"><span class="text-sm font-bold">نعم</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fz_speakersTime" value="لا"><span class="text-sm font-bold">لا</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الإجابة</p>
+                        </div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">ما المهارة التي ترى أنها تميزك ويمكن أن تضيفها للجنة المتحدثين؟</label>
+                            <textarea rows="3" class="q-input" name="fz_skill"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">هل سبق لك تمثيل جهة أو فريق والتحدث باسمه؟ اذكر/ي تجربتك باختصار</label>
+                            <textarea rows="3" class="q-input" name="fz_representation"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                    </div>
+
+                    <!-- قسم الفرز (5 أسئلة أساسية + تفصيل شرطي لا يُحتسب) -->
+                    <div class="team-questions" data-committee="لجنة شؤون المشاركين" data-team="قسم الفرز">
+                        <div class="team-questions-heading"><i class="fas fa-filter"></i> أسئلة قسم الفرز</div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">مدى إتقانك لبرامج تحليل البيانات مثل Microsoft Excel و Google Sheet</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_level" value="مبتدئ"><span class="text-sm font-bold">مبتدئ</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_level" value="متوسط"><span class="text-sm font-bold">متوسط</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_level" value="متقدم"><span class="text-sm font-bold">متقدم</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_level" value="محترف"><span class="text-sm font-bold">محترف</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد المستوى</p>
+                        </div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">هل سبق لك التعامل مع مشاركات البيانات المختلفة؟</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_dataExperience" value="نعم"><span class="text-sm font-bold">نعم</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_dataExperience" value="لا"><span class="text-sm font-bold">لا</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الإجابة</p>
+                        </div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">هل سمحت لك الفرصة بالإشراف على عمل سابق أو برنامج؟</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_supervised" value="نعم" data-reveal="fr_supervisedDetails"><span class="text-sm font-bold">نعم</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_supervised" value="لا" data-reveal="fr_supervisedDetails"><span class="text-sm font-bold">لا</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الإجابة</p>
+                        </div>
+                        <div class="conditional-block" id="fr_supervisedDetails">
+                            <div class="form-group" data-req="text">
+                                <label class="q-label">يرجى ذكر التجربة</label>
+                                <textarea rows="3" class="q-input" name="fr_supervisionDetails"></textarea>
+                                <p class="error-text">يرجى ذكر التجربة</p>
+                            </div>
+                        </div>
+                        <div class="form-group" data-req="radio">
+                            <label class="q-label">هل لديك استعداد للالتزام بتولي الإشراف مستقبلاً؟</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_futureSupervision" value="نعم"><span class="text-sm font-bold">نعم</span></label>
+                                <label class="option-card p-3 rounded-xl flex items-center justify-center"><input type="radio" name="fr_futureSupervision" value="لا"><span class="text-sm font-bold">لا</span></label>
+                            </div>
+                            <p class="error-text">يرجى تحديد الإجابة</p>
+                        </div>
+                        <div class="form-group" data-req="text">
+                            <label class="q-label">كيف تتعامل مع اكتشاف خطأ في بيانات تمت مراجعتها مسبقًا؟</label>
+                            <textarea rows="3" class="q-input" name="fr_errorHandling"></textarea>
+                            <p class="error-text">يرجى الإجابة على هذا السؤال</p>
+                        </div>
+                    </div>
+
+                    <!-- تظهر فقط عندما لا توجد أسئلة فريق إضافية لهذه اللجنة -->
+                    <div class="no-extra-questions" id="noExtraQuestionsMsg">
+                        لا توجد أسئلة إضافية لهذه اللجنة — أكمل الإقرارات أدناه لإرسال طلبك.
+                    </div>
+
+                </div>
+
+                <!-- الإقرارات — مشتركة لكل اللجان -->
+                <div class="space-y-3 mt-6">
+                    <div class="form-group" id="group-dataConsent">
+                        <label class="agreement-box required">
+                            <input type="checkbox" id="dataConsent" name="dataConsent">
+                            <span class="text-sm font-bold text-[#002670]">أقر وأوافق على مشاركة بياناتي المقدمة في هذا النموذج بغرض الفرز والتقييم وغير ذلك من الأغراض المتعلقة بإجراءات الانضمام للملتقى <span class="text-red-500">(إلزامي)</span></span>
+                        </label>
+                        <p class="error-text">يجب الموافقة على هذا الإقرار لإتمام التقديم</p>
+                    </div>
+
+                    <div class="form-group" id="group-leadershipNomination">
+                        <label class="agreement-box">
+                            <input type="checkbox" id="leadershipNomination" name="leadershipNomination">
+                            <span class="text-sm font-medium text-[#002670]">أرغب بترشيح نفسي لتولي القيادة <span style="font-weight: bold;">إذا توفرت الفرصة</span> <span class="text-gray-500 font-normal">(اختياري)</span></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-8 btn-group">
+                    <button type="button" onclick="prevStep(5)" class="btn-secondary px-8 py-3 rounded-xl font-bold">السابق</button>
+                    <button type="submit" id="submitBtn" class="btn-primary px-12 py-3 rounded-xl font-bold text-lg shadow-lg">إرسال الطلب</button>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div id="joinMessage" class="mt-6 text-center hidden p-4 rounded-xl font-bold text-sm leading-relaxed"></div>
+            <input type="hidden" id="reqId">
+        </form>
+    </div>
+
+    <!-- ✅ Firebase Configuration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+        import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+            const firebaseConfig = {
+                apiKey: "AIzaSyDyg-Z3Q_I8mAainqEKWZ0khv9NE_mNJWI",
+                authDomain: "reg-sf17-t1.firebaseapp.com",
+                databaseURL: "https://reg-sf17-t1-default-rtdb.firebaseio.com",
+                projectId: "reg-sf17-t1",
+                storageBucket: "reg-sf17-t1.firebasestorage.app",
+                messagingSenderId: "249303181715",
+                appId: "1:249303181715:web:24559a4b267fe17f882066",
+                measurementId: "G-WS7VV1256E"
+            };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        window.firebaseDB = { db, ref, set, get };
+    </script>
+
+    <script>
+        // ============================================================
+        // Navigation
+        // ============================================================
+        let currentStep = 1;
+        const LAST_STEP = 5;
+
+        // اللجان الوحيدة التي لها فرق فرعية بأسئلة مستقلة (خطوة 5 فعلية).
+        // أي لجنة أخرى تُرسل طلبها مباشرة من الخطوة 4 بدون المرور بخطوة فارغة.
+        const STEP5_COMMITTEES = new Set(['اللجنة الإعلامية', 'لجنة شؤون المشاركين']);
+        function committeeHasStep5(committee) {
+            return STEP5_COMMITTEES.has(committee);
+        }
+        let CURRENT_HAS_STEP5 = true;
+
+        function isOfficialEmailDomain(email) {
+            const parts = email.toLowerCase().split('@');
+            if (parts.length !== 2) return false;
+            return parts[1].endsWith('.sa');
+        }
+
+        function updateStepper(step) {
+            const stepper = document.getElementById('stepperSection');
+            if (step === 1) {
+                stepper.style.display = 'none';
+            } else {
+                stepper.style.display = 'block';
+                document.querySelectorAll('.step-item').forEach(item => {
+                    const itemStep = parseInt(item.dataset.step);
+                    item.classList.remove('active', 'completed');
+                    if (itemStep === step) item.classList.add('active');
+                    if (itemStep < step) item.classList.add('completed');
+                });
+            }
+        }
+
+        function nextStep(step) {
+            if (validateStep(step)) {
+                document.querySelector(`.form-step[data-step="${step}"]`).classList.remove('active');
+                currentStep = step + 1;
+                document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.add('active');
+                if (currentStep === 5) syncStep5View();
+                updateStepper(currentStep);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function prevStep(step) {
+            document.querySelector(`.form-step[data-step="${step}"]`).classList.remove('active');
+            currentStep = step - 1;
+            document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.add('active');
+            updateStepper(currentStep);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // Committee / team switching
+        // Step 4 shows only the chosen committee's own questions (plus its
+        // team picker when it has one). Step 5 shows only the matching
+        // team-questions block for that same committee+team, if it exists —
+        // that's what makes the team's questions land on their own step
+        // instead of appearing glued under the team-pick grid.
+        // ============================================================
+        function resetBlock(block) {
+            block.querySelectorAll('input, textarea, select').forEach(el => {
+                if (el.type === 'radio' || el.type === 'checkbox') {
+                    el.checked = false;
+                    const card = el.closest('.option-card');
+                    if (card) card.classList.remove('selected');
+                } else {
+                    el.value = '';
+                }
+            });
+            block.querySelectorAll('.rating-item').forEach(r => r.classList.remove('selected'));
+            block.querySelectorAll('.has-error').forEach(g => g.classList.remove('has-error'));
+            block.querySelectorAll('.conditional-block').forEach(b => b.classList.remove('active'));
+        }
+
+        function resetAllTeamQuestions(committeeFilter) {
+            document.querySelectorAll('#teamQuestionsContainer .team-questions').forEach(block => {
+                if (committeeFilter && block.dataset.committee !== committeeFilter) return;
+                resetBlock(block);
+                block.classList.remove('active');
+            });
+            syncNoExtraQuestionsMsg();
+        }
+
+        function showCommitteeQuestions(committeeValue) {
+            document.querySelectorAll('.committee-questions').forEach(block => {
+                const isActive = block.dataset.committee === committeeValue;
+                if (!isActive) resetBlock(block);
+                block.classList.toggle('active', isActive);
+            });
+            // اللجنة تغيّرت بالكامل — أي اختيار فريق سابق لم يعد صالحًا
+            resetAllTeamQuestions();
+            document.getElementById('committeeNameHint').textContent = committeeValue;
+            configureFinalStepFlow(committeeValue);
+        }
+
+        // يقرر إن كانت هذه اللجنة تحتاج خطوة 5 فعلية (فرق فرعية بأسئلة خاصة) أم لا.
+        // في حالة عدم الحاجة: تُخفى نقطة الخطوة 5 من الشريط، ويصبح زر خطوة 4
+        // هو نفسه زر "إرسال الطلب" مع إظهار الإقرارات داخل نفس الخطوة.
+        function configureFinalStepFlow(committeeValue) {
+            const hasStep5 = committeeHasStep5(committeeValue);
+            CURRENT_HAS_STEP5 = hasStep5;
+
+            const stepDot5 = document.getElementById('stepDot5');
+            if (stepDot5) stepDot5.style.display = hasStep5 ? '' : 'none';
+
+            const step4Final = document.getElementById('step4FinalActions');
+            const step4Btn = document.getElementById('step4ActionBtn');
+            if (step4Final) step4Final.style.display = hasStep5 ? 'none' : 'block';
+            if (step4Btn) step4Btn.textContent = hasStep5 ? 'التالي' : 'إرسال الطلب';
+
+            if (!hasStep5) {
+                document.getElementById('dataConsent4').checked = false;
+                document.getElementById('leadershipNomination4').checked = false;
+                document.getElementById('group-dataConsent4').classList.remove('has-error');
+            }
+        }
+
+        function validateStep4Consent() {
+            const grp = document.getElementById('group-dataConsent4');
+            if (!document.getElementById('dataConsent4').checked) {
+                grp.classList.add('has-error');
+                grp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return false;
+            }
+            grp.classList.remove('has-error');
+            return true;
+        }
+
+        // زر خطوة 4: يتصرف حسب اللجنة المختارة — "التالي" لمن له خطوة 5،
+        // أو "إرسال الطلب" مباشرة لمن لا يحتاجها.
+        function handleStep4Action() {
+            if (!validateStep(4)) return;
+            if (CURRENT_HAS_STEP5) {
+                nextStep(4);
+            } else {
+                if (!validateStep4Consent()) return;
+                document.getElementById('joinForm').requestSubmit();
+            }
+        }
+
+        function showTeamQuestions(input) {
+            const committeeBlock = input.closest('.committee-questions');
+            if (!committeeBlock) return;
+            const committeeValue = committeeBlock.dataset.committee;
+            document.querySelectorAll(`#teamQuestionsContainer .team-questions[data-committee="${committeeValue}"]`).forEach(block => {
+                const isActive = block.dataset.team === input.value;
+                if (!isActive) resetBlock(block);
+                block.classList.toggle('active', isActive);
+            });
+            syncNoExtraQuestionsMsg();
+        }
+
+        // يظهر رسالة "لا توجد أسئلة إضافية" فقط عندما لا يوجد أي بلوك فريق نشط
+        function syncNoExtraQuestionsMsg() {
+            const anyActive = !!document.querySelector('#teamQuestionsContainer .team-questions.active');
+            const msg = document.getElementById('noExtraQuestionsMsg');
+            if (msg) msg.style.display = anyActive ? 'none' : 'block';
+        }
+
+        // عند الوصول للخطوة 5: تأكد أن كتلة الفريق الصحيحة (إن وُجدت) ظاهرة
+        function syncStep5View() {
+            const checkedBranch = document.querySelector('#committeeQuestionsContainer .sub-team.branch:checked');
+            if (checkedBranch) showTeamQuestions(checkedBranch);
+            else { resetAllTeamQuestions(); }
+        }
+
+        // ============================================================
+        // Validation
+        // ============================================================
+        function checkGroup(g) {
+            const type = g.dataset.req;
+            if (type === 'radio' || type === 'checkbox') {
+                return g.querySelectorAll('input:checked').length > 0;
+            }
+            if (type === 'rating') {
+                const h = g.querySelector('input[type="hidden"]');
+                return !!(h && h.value);
+            }
+            if (type === 'url') {
+                const el = g.querySelector('input');
+                return /^https?:\/\/.+/i.test(el.value.trim());
+            }
+            const el = g.querySelector('input, textarea, select');
+            return !!el && el.value.trim().length >= 2;
+        }
+
+        // Validates every required group that is actually on screen.
+        // offsetParent === null means the element (or a parent) is display:none,
+        // i.e. it belongs to a committee/team the applicant did not choose.
+        function validateVisibleGroups(scope) {
+            let valid = true;
+            scope.querySelectorAll('.form-group[data-req]').forEach(g => {
+                if (g.offsetParent === null) { g.classList.remove('has-error'); return; }
+                if (checkGroup(g)) g.classList.remove('has-error');
+                else { g.classList.add('has-error'); valid = false; }
+            });
+            // Optional links: only validated when the applicant actually typed something.
+            scope.querySelectorAll('.optional-url').forEach(el => {
+                const g = el.closest('.form-group');
+                if (!g || g.offsetParent === null) return;
+                const v = el.value.trim();
+                if (v && !/^https?:\/\/.+/i.test(v)) { g.classList.add('has-error'); valid = false; }
+                else g.classList.remove('has-error');
+            });
+            return valid;
+        }
+
+        function validateStep(step) {
+            let valid = true;
+            const setError = (id, isError) => {
+                const group = document.getElementById(id);
+                if (isError) { group.classList.add('has-error'); valid = false; }
+                else group.classList.remove('has-error');
+            };
+
+            if (step === 1) {
+                const name = document.getElementById('name').value.trim();
+                const major = document.getElementById('major').value.trim();
+                const academicLevel = document.getElementById('academicLevel').value;
+                const universityId = document.getElementById('universityId').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                const isKsu = document.querySelector('input[name="isKsu"]:checked');
+                const email = document.getElementById('email').value.trim();
+
+                setError('group-name', name.length < 3);
+                setError('group-phone', !phone.match(/^05\d{8}$/));
+                setError('group-major', major.length < 2);
+                setError('group-academicLevel', !academicLevel);
+                setError('group-universityId', universityId.length < 3);
+                setError('group-isKsu', !isKsu);
+
+                const emailErrorText = document.getElementById('emailErrorText');
+                const emailFormatOk = !!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+                if (!emailFormatOk) {
+                    emailErrorText.textContent = 'يرجى إدخال بريد إلكتروني صحيح';
+                    setError('group-email', true);
+                } else if (isOfficialEmailDomain(email)) {
+                    emailErrorText.textContent = 'لا يُقبل البريد الجامعي/الرسمي، يرجى استخدام بريد شخصي (gmail.com، outlook.com، وغيرها)';
+                    setError('group-email', true);
+                } else {
+                    setError('group-email', false);
+                }
+            }
+
+            if (step === 2) {
+                // السيرة الذاتية اختيارية — يتم التحقق من صيغة الرابط فقط إذا تمت تعبئته.
+                const cvLink = document.getElementById('cvLink').value.trim();
+                setError('group-cvLink', !!cvLink && !cvLink.match(/^https?:\/\/.+/i));
+            }
+
+            if (step === 3) {
+                const committee = document.querySelector('input[name="committee"]:checked');
+                setError('group-committee', !committee);
+                if (committee) showCommitteeQuestions(committee.value);
+            }
+
+            if (step === 4) {
+                const scope = document.getElementById('committeeQuestionsContainer');
+                if (!validateVisibleGroups(scope)) valid = false;
+            }
+
+            if (!valid) {
+                const firstError = document.querySelector('.form-step.active .has-error');
+                if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return valid;
+        }
+
+        // ============================================================
+        // Selection interaction — listens to 'change', not 'click'.
+        // A click on a <label> makes the browser fire a second, synthetic click
+        // on its input, which used to make checkbox cards toggle twice and
+        // appear unselected. 'change' fires once per real state change.
+        // ============================================================
+        document.addEventListener('change', function(e) {
+            const input = e.target;
+            if (!(input.matches('input[type="radio"], input[type="checkbox"]'))) return;
+
+            const card = input.closest('.option-card');
+            if (card) {
+                if (input.type === 'radio') {
+                    document.querySelectorAll(`input[name="${input.name}"]`).forEach(i => {
+                        const c = i.closest('.option-card');
+                        if (c) c.classList.toggle('selected', i.checked);
+                    });
+                } else {
+                    card.classList.toggle('selected', input.checked);
+                }
+                const group = card.closest('.form-group');
+                if (group) group.classList.remove('has-error');
+            }
+
+            // اختيار الفريق داخل اللجنة (الإعلامية / شؤون المشاركين) — يجهّز
+            // كتلة أسئلة الفريق في الخطوة 5 مسبقًا بدون إظهارها في الخطوة 4
+            if (input.classList.contains('branch') && input.checked) showTeamQuestions(input);
+
+            // أسئلة تظهر بناءً على إجابة "نعم"
+            if (input.dataset.reveal) {
+                const target = document.getElementById(input.dataset.reveal);
+                if (target) {
+                    const show = input.checked && input.value === 'نعم';
+                    if (!show) resetBlock(target);
+                    target.classList.toggle('active', show);
+                }
+            }
+
+            if (input.id === 'dataConsent') {
+                document.getElementById('group-dataConsent').classList.remove('has-error');
+            }
+        });
+
+        function setRating(name, el, val) {
+            const container = el.parentElement;
+            container.querySelectorAll('.rating-item').forEach(item => item.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById(name).value = val;
+            container.closest('.form-group').classList.remove('has-error');
+        }
+
+        // ============================================================
+        // Submission
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const joinForm = document.getElementById('joinForm');
+            const joinMessage = document.getElementById('joinMessage');
+            const submitBtn = document.getElementById('submitBtn');
+
+            let appConfig = null;
+
+            async function loadAppConfig() {
+                try {
+                    const { db, ref, get } = window.firebaseDB;
+                    const snap = await get(ref(db, 'config/appConfig'));
+                    if (snap.exists()) return snap.val();
+                } catch (ex) { console.warn('Config load failed:', ex); }
+                return null;
+            }
+
+            function showLoading() {
+                joinMessage.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i> جاري إرسال طلب الانضمام';
+                joinMessage.className = 'mt-6 text-center p-4 rounded-xl font-bold block bg-blue-50 text-blue-700 border border-blue-100';
+            }
+
+            function showSuccess() {
+                document.querySelector('.form-card').innerHTML = `
+                    <div class="p-10 md:p-16 text-center space-y-6">
+                        <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-check text-4xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-[#002670]">تم استلام طلبك!</h2>
+                        <p class="text-gray-600 text-lg leading-relaxed">سيتم مراجعة الطلب وسيتم التواصل معك بعد استكمال المراجعة</p>
+                        <button onclick="location.reload()" class="btn-primary w-full md:w-auto px-12 py-3 rounded-xl font-bold shadow-lg mx-auto">إغلاق</button>
+                    </div>
+                `;
+            }
+
+            function showDuplicate(field) {
+                document.querySelector('.form-card').innerHTML = `
+                    <div class="p-10 md:p-16 text-center space-y-6">
+                        <div class="w-24 h-24 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-triangle-exclamation text-4xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-[#0084BD]">تم تسجيل طلبك مسبقًا</h2>
+                        <p class="text-gray-600 text-lg leading-relaxed">
+                        لديك طلب انضمام سابق مسجّل لدينا وهو حاليًا قيد المراجعة. إذا كنت تعتقد أن هذه الرسالة ظهرت بالخطأ يرجى التواصل مع إدارة الملتقى
+                        </p>
+                        <button onclick="location.reload()" class="btn-primary w-full md:w-auto px-12 py-3 rounded-xl font-bold shadow-lg mx-auto">إغلاق</button>
+                    </div>
+                `;
+            }
+
+            function sanitizeKey(value) {
+                return String(value).trim().toLowerCase().replace(/[.#$\[\]/]/g, (ch) => ({
+                    '.': '_dot_', '#': '_hash_', '$': '_dollar_', '[': '_lb_', ']': '_rb_', '/': '_slash_'
+                }[ch]));
+            }
+
+            async function checkDuplicate(payload) {
+                try {
+                    const { db, ref, get } = window.firebaseDB;
+                    const checks = [
+                        { field: 'email', path: `lookups/emails/${sanitizeKey(payload.email)}` },
+                        { field: 'phone', path: `lookups/phones/${sanitizeKey(payload.phone)}` },
+                        { field: 'universityId', path: `lookups/universityIds/${sanitizeKey(payload.universityId)}` }
+                    ];
+                    for (const check of checks) {
+                        const snap = await get(ref(db, check.path));
+                        if (snap.exists()) return check.field;
+                    }
+                    return null;
+                } catch (ex) {
+                    console.warn('Duplicate check failed (continuing without it):', ex);
+                    return null;
+                }
+            }
+
+            async function markAsRegistered(payload) {
+                try {
+                    const { db, ref, set } = window.firebaseDB;
+                    await Promise.all([
+                        set(ref(db, `lookups/emails/${sanitizeKey(payload.email)}`), true),
+                        set(ref(db, `lookups/phones/${sanitizeKey(payload.phone)}`), true),
+                        set(ref(db, `lookups/universityIds/${sanitizeKey(payload.universityId)}`), true)
+                    ]);
+                } catch (ex) {
+                    console.warn('Marking lookups failed (request was still saved):', ex);
+                }
+            }
+
+            function showError(msg) {
+                joinMessage.innerHTML = msg || 'تعذر إرسال الطلب الآن. حاول مرة أخرى لاحقًا';
+                joinMessage.className = 'mt-6 text-center p-4 rounded-xl font-bold block bg-red-50 text-red-700 border border-red-100';
+            }
+
+            async function sendToGoogleSheets(payload) {
+                const url = appConfig?.sheetsWebAppUrl;
+                if (!url) return { skipped: true };
+                try {
+                    const body = new URLSearchParams();
+                    body.set("data", JSON.stringify(payload));
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+                        body,
+                        redirect: "follow"
+                    });
+                    return { ok: response.ok };
+                } catch (ex) { return { ok: false }; }
+            }
+
+            async function sendThankYouEmail(toEmail, toName, committee) {
+                const ej = appConfig?.emailjs;
+                if (!ej || !ej.enabled || !ej.publicKey || !ej.serviceId || !ej.templateId) return;
+                const loadScript = (src) => new Promise((res) => {
+                    const s = document.createElement('script'); s.src = src; s.onload = res; document.head.appendChild(s);
+                });
+                if (!window.emailjs) await loadScript("https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js");
+                emailjs.init(ej.publicKey);
+                const params = {
+                    to_email: toEmail, to_name: toName, committee: committee,
+                    message: `شكرًا لك ${toName} ✅\nتم استلام طلب الانضمام للملتقى العلمي بنجاح.\nسيتم مراجعة الطلب والتواصل معك عند توفر الاحتياج.\nالرجاء انتظار النتيجة.\n`
+                };
+                await emailjs.send(ej.serviceId, ej.templateId, params);
+            }
+
+            // Reads every visible question (from step 4's committee questions AND
+            // step 5's team questions) as {question, answer} pairs, so adding or
+            // editing a question in the HTML needs no JS change.
+            function collectCommitteeAnswers() {
+                const out = [];
+                document.querySelectorAll('#committeeQuestionsContainer .form-group, #teamQuestionsContainer .form-group').forEach(g => {
+                    if (g.offsetParent === null) return;
+
+                    const label = g.querySelector('.q-label');
+                    if (!label) return;
+                    const question = label.textContent.replace(/\s+/g, ' ').trim();
+
+                    let answer = '';
+                    const checked = Array.from(g.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked')).map(i => i.value);
+                    if (checked.length) {
+                        answer = checked.join('، ');
+                    } else {
+                        const hidden = g.querySelector('input[type="hidden"]');
+                        if (hidden) {
+                            answer = hidden.value ? `${hidden.value}/5` : '';
+                        } else {
+                            const el = g.querySelector('textarea, input');
+                            answer = el ? el.value.trim() : '';
+                        }
+                    }
+                    if (answer) out.push({ question, answer });
+                });
+                return out;
+            }
+
+            loadAppConfig().then(cfg => { appConfig = cfg; });
+
+            joinForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                let valid = true;
+                let scopeForScroll = null;
+
+                if (CURRENT_HAS_STEP5) {
+                    const step5 = document.querySelector('.form-step[data-step="5"]');
+                    scopeForScroll = step5;
+                    valid = validateVisibleGroups(step5);
+
+                    const consentGroup = document.getElementById('group-dataConsent');
+                    if (!document.getElementById('dataConsent').checked) {
+                        consentGroup.classList.add('has-error');
+                        valid = false;
+                    } else {
+                        consentGroup.classList.remove('has-error');
+                    }
+                } else {
+                    scopeForScroll = document.querySelector('.form-step[data-step="4"]');
+                    if (!validateStep4Consent()) valid = false;
+                }
+
+                if (!valid) {
+                    const firstError = scopeForScroll?.querySelector('.has-error');
+                    if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                showLoading();
+
+                if (appConfig === null) appConfig = await loadAppConfig();
+
+                const requestId = `SF-J${Math.floor(1000 + Math.random() * 9000)}`;
+                const committeeVal = document.querySelector('input[name="committee"]:checked')?.value || '-';
+
+                // الفريق/القسم المختار داخل اللجنة (إن وجد). القبول يبقى على مستوى
+                // اللجنة: الطلب يُرسل لقادة اللجنة وليس للفريق فقط، لذلك تبقى
+                // "committee" هي حقل التوجيه الأساسي و"subTeam" رغبة فقط.
+                const subTeamInput = document.querySelector('#committeeQuestionsContainer .sub-team:checked');
+                const subTeam = subTeamInput ? subTeamInput.value : '-';
+
+                const answers = collectCommitteeAnswers();
+
+                const leadershipChecked = CURRENT_HAS_STEP5
+                    ? document.getElementById('leadershipNomination').checked
+                    : document.getElementById('leadershipNomination4').checked;
+
+                const about = [
+                    `التخصص: ${document.getElementById('major').value.trim()}`,
+                    `المستوى الدراسي: ${document.getElementById('academicLevel').value}`,
+                    `طالب/خريج جامعة الملك سعود: ${document.querySelector('input[name="isKsu"]:checked')?.value || '-'}`,
+                    `خبرة تطوعية: ${document.getElementById('volunteerExperience').value.trim() || '-'}`,
+                    `رابط السيرة الذاتية: ${document.getElementById('cvLink').value.trim() || '-'}`,
+                    `اللجنة: ${committeeVal}`,
+                    `الرغبة/الفريق: ${subTeam}`,
+                    `ترشيح للقيادة: ${leadershipChecked ? 'نعم' : 'لا'}`,
+                    '',
+                    '— إجابات أسئلة اللجنة —',
+                    ...answers.map(a => `${a.question}\n${a.answer}`)
+                ].join('\n');
+
+                const payload = {
+                    requestId,
+                    name: document.getElementById('name').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    email: document.getElementById('email').value.trim().toLowerCase(),
+                    major: document.getElementById('major').value.trim(),
+                    academicLevel: document.getElementById('academicLevel').value,
+                    universityId: document.getElementById('universityId').value.trim(),
+                    isKsu: document.querySelector('input[name="isKsu"]:checked')?.value || '-',
+                    volunteerExperience: document.getElementById('volunteerExperience').value.trim(),
+                    cvLink: document.getElementById('cvLink').value.trim(),
+                    committee: committeeVal,
+                    subTeam,
+                    committeeAnswers: answers,
+                    about,
+                    dataConsent: true,
+                    leadershipNomination: leadershipChecked,
+                    agreement: true, status: "جديد", createdAt: Date.now()
+                };
+
+                const duplicateField = await checkDuplicate(payload);
+                if (duplicateField) {
+                    showDuplicate(duplicateField);
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                try {
+                    const { db, ref, set } = window.firebaseDB;
+                    await set(ref(db, `joinRequests/${requestId}`), payload);
+                } catch (ex) {
+                    console.error('Firebase save failed:', ex);
+                    let msg = 'تعذر حفظ طلبك الآن. تحقق من الإنترنت وحاول مرة أخرى';
+                    if (ex && (ex.code === 'PERMISSION_DENIED' || /permission/i.test(ex.message || ''))) {
+                        msg = 'تعذر حفظ طلبك، يرجى التواصل مع إدارة الملتقى';
+                    }
+                    showError(msg);
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                await markAsRegistered(payload);
+
+                try { await sendToGoogleSheets(payload); }
+                catch (ex) { console.warn('Google Sheets sync failed (request was still saved):', ex); }
+
+                try { await sendThankYouEmail(payload.email, payload.name, payload.committee); }
+                catch (ex) { console.warn('Confirmation email failed (request was still saved):', ex); }
+
+                showSuccess();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة التحكم | الملتقى العلمي</title>
+
+  <!-- Icons & Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <meta name="description" content="لوحة تحكم قادة الملتقى العلمي">
+  <meta http-equiv="content-language" content="ar">
+
+  <style>
+    :root{
+      --bg: #f4f7fb;
+      --topbar: #ffffff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted:#6b7280;
+
+      /* ===== هوية الملتقى الجديدة ===== */
+      --brand-white:#FFFFFF;
+      --brand-cyan:#00D1FF;
+      --brand-blue:#0084BD;
+      --brand-navy:#002670;
+      --brand-black:#000000;
+
+      --diwan-1:#002670;
+      --diwan-2:#0084BD;
+      --diwan-3:#E6F8FF;
+      --diwan-4:#002670;
+      --diwan-5:#001A4D;
+
+      --shadow: 0 6px 18px rgba(0,38,112,.08);
+      --radius: 14px;
+
+      --danger:#dc2626;
+      --success:#16a34a;
+
+      --panel-border: rgba(0,38,112,.10);
+      --row-hover: rgba(0,209,255,.10);
+      --thead: #f1f7fb;
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"IBM Plex Sans Arabic", sans-serif; }
+    body{ background:var(--bg); color:var(--text); display:flex; min-height:100vh; }
+
+    /* Sidebar */
+    .sidebar{
+      width:240px;
+      background:var(--diwan-3);
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+      transition: transform 0.3s ease;
+      border-left:1px solid rgba(0,38,112,.08);
+    }
+    .sidebar .brand{ display:flex; align-items:center; gap:10px; }
+    .sidebar .brand img{ width:100%; max-height:100%; object-fit:contain; display:block; border-radius:10px; }
+    .sidebar a{
+      text-decoration:none;
+      color:var(--diwan-1);
+      padding:12px 14px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      transition:.2s;
+      font-size:15px;
+    }
+    .sidebar a .left{ display:flex; align-items:center; gap:12px; }
+    .sidebar a:hover, .sidebar a.active{
+      background: linear-gradient(135deg, var(--brand-blue), var(--brand-navy));
+      color:#fff;
+    }
+
+    .main{ flex:1; display:flex; flex-direction:column; }
+
+    .topbar{
+      background:var(--topbar);
+      padding:14px 20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      box-shadow:var(--shadow);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .topbar .logo{
+      font-size:18px;
+      font-weight:800;
+      color:var(--brand-blue);
+      display:flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+    }
+    .topbar .user{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:var(--diwan-3);
+      padding:6px 14px;
+      border-radius:999px;
+      font-size:14px;
+      cursor:pointer;
+      position:relative;
+      user-select:none;
+    }
+    .user i{ color:var(--brand-blue); }
+
+    .content{ display:flex; flex-direction:column; gap:24px; }
+
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+      gap:20px;
+      margin-bottom:2px;
+    }
+    .card{
+      background:var(--card);
+      padding:18px;
+      border-radius:18px;
+      box-shadow: 0 10px 26px rgba(0,38,112,.06);
+      border: 1px solid var(--panel-border);
+      display:flex;
+      align-items:center;
+      gap:16px;
+    }
+    .icon{
+      width:52px; height:52px; border-radius:18px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:22px; color:#fff;
+      background: linear-gradient(135deg, var(--brand-blue), var(--brand-navy));
+      box-shadow: 0 12px 24px rgba(0,132,189,.22);
+    }
+    .card h3{ font-size:16px; margin-bottom:4px; font-weight:900; color:var(--brand-navy); }
+    .card p{ color:var(--muted); font-size:13px; }
+    .card .big{ font-size:20px; font-weight:900; color: var(--brand-blue); margin-left:6px; }
+
+    .dropdown{
+      position:absolute; top:110%; right:0;
+      background:#fff; border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      display:none; flex-direction:column;
+      min-width:180px; overflow:hidden; z-index:99;
+    }
+    .dropdown a{
+      padding:10px 14px; text-decoration:none; color:var(--text);
+      font-size:14px; display:flex; align-items:center; gap:8px;
+      transition:.2s; justify-content:flex-start;
+    }
+    .dropdown a:hover{ background:var(--diwan-3); }
+    .dropdown a.logout{ color:var(--danger); font-weight:900; }
+
+    .menu-toggle{
+      background:none; border:none; font-size:20px; cursor:pointer;
+      display:none; color:var(--brand-blue);
+    }
+
+    .requests-container, .members-container, .settings-container{
+      background: var(--card);
+      margin: 20px;
+      padding: 20px;
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(0,38,112,.06);
+      border: 1px solid var(--panel-border);
+    }
+
+    .modal{
+      display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+      background: rgba(0,26,77,.62);
+      justify-content:center; align-items:center; z-index:3000;
+    }
+    .modal-content{
+      background:#fff; padding:20px; border-radius:18px;
+      width:320px; max-width:90%; text-align:right; position:relative;
+    }
+    .modal .close{
+      position:absolute; top:12px; left:14px;
+      font-size:24px; cursor:pointer; color:#555;
+    }
+    .modal .close:hover{ color:var(--danger); }
+
+    .member-modal{
+      width:520px; max-width:95%; text-align:right; background:#fff;
+      border-radius:18px; padding:25px; box-shadow: var(--shadow);
+      position:relative; animation: fadeIn .3s ease;
+    }
+    .member-title{
+      text-align:center; margin-bottom:15px;
+      color: var(--brand-blue); font-size:20px; font-weight:900;
+    }
+    .member-info p{
+      background:#f8fafc; padding:10px; border-radius:12px; margin:8px 0;
+      font-size:14px; display:flex; align-items:center; gap:8px;
+      border: 1px solid var(--panel-border);
+    }
+    .member-info i{ color: var(--brand-blue); font-size:16px; }
+
+    @keyframes fadeIn{ from{opacity:0; transform:translateY(-10px)} to{opacity:1; transform:translateY(0)} }
+    @keyframes slideUpFade{ from{opacity:1; transform:translateY(0)} to{opacity:0; transform:translateY(-30px)} }
+    .modal-content.closing{ animation: slideUpFade .2s ease forwards; }
+
+    .preview-page{
+      display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+      background: rgba(0,26,77,.62);
+      justify-content:center; align-items:center; z-index:10000;
+    }
+    .preview-content{
+      background:#fff; padding:20px; border-radius:18px;
+      max-width:90%; text-align:center; animation: fadeIn .3s ease;
+    }
+    .preview-content h2{ margin-bottom:20px; color:var(--brand-navy); font-weight:900; }
+    .preview-content p{ font-size:18px; margin-bottom:20px; line-height:1.9; }
+    .preview-content .btn{
+      background: linear-gradient(135deg, var(--brand-blue), var(--brand-navy));
+      color:#fff; border:none; padding:10px 16px; border-radius:12px;
+      cursor:pointer; font-size:16px; font-weight:900;
+    }
+
+    .settings-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px; }
+    .field{ display:flex; flex-direction:column; gap:8px; }
+    .field label{ font-weight:900; color:var(--brand-navy); }
+    .field input{
+      padding:10px 12px; border-radius:12px;
+      border:1px solid rgba(0,38,112,.15); outline:none; background:#fff;
+    }
+    .field input:focus{ border-color: var(--brand-blue); box-shadow:0 0 0 2px rgba(0,132,189,.18); }
+    .hint{ color:var(--muted); font-size:13px; line-height:1.8; }
+
+    .page{ display:none; }
+    .page.is-active{ display:block; padding:20px; }
+
+    input.is-locked{
+      background:#f3f6f9 !important;
+      color:#6b7280 !important;
+      border-color: rgba(0,38,112,.10) !important;
+      cursor:not-allowed !important;
+    }
+    input.is-locked::placeholder{ color:#9ca3af; }
+
+    @media (max-width:768px){
+      .menu-toggle{ display:block; }
+      .sidebar{
+        position:fixed; top:0; right:0; height:100%;
+        transform: translateX(100%); z-index:2000;
+      }
+      .sidebar.active{ transform: translateX(0); }
+    }
+
+    /* ====== Panels / Tables ====== */
+    .panel{
+      background: var(--card);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(0,38,112,.06);
+      overflow: hidden;
+    }
+    .panel-header{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:14px 16px; border-bottom:1px solid var(--panel-border); background:#fff;
+    }
+    .panel-title{
+      display:flex; align-items:center; gap:10px;
+      font-weight:900; color: var(--brand-navy); margin:0; font-size:16px;
+    }
+    .panel-title i{
+      width:34px; height:34px; border-radius:12px;
+      display:inline-flex; align-items:center; justify-content:center;
+      background: rgba(0,132,189,.10); color: var(--brand-blue);
+    }
+    .panel-actions{ display:flex; align-items:center; gap:10px; }
+
+    .btn-soft{
+      border:1px solid transparent;
+      background: rgba(0,132,189,.10);
+      color: var(--brand-blue);
+      padding:8px 12px; border-radius:12px; font-weight:900;
+      cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn-soft:hover{ background: rgba(0,132,189,.18); }
+
+    .panel-body{ padding: 0; }
+
+    .table{ width:100%; border-collapse: separate; border-spacing:0; background:#fff; }
+    .table thead th{
+      background: var(--thead); color:var(--brand-navy); font-weight:900; font-size:13px;
+      padding:12px 14px; border-bottom:1px solid var(--panel-border);
+      position: sticky; top:0; z-index:1; text-align:right;
+    }
+    .table tbody td{
+      padding:12px 14px; font-size:14px;
+      border-bottom:1px solid rgba(0,38,112,.06);
+      vertical-align: middle; text-align:right;
+    }
+    .table tbody tr:hover{ background: var(--row-hover); }
+    .table tbody tr:last-child td{ border-bottom:none; }
+    .td-muted{ color: var(--muted); font-weight:700; }
+
+    .view-btn{
+      background:var(--brand-blue); border:none; color:#fff;
+      border-radius:12px; padding:8px 10px; cursor:pointer; font-weight:900;
+      display:inline-flex; align-items:center; justify-content:center; min-width:44px;
+    }
+    .view-btn:hover{ filter: brightness(1.08); }
+
+    .home-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin:20px 0; }
+    @media (max-width: 980px){ .home-grid{ grid-template-columns: 1fr; } }
+
+    .order-modal{ width: min(460px, 94vw); max-height:82vh; overflow:auto; padding:18px; border-radius:18px; }
+
+    /* ====== طلبات الانضمام ====== */
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      border: 1px solid rgba(0,38,112,.16);
+      background: rgba(230,248,255,.60);
+      font-weight:900; font-size:.84rem; white-space:nowrap;
+    }
+    .pill.j-new{ border-color: rgba(0,132,189,.25); background: rgba(0,132,189,.10); color: var(--brand-blue); }
+    .pill.j-review{ border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.10); color:#a16207; }
+    .pill.j-interview{ border-color: rgba(124,58,237,.25); background: rgba(124,58,237,.10); color:#7c3aed; }
+    .pill.j-accept{ border-color: rgba(22,163,74,.22); background: rgba(22,163,74,.10); color: var(--success); }
+    .pill.j-reject{ border-color: rgba(220,38,38,.22); background: rgba(220,38,38,.10); color: var(--danger); }
+    .pill.j-withdraw{ border-color: rgba(100,116,139,.22); background: rgba(100,116,139,.10); color:#334155; }
+    .pill.j-transferred{ border-color: rgba(0,209,255,.40); background: rgba(0,209,255,.14); color: var(--brand-navy); }
+    .pill.j-team{ border-color: rgba(0,38,112,.20); background: rgba(0,38,112,.08); color: var(--brand-navy); }
+
+    .modalJ{ display:none; position:fixed; inset:0; background: rgba(0,26,77,.60); z-index:9999; align-items:center; justify-content:center; padding:18px; }
+    .modalJCard{
+      width: min(1100px, 96vw); max-height: min(88vh, 920px);
+      background:#fff; border-radius:22px;
+      border:1px solid rgba(0,38,112,.14);
+      box-shadow:0 22px 70px rgba(0,26,77,.30);
+      overflow:hidden; position:relative; animation: fadeIn .2s ease;
+      display:flex; flex-direction:column;
+    }
+    .modalJHead{
+      padding:14px;
+      background: linear-gradient(135deg, rgba(230,248,255,.95), rgba(255,255,255,.75));
+      border-bottom: 1px solid rgba(0,38,112,.12);
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .modalJHead h2{ font-size:1.02rem; font-weight:1000; color:var(--brand-navy); display:flex; align-items:center; gap:10px; }
+    .modalJBody{
+      padding:14px; display:grid; grid-template-columns: 1.2fr .9fr;
+      gap:12px; overflow:auto; flex:1 1 auto;
+    }
+    .panelJ{
+      border: 1px solid rgba(0,38,112,.12);
+      border-radius:18px; padding:12px; background:#fff; min-width:0;
+    }
+    .panelJ h3{
+      font-size:.95rem; font-weight:1000; color: var(--brand-navy);
+      margin-bottom:10px; display:flex; align-items:center; gap:8px;
+    }
+    .gridJ2{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .fieldJ{
+      border: 1px solid rgba(0,38,112,.12);
+      border-radius:14px; padding:10px; background: rgba(230,248,255,.35);
+    }
+    .kJ{ font-size:.82rem; font-weight:900; color: rgba(0,38,112,.70); margin-bottom:4px; }
+    .vJ{ font-size:.94rem; font-weight:900; color: var(--brand-navy); word-break: break-word; line-height:1.8; }
+    .vJ a{ color: var(--brand-blue); }
+
+    /* إجابات أسئلة اللجنة */
+    .qaBox{ border:1px solid rgba(0,38,112,.12); border-radius:16px; padding:10px; background:#fff; max-height:340px; overflow:auto; }
+    .qaItem{ padding:10px; border-radius:14px; background: rgba(230,248,255,.35); border:1px solid rgba(0,38,112,.10); margin-bottom:8px; }
+    .qaQ{ font-size:.82rem; font-weight:900; color: rgba(0,38,112,.70); margin-bottom:5px; line-height:1.7; }
+    .qaA{ font-weight:900; color: var(--brand-navy); line-height:1.9; white-space:pre-wrap; }
+
+    .textareaJ{
+      width:100%; border:1px solid rgba(0,38,112,.16); border-radius:14px;
+      padding:10px 12px; outline:none; font-weight:800;
+      min-height:110px; resize: vertical; font-family:inherit;
+    }
+    .textareaJ:focus{ border-color: var(--brand-blue); }
+    .textareaJ[disabled]{ opacity:.60; background: rgba(230,248,255,.25); cursor:not-allowed; }
+
+    .historyBoxJ{
+      border: 1px solid rgba(0,38,112,.12); border-radius:16px;
+      padding:10px; background:#fff; max-height:260px; overflow:auto;
+    }
+    .hItemJ{ padding:10px; border-radius:14px; background: rgba(230,248,255,.35); border:1px solid rgba(0,38,112,.10); margin-bottom:8px; }
+    .hTopJ{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .hWhoJ{ font-weight:1000; color: var(--brand-navy); }
+    .hWhenJ{ font-weight:900; color: rgba(0,38,112,.65); }
+    .hTxtJ{ margin-top:6px; font-weight:900; line-height:1.8; }
+    .hrSoftJ{ height:1px; background: rgba(0,38,112,.10); margin:10px 0; }
+    .hNoteJ{
+      margin-top:8px; padding:10px; border-radius:12px;
+      border:1px dashed rgba(0,38,112,.20);
+      background: rgba(230,248,255,.40);
+      font-weight:900; line-height:1.9; color: rgba(0,38,112,.90);
+    }
+
+    .selectJ{
+      border: 1px solid rgba(0,38,112,.16); background:#fff;
+      border-radius:14px; padding:9px 12px; font-weight:800;
+      color: var(--brand-navy); outline:none; min-width:200px; font-family:inherit;
+    }
+
+    .btnJ{
+      appearance:none; border: 1px solid rgba(0,38,112,.18);
+      background:#fff; color: var(--brand-navy);
+      padding:9px 12px; border-radius:14px; font-weight:900;
+      cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+    }
+    .btnJ.primary{ background: linear-gradient(135deg, var(--brand-blue), var(--brand-navy)); color:#fff; border-color: transparent; }
+    .btnJ.interview{ background: linear-gradient(135deg, #7c3aed, #5b21b6); color:#fff; border-color: transparent; }
+    .btnJ.transfer{ background: linear-gradient(135deg, var(--brand-cyan), var(--brand-blue)); color:#00243f; border-color: transparent; }
+
+    .passModal{ display:none; position:fixed; inset:0; background: rgba(0,26,77,.62); z-index:10000; align-items:center; justify-content:center; padding:18px; }
+    .passCard{
+      width: min(520px, 94vw); background:#fff; border-radius:22px;
+      border:1px solid rgba(0,38,112,.14); box-shadow: 0 22px 70px rgba(0,26,77,.30); overflow:hidden;
+    }
+    .passHead{
+      padding:14px;
+      background: linear-gradient(135deg, rgba(230,248,255,.95), rgba(255,255,255,.75));
+      border-bottom: 1px solid rgba(0,38,112,.12);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .passHead h3{ font-size:1rem; font-weight:1000; color: var(--brand-navy); display:flex; align-items:center; gap:10px; }
+    .passBody{ padding:14px; }
+    .passInput{ width:100%; border:1px solid rgba(0,38,112,.18); border-radius:14px; padding:10px 12px; font-weight:900; outline:none; }
+    .passActions{ display:flex; gap:10px; align-items:center; justify-content:flex-start; margin-top:12px; flex-wrap:wrap; }
+
+    @media (max-width: 980px){ .modalJBody{ grid-template-columns: 1fr; } }
+    @media (max-width: 860px){ .gridJ2{ grid-template-columns: 1fr; } }
+
+    /* ====== Settings Tabs ====== */
+    .settingsTabs{
+      display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;
+      border-bottom: 1px solid rgba(0,38,112,.08); padding-bottom:12px;
+    }
+    .settingsTabBtn{
+      appearance:none; border: 1px solid rgba(0,38,112,.16);
+      background:#fff; color: var(--brand-navy);
+      padding:10px 16px; border-radius:12px; font-weight:900; cursor:pointer;
+      display:inline-flex; align-items:center; gap:8px; font-family:inherit; font-size:14px;
+    }
+    .settingsTabBtn.active{
+      background: linear-gradient(135deg, var(--brand-blue), var(--brand-navy));
+      color:#fff; border-color: transparent;
+    }
+    .settingsPane{ display:none; }
+    .settingsPane.is-active{ display:block; }
+
+    .secBlock{ border:1px solid rgba(0,38,112,.08); border-radius:16px; padding:16px; margin-bottom:16px; background:#fff; }
+    .secBlock h3{ font-size:15px; font-weight:900; color: var(--brand-navy); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+    .secBlock h3 i{ color: var(--brand-blue); }
+
+    .secRow{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      flex-wrap:wrap; padding:10px 0; border-bottom: 1px solid rgba(0,38,112,.05);
+    }
+    .secRow:last-child{ border-bottom:none; }
+    .secRow .label{ font-weight:800; color:var(--brand-navy); }
+    .secRow .val{ color:var(--muted); font-weight:800; font-size:14px; }
+
+    .toggleSwitch{ position:relative; width:46px; height:26px; display:inline-block; flex-shrink:0; }
+    .toggleSwitch input{ opacity:0; width:0; height:0; }
+    .toggleSlider{ position:absolute; cursor:pointer; inset:0; background:#d1d5db; border-radius:999px; transition:.2s; }
+    .toggleSlider:before{
+      content:""; position:absolute; height:20px; width:20px; right:3px; top:3px;
+      background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.3);
+    }
+    .toggleSwitch input:checked + .toggleSlider{ background: var(--success); }
+    .toggleSwitch input:checked + .toggleSlider:before{ transform: translateX(-20px); }
+
+    .btnDanger{ background: rgba(220,38,38,.10); border-color: rgba(220,38,38,.25); color: var(--danger); }
+
+    .loginHistItem{
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      padding:10px 12px; border-radius:12px; background:#f8fafc;
+      border:1px solid var(--panel-border); margin-bottom:8px; flex-wrap:wrap; font-size:13px;
+    }
+
+    /* ====== Featured Project (الخانة الكبيرة) ====== */
+    .featuredProject{
+      background: linear-gradient(135deg, var(--brand-navy), var(--brand-blue));
+      color:#fff;
+      border-radius:20px;
+      padding:22px;
+      box-shadow: 0 16px 34px rgba(0,38,112,.20);
+      display:flex; flex-direction:column; gap:10px;
+      position:relative; overflow:hidden;
+    }
+    .featuredProject .fp-tag{
+      display:inline-flex; align-items:center; gap:8px; align-self:flex-start;
+      background: rgba(255,255,255,.18); padding:6px 12px; border-radius:999px;
+      font-weight:900; font-size:.82rem;
+    }
+    .featuredProject h2{ font-size:1.3rem; font-weight:1000; }
+    .featuredProject p{ opacity:.92; line-height:1.9; font-weight:600; }
+    .featuredProject .fp-meta{ display:flex; gap:16px; flex-wrap:wrap; font-weight:900; font-size:.86rem; opacity:.95; }
+    .featuredProject .fp-meta span{ display:inline-flex; align-items:center; gap:6px; }
+
+    .projectCard{
+      border:1px solid var(--panel-border); border-radius:16px; padding:14px;
+      background:#fff; display:flex; flex-direction:column; gap:8px;
+    }
+    .projectCard h4{ color:var(--brand-navy); font-weight:1000; font-size:15px; }
+    .projectCard .proj-date{ color:var(--brand-blue); font-weight:900; font-size:13px; display:flex; align-items:center; gap:6px; }
+    .projectCard p{ color:var(--muted); font-size:13px; line-height:1.8; }
+    .projectsGrid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; padding:16px; }
+
+    @font-face {
+      font-family: 'thmanyahsans';
+      src: url('/thmanyahsans/thmanyahsans-Regular.woff2') format('woff2'),
+           url('/thmanyahsans/thmanyahsans-Regular.otf') format('opentype');
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'thmanyahsans';
+      src: url('/thmanyahsans/thmanyahsans-Bold.woff2') format('woff2'),
+           url('/thmanyahsans/thmanyahsans-Bold.otf') format('opentype');
+      font-weight: 700; font-style: normal; font-display: swap;
+    }
+    html, body, * {
+      font-family: "thmanyahsans", "IBM Plex Sans Arabic", Arial, sans-serif;
+      font-feature-settings: "ss01" 1;
+      -webkit-font-feature-settings: "ss01" 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Preview -->
+  <div id="previewPage" class="preview-page">
+    <div class="preview-content">
+      <h2>تنويه</h2>
+      <p>لوحة التحكم مصممة لتناسب احتياجات كل قائد، وهي حاليًا في الإطلاق <strong>التجريبي</strong>.</p>
+      <button id="closePreview" class="btn">موافق</button>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img id="brandLogo" src="/img/sf17-logo2.png" alt="logo" />
+    </div>
+
+    <a href="#" class="active" data-page="home">
+      <div class="left"><i class="fa-solid fa-house"></i> الرئيسية</div>
+    </a>
+
+    <a href="#" data-page="members">
+      <div class="left"><i class="fa-solid fa-users"></i> الأعضاء</div>
+    </a>
+
+    <a href="#" data-page="orders">
+      <div class="left"><i class="fa-solid fa-inbox"></i> الطلبات</div>
+    </a>
+
+    <a href="#" data-page="join" id="navJoinLink" style="display:none;">
+      <div class="left"><i class="fa-solid fa-user-plus"></i> طلبات الانضمام</div>
+      <span class="muted" id="navJoinCount"></span>
+    </a>
+
+    <a href="/html/admin.html" target="_blank">
+      <div class="left"><i class="fa-solid fa-chart-line"></i> لوحة القادة</div>
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </a>
+
+    <a href="/html/login-logs.html" target="_blank" id="navSecurityLogLink" style="display:none;">
+      <div class="left"><i class="fa-solid fa-shield-halved"></i> سجل الدخول الأمني</div>
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </a>
+
+    <a href="#" data-page="settings">
+      <div class="left"><i class="fa-solid fa-gear"></i> الإعدادات</div>
+    </a>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+
+      <div class="user" id="userMenu">
+        <i class="fa-solid fa-user"></i>
+        <span id="greetingText">جاري التحميل</span>
+
+        <div class="dropdown" id="dropdownMenu">
+          <a href="#" id="openSettingsBtn"><i class="fa-solid fa-gear"></i> الإعدادات</a>
+          <a href="#" class="logout" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> تسجيل خروج</a>
+        </div>
+      </div>
+
+      <div class="logo">
+        <span id="initiativeTitle"></span>
+        <span style="color:var(--brand-navy); font-weight:800;" id="clock"></span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Session modal -->
+      <div class="modal" id="sessionModal">
+        <div class="modal-content" style="width:360px; max-width:95%; text-align:center;">
+          <h3 style="margin-bottom:10px; color:var(--danger); font-weight:900;">تنبيه أمني</h3>
+          <p>سيتم تسجيل خروجك تلقائيًا بعد <span id="countdown">59</span> ثانية للحفاظ على أمان بياناتك.</p>
+          <button id="extendBtn" class="view-btn">تمديد الجلسة</button>
+        </div>
+      </div>
+
+      <!-- Order Modal -->
+      <div class="modal" id="orderModal">
+        <div class="modal-content order-modal">
+          <span class="close" id="orderCloseBtn">&times;</span>
+
+          <h3 class="member-title" style="margin-bottom:12px;">تفاصيل الطلب</h3>
+
+          <div class="member-info" style="margin-bottom:12px;">
+            <p><i class="fa-solid fa-hashtag"></i> <strong>رقم الطلب:</strong> <span id="o_id">لا يوجد</span></p>
+            <p><i class="fa-solid fa-user"></i> <strong>الاسم:</strong> <span id="o_name">لا يوجد</span></p>
+            <p><i class="fa-solid fa-envelope"></i> <strong>البريد:</strong> <span id="o_email">لا يوجد</span></p>
+            <p><i class="fa-solid fa-file-lines"></i> <strong>العنوان:</strong> <span id="o_subject">لا يوجد</span></p>
+            <p><i class="fa-solid fa-calendar"></i> <strong>التاريخ:</strong> <span id="o_created">لا يوجد</span></p>
+            <p><i class="fa-solid fa-user-check"></i> <strong>المسؤول:</strong> <span id="o_assigned">لا يوجد</span></p>
+
+            <p><i class="fa-solid fa-comment-dots"></i> <strong>الرسالة:</strong></p>
+            <div id="o_message" style="
+              background:#f8fafc; border:1px solid var(--panel-border); border-radius:12px;
+              padding:12px; line-height:1.9; white-space:pre-wrap;
+              font-size:14px; color:#111; max-height:220px; overflow:auto;
+            ">لا يوجد</div>
+          </div>
+
+          <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <span style="font-weight:900;">الحالة:</span>
+              <select id="o_status" class="selectJ" style="min-width:190px;"></select>
+              <span id="o_statusHint" style="color:var(--muted); font-size:13px;">لا يوجد</span>
+            </div>
+
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button id="o_claim" class="btnJ" style="background:var(--success); color:#fff; border-color:transparent; display:none;">استلام الطلب</button>
+              <button id="o_save" class="btnJ primary">حفظ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Member Modal -->
+      <div class="modal" id="memberModal">
+        <div class="modal-content member-modal" style="width:420px; max-width:95%;">
+          <span class="close" onclick="closeMemberModal()">&times;</span>
+          <h3 id="memberName" class="member-title">لا يوجد</h3>
+          <div class="member-info">
+            <p><i class="fa-solid fa-envelope"></i> <strong>البريد:</strong> <span id="memberEmail">لا يوجد</span></p>
+            <p><i class="fa-solid fa-phone"></i> <strong>رقم الجوال:</strong> <span id="memberPhone">لا يوجد</span></p>
+            <p><i class="fa-solid fa-users"></i> <strong>اللجنة:</strong> <span id="memberTeam">لا يوجد</span></p>
+            <p><i class="fa-solid fa-circle-check"></i> <strong>الحالة:</strong> <span id="memberStatus">لا يوجد</span></p>
+            <p><i class="fa-solid fa-note-sticky"></i> <strong>ملاحظات:</strong> <span id="memberNotes">لا يوجد</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Join Modal -->
+      <div class="modalJ" id="joinModal">
+        <div class="modalJCard" role="dialog" aria-modal="true" aria-label="تفاصيل طلب الانضمام">
+          <div class="modalJHead">
+            <h2><i class="fa-solid fa-user-plus"></i> طلب انضمام: <span id="j_id">جاري التحميل</span></h2>
+            <button class="close" id="joinCloseX" style="position:static; font-size:22px;" aria-label="إغلاق">&times;</button>
+          </div>
+
+          <div class="modalJBody">
+            <div class="panelJ">
+              <h3><i class="fa-solid fa-id-card"></i> بيانات الطلب</h3>
+
+              <div id="j_transferredBanner" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:14px; border:1px dashed rgba(0,209,255,.45); background: rgba(0,209,255,.10); font-weight:900; color:var(--brand-navy); align-items:center; gap:8px;">
+                <i class="fa-solid fa-right-left"></i>
+                <span id="j_transferredBannerText">هذا الطلب محوّل إليك من لجنة أخرى</span>
+              </div>
+
+              <div class="kJ" style="margin-bottom:6px;">البيانات الشخصية</div>
+              <div class="gridJ2">
+                <div class="fieldJ"><div class="kJ">الاسم</div><div class="vJ" id="j_name">جاري التحميل</div></div>
+                <div class="fieldJ"><div class="kJ">البريد</div><div class="vJ" id="j_email">جاري التحميل</div></div>
+                <div class="fieldJ"><div class="kJ">الجوال</div><div class="vJ" id="j_phone">جاري التحميل</div></div>
+                <div class="fieldJ"><div class="kJ">تاريخ التقديم</div><div class="vJ" id="j_createdAt">جاري التحميل</div></div>
+              </div>
+
+              <div class="kJ" style="margin:14px 0 6px;">البيانات الأكاديمية</div>
+              <div class="gridJ2">
+                <div class="fieldJ"><div class="kJ">التخصص</div><div class="vJ" id="j_major">جاري التحميل</div></div>
+                <div class="fieldJ"><div class="kJ">المستوى الدراسي</div><div class="vJ" id="j_academicLevel">جاري التحميل</div></div>
+                <div class="fieldJ"><div class="kJ">الرقم الجامعي</div><div class="vJ" id="j_universityId">جاري التحميل</div></div>
+                <div class="fieldJ"><div class="kJ">طالب/خريج جامعة الملك سعود</div><div class="vJ" id="j_isKsu">جاري التحميل</div></div>
+              </div>
+
+              <div class="kJ" style="margin:14px 0 6px;">اللجنة والرغبة</div>
+              <div class="gridJ2">
+                <div class="fieldJ"><div class="kJ">اللجنة</div><div class="vJ" id="j_committee">جاري التحميل</div></div>
+                <div class="fieldJ"><div class="kJ">الفريق / القسم المطلوب</div><div class="vJ" id="j_subTeam">جاري التحميل</div></div>
+                <div class="fieldJ"><div class="kJ">الرغبة الثانية</div><div class="vJ" id="j_committee2">جاري التحميل</div></div>
+                <div class="fieldJ"><div class="kJ">ترشيح نفسه للقيادة</div><div class="vJ" id="j_leadershipNomination">جاري التحميل</div></div>
+              </div>
+
+              <div style="margin-top:10px;">
+                <div class="kJ" style="margin-bottom:6px;">الخبرة التطوعية</div>
+                <div class="fieldJ" style="white-space:pre-wrap; line-height:1.9;" id="j_volunteerExperience">جاري التحميل</div>
+              </div>
+
+              <div style="margin-top:10px;">
+                <div class="kJ" style="margin-bottom:6px;">السيرة الذاتية</div>
+                <div class="fieldJ vJ" id="j_cvLink">جاري التحميل</div>
+              </div>
+
+              <div style="margin-top:14px;">
+                <div class="kJ" style="margin-bottom:6px;">إجابات أسئلة اللجنة</div>
+                <div class="qaBox" id="j_answersBox"><div class="hint">جاري التحميل</div></div>
+              </div>
+            </div>
+
+            <div class="panelJ">
+              <h3><i class="fa-solid fa-circle-nodes"></i> الحالة + السجل</h3>
+
+              <div class="fieldJ" style="background:#fff;">
+                <div class="kJ">الحالة الحالية</div>
+                <div class="vJ" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <span class="pill j-review" id="j_statusPill">جاري التحميل</span>
+                  <select id="j_statusSelect" class="selectJ"></select>
+                  <button class="btnJ" id="j_unlockBtn" style="display:none;">
+                    <i class="fa-solid fa-lock"></i> تعديل الحالة
+                  </button>
+                </div>
+                <div class="hint" style="margin-top:8px;">آخر تحديث: <span id="j_updatedAt">جاري التحميل</span></div>
+              </div>
+
+              <div style="margin-top:10px;">
+                <button class="btnJ transfer" id="j_transferBtn" style="display:none;">
+                  <i class="fa-solid fa-right-left"></i> إحالة الطلب للرغبة الثانية
+                </button>
+                <div class="hint" id="j_transferHint" style="margin-top:6px; display:none;">
+                  سيتم إرسال هذا الطلب إلى قائد لجنة الرغبة الثانية للمراجعة، مع الإبقاء على سجل كامل بأنه محوّل.
+                </div>
+              </div>
+
+              <div class="hrSoftJ"></div>
+
+              <div class="kJ" style="margin-bottom:6px;">سجل الحالة</div>
+              <div class="historyBoxJ" id="j_historyBox">
+                <div class="hint">لا يوجد سجل حتى الآن.</div>
+              </div>
+
+              <div class="hrSoftJ"></div>
+
+              <div class="kJ" style="margin-bottom:6px;">
+                ملاحظة <span class="hint" id="j_noteReqStar" style="font-weight:1000; display:none;">(إجباري)</span>
+              </div>
+              <textarea id="j_noteAdd" class="textareaJ" placeholder="ملاحظة…"></textarea>
+
+              <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <button class="btnJ primary" id="j_saveBtn">حفظ</button>
+                <button class="btnJ btnDanger" id="j_deleteBtn" style="display:none;"><i class="fa-solid fa-trash"></i> حذف الطلب نهائيًا</button>
+                <span class="hint" id="j_saveHint"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Password Modal -->
+      <div class="passModal" id="passModal">
+        <div class="passCard">
+          <div class="passHead">
+            <h3><i class="fa-solid fa-lock"></i> تأكيد كلمة المرور</h3>
+            <button class="close" id="passCloseX" style="position:static; font-size:22px;" aria-label="إغلاق">&times;</button>
+          </div>
+          <div class="passBody">
+            <div class="hint" id="passTip" style="font-weight:900; margin-bottom:10px;">تغيير الحالة يتطلب كلمة مرور</div>
+            <input id="passInput" class="passInput" type="password" placeholder="اكتب كلمة المرور…" autocomplete="current-password"/>
+            <div class="passActions">
+              <button class="btnJ primary" id="passConfirmBtn"><i class="fa-solid fa-check"></i> تأكيد</button>
+              <button class="btnJ" id="passCancelBtn"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+              <span class="hint" id="passHint"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PAGES ================= -->
+
+      <section id="page-home" class="page is-active">
+        <section class="cards">
+          <div class="card">
+            <div class="icon"><i class="fa-solid fa-users"></i></div>
+            <div><h3>الأعضاء</h3><p><span class="big" id="membersCountCard">جاري التحميل</span></p></div>
+          </div>
+          <div class="card">
+            <div class="icon"><i class="fa-solid fa-briefcase"></i></div>
+            <div><h3>المشاريع</h3><p><span class="big" id="projectsCountCard">لا يوجد</span></p></div>
+          </div>
+          <div class="card">
+            <div class="icon"><i class="fa-solid fa-inbox"></i></div>
+            <div><h3>الطلبات</h3><p><span class="big" id="ordersCountCard">جاري التحميل</span></p></div>
+          </div>
+        </section>
+
+        <!-- الخانة الكبيرة: أبرز مشروع -->
+        <section id="featuredProjectWrap" style="margin-top:16px; display:none;">
+          <div class="featuredProject" id="featuredProjectCard">
+            <span class="fp-tag"><i class="fa-solid fa-star"></i> أبرز مشروع</span>
+            <h2 id="fp_title">—</h2>
+            <p id="fp_details">—</p>
+            <div class="fp-meta">
+              <span><i class="fa-solid fa-calendar-days"></i> <span id="fp_date">—</span></span>
+              <span id="fp_assignedWrap" style="display:none;"><i class="fa-solid fa-user-check"></i> <span id="fp_assigned">—</span></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="home-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title"><i class="fa-solid fa-clock-rotate-left"></i> أحدث الطلبات</h3>
+              <div class="panel-actions">
+                <button class="btn-soft" type="button" data-go="orders">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> عرض الكل
+                </button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <table class="table">
+                <thead><tr><th>رقم الطلب</th><th>الاسم</th><th>الحالة</th></tr></thead>
+                <tbody id="homeOrdersTbody"><tr><td colspan="3" class="td-muted">جاري تحميل الطلبات</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title"><i class="fa-solid fa-user-check"></i> أحدث الأعضاء</h3>
+              <div class="panel-actions">
+                <button class="btn-soft" type="button" data-go="members">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> عرض الكل
+                </button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <table class="table">
+                <thead><tr><th>الاسم</th><th>البريد</th><th>الحالة</th></tr></thead>
+                <tbody id="homeMembersTbody"><tr><td colspan="3" class="td-muted">جاري تحميل الأعضاء…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-header">
+              <h3 class="panel-title"><i class="fa-solid fa-calendar-days"></i> المشاريع</h3>
+            </div>
+            <div id="projectsListWrap">
+              <div style="padding:24px; text-align:center; color:var(--muted); font-weight:800;" id="projectsEmptyHint">
+                <i class="fa-regular fa-calendar-xmark" style="font-size:28px; margin-bottom:10px; display:block;"></i>
+                لا توجد مشاريع مضافة حاليًا
+              </div>
+              <div class="projectsGrid" id="projectsGrid" style="display:none;"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- MEMBERS PAGE -->
+      <section id="page-members" class="page">
+        <section class="members-container">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; flex-wrap:wrap;">
+            <h2 style="margin:0; color:var(--brand-navy);">الأعضاء</h2>
+            <input id="membersSearch" type="search" placeholder="ابحث بالاسم أو البريد أو اللجنة أو الحالة..."
+              style="width:min(420px, 100%); padding:10px 12px; border-radius:12px; border:1px solid rgba(0,38,112,.15); outline:none;">
+          </div>
+
+          <table class="table">
+            <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الحالة</th><th>تفاصيل</th></tr></thead>
+            <tbody id="membersTbody"><tr><td colspan="4" class="td-muted">جاري تحميل الأعضاء…</td></tr></tbody>
+          </table>
+        </section>
+      </section>
+
+      <!-- ORDERS PAGE -->
+      <section id="page-orders" class="page">
+        <section class="requests-container">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <h2 style="margin:0; color:var(--brand-navy);">الطلبات</h2>
+              <span id="ordersHint" style="color:var(--muted); font-weight:900;">جاري التحميل</span>
+            </div>
+            <input id="ordersSearch" type="search" placeholder="ابحث برقم الطلب أو الاسم أو الحالة..."
+              style="width:min(420px, 100%); padding:10px 12px; border-radius:12px; border:1px solid rgba(0,38,112,.15); outline:none;">
+          </div>
+
+          <table class="table">
+            <thead><tr><th>رقم الطلب</th><th>الاسم</th><th>التاريخ</th><th>الحالة</th><th>عرض</th></tr></thead>
+            <tbody id="ordersTbody"><tr><td colspan="5" class="td-muted">جاري تحميل الطلبات</td></tr></tbody>
+          </table>
+        </section>
+      </section>
+
+      <!-- JOIN REQUESTS PAGE -->
+      <section id="page-join" class="page">
+        <section class="requests-container">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <h2 style="margin:0; color:var(--brand-navy);">طلبات الانضمام</h2>
+              <span id="joinHint" style="color:var(--muted); font-weight:900;">جاري التحميل</span>
+            </div>
+            <input id="joinSearch" type="search" placeholder="ابحث بالاسم أو البريد أو الجوال أو الفريق أو الحالة..."
+              style="width:min(420px, 100%); padding:10px 12px; border-radius:12px; border:1px solid rgba(0,38,112,.15); outline:none;">
+          </div>
+
+          <div class="hint" id="joinTeamHint" style="margin-bottom:10px;">جاري التحميل</div>
+
+          <!-- فلتر الفرق: يظهر فقط لقائد لجنة تحتوي فرقًا -->
+          <div id="joinTeamFilterWrap" style="display:none; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+
+          <table class="table">
+            <thead><tr><th>رقم الطلب</th><th>الاسم</th><th>الفريق</th><th>الحالة</th><th>التاريخ</th><th>عرض</th></tr></thead>
+            <tbody id="joinTbody"><tr><td colspan="6" class="td-muted">جاري تحميل طلبات الانضمام…</td></tr></tbody>
+          </table>
+        </section>
+      </section>
+
+      <!-- SETTINGS PAGE -->
+      <section id="page-settings" class="page">
+        <section class="settings-container">
+          <h2 style="margin-bottom:14px; color:var(--brand-navy);">الإعدادات</h2>
+
+          <div class="settingsTabs">
+            <button type="button" class="settingsTabBtn active" data-stab="account">الحساب</button>
+            <button type="button" class="settingsTabBtn" data-stab="security">الأمان</button>
+          </div>
+
+          <div class="settingsPane is-active" id="stab-account">
+            <div class="settings-grid">
+              <div class="field"><label for="acc_name">الاسم</label><input id="acc_name" type="text" placeholder="جاري التحميل" disabled class="is-locked"></div>
+              <div class="field"><label for="acc_email">البريد</label><input id="acc_email" type="email" placeholder="جاري التحميل" disabled class="is-locked"></div>
+              <div class="field"><label for="acc_team">اللجنة / الفريق</label><input id="acc_team" type="text" placeholder="جاري التحميل" disabled class="is-locked"></div>
+              <div class="field"><label for="acc_position">المنصب</label><input id="acc_position" type="text" placeholder="جاري التحميل" disabled class="is-locked"></div>
+              <div class="field"><label for="acc_createdAt">تاريخ إنشاء الحساب</label><input id="acc_createdAt" type="text" placeholder="جاري التحميل" disabled class="is-locked"></div>
+              <div class="field"><label for="acc_lastLogin">آخر تسجيل دخول</label><input id="acc_lastLogin" type="text" placeholder="جاري التحميل" disabled class="is-locked"></div>
+            </div>
+          </div>
+
+          <div class="settingsPane" id="stab-security">
+            <div class="secBlock">
+              <h3><i class="fa-solid fa-key"></i> تغيير كلمة المرور</h3>
+              <div class="settings-grid">
+                <div class="field"><label for="sec_curPass">كلمة المرور الحالية</label><input id="sec_curPass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+                <div class="field"><label for="sec_newPass">كلمة المرور الجديدة</label><input id="sec_newPass" type="password" placeholder="••••••••" autocomplete="new-password"></div>
+                <div class="field"><label for="sec_newPass2">تأكيد كلمة المرور الجديدة</label><input id="sec_newPass2" type="password" placeholder="••••••••" autocomplete="new-password"></div>
+              </div>
+              <div style="margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button id="sec_changePassBtn" class="btnJ primary"><i class="fa-solid fa-floppy-disk"></i> تحديث كلمة المرور</button>
+                <span class="hint" id="sec_changePassHint"></span>
+              </div>
+            </div>
+
+            <div class="secBlock">
+              <h3><i class="fa-solid fa-desktop"></i> الجلسات والأجهزة</h3>
+              <div class="secRow">
+                <span class="label">تسجيل الخروج من هذا الجهاز</span>
+                <button id="sec_signOutHereBtn" class="btnJ btnDanger"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+              </div>
+              <div class="secRow">
+                <span class="label">تسجيل الخروج من جميع الأجهزة</span>
+                <button id="sec_signOutAllBtn" class="btnJ btnDanger"><i class="fa-solid fa-power-off"></i> تسجيل الخروج من الكل</button>
+              </div>
+              <div class="secRow"><span class="label">مدة الجلسة (الخمول المسموح)</span><span class="val">10 دقائق</span></div>
+              <div class="secRow">
+                <span class="label">تنبيه انتهاء الجلسة عند الخمول</span>
+                <label class="toggleSwitch"><input type="checkbox" id="sec_idleWarningToggle" checked><span class="toggleSlider"></span></label>
+              </div>
+              <div class="secRow"><span class="label">آخر تسجيل دخول</span><span class="val" id="sec_lastLoginVal">جاري التحميل</span></div>
+            </div>
+
+            <div class="secBlock">
+              <h3><i class="fa-solid fa-clock-rotate-left"></i> سجل محاولات الدخول الأخيرة</h3>
+              <div id="sec_loginHistoryBox"><div class="hint">جاري التحميل</div></div>
+            </div>
+
+            <div class="secBlock">
+              <h3><i class="fa-solid fa-mobile-screen-button"></i> المصادقة الثنائية (2FA)</h3>
+              <div class="secRow">
+                <span class="label" style="color:var(--brand-blue)"><i class="fa-solid fa-clock"></i> قريباً</span>
+                <span class="val" style="color:var(--brand-blue); font-weight:900;">هذه الميزة قيد التطوير وسيتم تفعيلها قريباً</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const previewPage = document.getElementById("previewPage");
+      const closePreview = document.getElementById("closePreview");
+      const KEY = "sf_preview_shown_v1";
+      try {
+        if (sessionStorage.getItem(KEY) === null) {
+          previewPage.style.display = "flex";
+          sessionStorage.setItem(KEY, "1");
+        } else {
+          previewPage.style.display = "none";
+        }
+      } catch (e) { previewPage.style.display = "flex"; }
+
+      closePreview.addEventListener("click", () => previewPage.style.display = "none");
+      window.addEventListener("click", (e) => { if (e.target === previewPage) previewPage.style.display = "none"; });
+    });
+
+    window.closeMemberModal = function(){
+      const modal = document.getElementById("memberModal");
+      const modalContent = modal?.querySelector(".modal-content");
+      if(modalContent){
+        modalContent.classList.add("closing");
+        modalContent.addEventListener("animationend", () => {
+          modal.style.display = "none";
+          modalContent.classList.remove("closing");
+        }, { once:true });
+      }else{
+        modal.style.display = "none";
+      }
+    };
+    window.addEventListener("click", (e)=>{
+      const modal = document.getElementById("memberModal");
+      if(e.target === modal) closeMemberModal();
+    });
+  </script>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signOut,
+      EmailAuthProvider, reauthenticateWithCredential, updatePassword
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getDatabase, ref, get, set, update, push, query, orderByChild,
+      limitToLast, onValue, runTransaction, equalTo, remove, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDyg-Z3Q_I8mAainqEKWZ0khv9NE_mNJWI",
+      authDomain: "reg-sf17-t1.firebaseapp.com",
+      databaseURL: "https://reg-sf17-t1-default-rtdb.firebaseio.com",
+      projectId: "reg-sf17-t1",
+      storageBucket: "reg-sf17-t1.firebasestorage.app",
+      messagingSenderId: "249303181715",
+      appId: "1:249303181715:web:24559a4b267fe17f882066",
+      measurementId: "G-WS7VV1256E"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getDatabase(app);
+
+    // ============================================================
+    // هيكل اللجان والفرق
+    // ============================================================
+    const COMMITTEE_TEAMS = {
+      "لجنة العلاقات العامة": ["الدعم المؤسسي", "التواصل الخارجي"],
+      "اللجنة الإعلامية": ["فريق المحتوى", "فريق التصوير والمونتاج", "فريق التصميم", "فريق التيك توك"],
+      "لجنة شؤون المشاركين": ["قسم فزاع", "قسم الفرز"],
+      "لجنة الموارد البشرية": ["قسم التوثيق", "قسم التحفيز"]
+    };
+
+    // ====== UI REFS ======
+    const greetingEl = document.getElementById("greetingText");
+    const dropdown   = document.getElementById("dropdownMenu");
+    const userMenu   = document.getElementById("userMenu");
+    const logoutBtn  = document.getElementById("logoutBtn");
+    const openSettingsBtn = document.getElementById("openSettingsBtn");
+
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar    = document.getElementById("sidebar");
+
+    const ordersTbody  = document.getElementById("ordersTbody");
+    const ordersHint   = document.getElementById("ordersHint");
+    const ordersSearch = document.getElementById("ordersSearch");
+
+    const membersTbody  = document.getElementById("membersTbody");
+    const membersSearch = document.getElementById("membersSearch");
+
+    const homeOrdersTbody  = document.getElementById("homeOrdersTbody");
+    const homeMembersTbody = document.getElementById("homeMembersTbody");
+
+    const membersCountCard = document.getElementById("membersCountCard");
+    const ordersCountCard  = document.getElementById("ordersCountCard");
+    const projectsCountCard = document.getElementById("projectsCountCard");
+
+    const acc_name     = document.getElementById("acc_name");
+    const acc_email    = document.getElementById("acc_email");
+    const acc_team     = document.getElementById("acc_team");
+    const acc_position = document.getElementById("acc_position");
+    const acc_createdAt = document.getElementById("acc_createdAt");
+    const acc_lastLogin = document.getElementById("acc_lastLogin");
+
+    const sec_curPass = document.getElementById("sec_curPass");
+    const sec_newPass = document.getElementById("sec_newPass");
+    const sec_newPass2 = document.getElementById("sec_newPass2");
+    const sec_changePassBtn = document.getElementById("sec_changePassBtn");
+    const sec_changePassHint = document.getElementById("sec_changePassHint");
+    const sec_signOutHereBtn = document.getElementById("sec_signOutHereBtn");
+    const sec_signOutAllBtn = document.getElementById("sec_signOutAllBtn");
+    const sec_idleWarningToggle = document.getElementById("sec_idleWarningToggle");
+    const sec_lastLoginVal = document.getElementById("sec_lastLoginVal");
+    const sec_loginHistoryBox = document.getElementById("sec_loginHistoryBox");
+
+    const orderModal    = document.getElementById("orderModal");
+    const orderCloseBtn = document.getElementById("orderCloseBtn");
+    const o_id       = document.getElementById("o_id");
+    const o_name     = document.getElementById("o_name");
+    const o_email    = document.getElementById("o_email");
+    const o_subject  = document.getElementById("o_subject");
+    const o_created  = document.getElementById("o_created");
+    const o_message  = document.getElementById("o_message");
+    const o_status   = document.getElementById("o_status");
+    const o_save     = document.getElementById("o_save");
+    const o_claim    = document.getElementById("o_claim");
+    const o_statusHint = document.getElementById("o_statusHint");
+    const o_assigned = document.getElementById("o_assigned");
+
+    const sessionModal = document.getElementById("sessionModal");
+    const countdownEl  = document.getElementById("countdown");
+    const extendBtn    = document.getElementById("extendBtn");
+
+    // ====== STATE ======
+    const NO = "لا يوجد";
+    let CURRENT_UID = null;
+    let CURRENT_USER_NAME = "مستخدم";
+    let CURRENT_USER_EMAIL = null;
+    let CURRENT_USER_TEAM = "";
+
+    let IS_ADMIN = false;
+    let ORDERS_CACHE = {};
+    let CURRENT_ORDER_ID = null;
+    let CURRENT_OLD_STATUS = "new";
+    let CLAIM_IN_PROGRESS = false;
+
+    let MEMBERS_ALL = [];
+    let MEMBERS_QUERY = "";
+    let ORDERS_QUERY = "";
+
+    const LOGIN_SESSION_KEY = "sf_login_session_uid";
+    function clearLoginSessionFlag(){
+      try{ sessionStorage.removeItem(LOGIN_SESSION_KEY); }catch{}
+      try{ localStorage.removeItem("sf_last_activity_ts"); }catch{}
+    }
+
+    // ====== HELPERS ======
+    const nowTs = () => Date.now();
+    const clean = (v) => (v === null || v === undefined) ? "" : String(v).trim();
+
+    function showVal(v){
+      const s = clean(v);
+      return s ? s : NO;
+    }
+    function toSearchText(v){ return (v === null || v === undefined) ? "" : String(v).toLowerCase(); }
+    function esc(s){
+      return String(s ?? "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+    function getGreeting(){
+      const hour = new Date().getHours();
+      return (hour >= 0 && hour < 12) ? "صباح الخير" : "مساء الخير";
+    }
+    function readTs(any){
+      if(any===null||any===undefined) return null;
+      if(typeof any === "number") return any;
+      if(typeof any === "string" && any.trim() && !Number.isNaN(Number(any))) return Number(any);
+      if(typeof any === "object" && any.at !== undefined && any.at !== null){
+        const v = any.at;
+        if(typeof v==="number") return v;
+        if(typeof v==="string" && v.trim() && !Number.isNaN(Number(v))) return Number(v);
+      }
+      return null;
+    }
+    function formatDate(ts){
+      const ms = readTs(ts);
+      if(!ms) return NO;
+      try{
+        const d = new Date(Number(ms));
+        if(Number.isNaN(d.getTime())) return NO;
+        const dd = String(d.getDate()).padStart(2,"0");
+        const mm = String(d.getMonth()+1).padStart(2,"0");
+        const yyyy = d.getFullYear();
+        let h = d.getHours();
+        const ampm = h >= 12 ? "م" : "ص";
+        h = h % 12; if(h === 0) h = 12;
+        return `${dd}/${mm}/${yyyy} ${String(h).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} ${ampm}`;
+      }catch{ return NO; }
+    }
+    function formatDateSec(ts){
+      const ms = readTs(ts);
+      if(!ms) return NO;
+      try{
+        const d = new Date(Number(ms));
+        if(Number.isNaN(d.getTime())) return NO;
+        const dd = String(d.getDate()).padStart(2,"0");
+        const mm = String(d.getMonth()+1).padStart(2,"0");
+        const yyyy = d.getFullYear();
+        let h = d.getHours();
+        const ampm = h >= 12 ? "م" : "ص";
+        h = h % 12; if(h === 0) h = 12;
+        return `${dd}/${mm}/${yyyy} ${String(h).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")} ${ampm}`;
+      }catch{ return NO; }
+    }
+
+    async function isAdmin(uid){
+      const snap = await get(ref(db, `users/${uid}/role`));
+      return snap.exists() && String(snap.val()).toLowerCase() === "admin";
+    }
+
+    let HAS_FULL_JOIN_ACCESS = false;
+
+    async function checkJoinPermission(){
+      HAS_FULL_JOIN_ACCESS = false;
+      if(IS_ADMIN){ HAS_FULL_JOIN_ACCESS = true; return true; }
+      try{
+        const a = await get(ref(db, `allowedUids/${CURRENT_UID}`));
+        if(a.exists() && a.val() === true){ HAS_FULL_JOIN_ACCESS = true; return true; }
+      }catch{}
+      try{
+        const p = await get(ref(db, `users/${CURRENT_UID}/permissions/pages/join`));
+        if(p.exists() && p.val() === true){ HAS_FULL_JOIN_ACCESS = true; return true; }
+      }catch{}
+      return !!clean(CURRENT_USER_TEAM);
+    }
+
+    async function loadMyProfile(user){
+      CURRENT_USER_EMAIL = user?.email || null;
+      try{
+        const snap = await get(ref(db, `users/${user.uid}`));
+        const data = snap.exists() ? (snap.val() || {}) : {};
+        let name = clean(data.name) || "";
+        const emailPrefix = CURRENT_USER_EMAIL ? CURRENT_USER_EMAIL.split("@")[0].trim().toLowerCase() : "";
+        if(name && emailPrefix && name.toLowerCase() === emailPrefix) name = "";
+        CURRENT_USER_NAME = name;
+        CURRENT_USER_TEAM = clean(data.team) || "";
+      }catch(err){
+        console.error("[SF] loadMyProfile failed:", err);
+        CURRENT_USER_NAME = "";
+        CURRENT_USER_TEAM = "";
+      }
+    }
+
+    async function ensureUserName(user){
+      if(CURRENT_USER_NAME) return;
+      let fallback = clean(user?.displayName);
+      if(fallback && fallback.includes("@")) fallback = "";
+      if(!fallback){
+        let typed = "";
+        try{ typed = window.prompt("مرحبًا! اكتب اسمك الكامل ليظهر في اللوحة:", "") || ""; }catch{}
+        fallback = clean(typed);
+      }
+      if(!fallback) fallback = "مستخدم";
+      CURRENT_USER_NAME = fallback;
+      try{ await update(ref(db, `users/${user.uid}`), { name: fallback }); }
+      catch(err){ console.warn("[SF] could not persist name:", err); }
+    }
+
+    async function loadAccountInfo(user){
+      if(!user?.uid) return;
+      try{
+        const snap = await get(ref(db, `users/${user.uid}`));
+        const data = snap.exists() ? (snap.val() || {}) : {};
+        if(acc_name)     acc_name.value     = clean(data.name) || NO;
+        if(acc_email)    acc_email.value    = clean(data.email || user.email) || NO;
+        if(acc_team)     acc_team.value     = clean(data.team) || NO;
+        if(acc_position) acc_position.value = clean(data.position) || NO;
+      }catch(e){
+        console.warn("[SF] loadAccountInfo failed:", e);
+      }
+      try{
+        const created = user?.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : null;
+        const lastLogin = user?.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : null;
+        if(acc_createdAt) acc_createdAt.value = created ? formatDate(created) : NO;
+        if(acc_lastLogin) acc_lastLogin.value = lastLogin ? formatDate(lastLogin) : NO;
+        if(sec_lastLoginVal) sec_lastLoginVal.textContent = lastLogin ? formatDate(lastLogin) : NO;
+      }catch{}
+      [acc_name, acc_email, acc_team, acc_position, acc_createdAt, acc_lastLogin].forEach(el=>{
+        if(!el) return;
+        el.disabled = true;
+        el.classList.add("is-locked");
+      });
+    }
+
+    // ====== SYNC PUBLIC ORDERS ======
+    async function syncPublicOrdersByTokens(orderId){
+      try{
+        const tokensSnap = await get(ref(db, `tokensByOrder/${orderId}`));
+        if(!tokensSnap.exists()) return;
+        const tokensObj = tokensSnap.val() || {};
+        const tokens = Object.keys(tokensObj).filter(t => tokensObj[t] === true);
+        if(tokens.length === 0) return;
+
+        const orderSnap = await get(ref(db, `orders/${orderId}`));
+        if(!orderSnap.exists()) return;
+        const o = orderSnap.val() || {};
+
+        const basePayload = {
+          orderId: String(orderId),
+          status: (o.status || "new").toLowerCase(),
+          name: String(o.name || ""),
+          email: String(o.email || ""),
+          subject: String(o.subject || ""),
+          message: String(o.message || ""),
+          updatedAt: Number(o.updatedAt || 0),
+          reviewAt: Number(o.reviewAt || 0),
+          repliedAt: Number(o.repliedAt || 0),
+          closedAt: Number(o.closedAt || 0),
+          assignedTo: o.assignedTo ?? null,
+          assignedAt: Number(o.assignedAt || 0),
+          assignedName: String(o.assignedName || ""),
+          assignedEmail: o.assignedEmail ?? null,
+          updatedByUid: o.updatedByUid ?? null,
+          updatedByName: String(o.updatedByName || ""),
+          updatedByEmail: o.updatedByEmail ?? null,
+          statusHistory: o.statusHistory ?? {},
+          finalReply: o.finalReply ?? null
+        };
+
+        const multi = {};
+        for(const t of tokens){
+          const pubSnap = await get(ref(db, `publicOrdersByToken/${t}`));
+          if(pubSnap.exists()){
+            const pub = pubSnap.val() || {};
+            multi[`publicOrdersByToken/${t}`] = {
+              ...basePayload,
+              createdAt: Number(pub.createdAt || o.createdAt || 0),
+              expiresAt: Number(pub.expiresAt || 0)
+            };
+          } else {
+            const tokSnap = await get(ref(db, `orderTokens/${t}`));
+            if(!tokSnap.exists()) continue;
+            const tok = tokSnap.val() || {};
+            multi[`publicOrdersByToken/${t}`] = {
+              ...basePayload,
+              createdAt: Number(tok.createdAt || o.createdAt || 0),
+              expiresAt: Number(tok.expiresAt || 0)
+            };
+          }
+        }
+        if(Object.keys(multi).length > 0) await update(ref(db), multi);
+      }catch(err){
+        console.warn("[SF] syncPublicOrdersByTokens failed:", err);
+      }
+    }
+
+    // ====== NAV ======
+    const pages = {
+      home: document.getElementById("page-home"),
+      members: document.getElementById("page-members"),
+      orders: document.getElementById("page-orders"),
+      join: document.getElementById("page-join"),
+      settings: document.getElementById("page-settings"),
+    };
+
+    function setActivePage(key){
+      Object.values(pages).forEach(p => p?.classList.remove("is-active"));
+      pages[key]?.classList.add("is-active");
+      document.querySelectorAll(".sidebar a[data-page]").forEach(a => a.classList.remove("active"));
+      document.querySelector(`.sidebar a[data-page="${key}"]`)?.classList.add("active");
+      if(window.innerWidth <= 768) sidebar?.classList.remove("active");
+      if(dropdown) dropdown.style.display = "none";
+    }
+
+    document.querySelectorAll(".sidebar a[data-page]").forEach(a=>{
+      a.addEventListener("click", (e)=>{ e.preventDefault(); setActivePage(a.getAttribute("data-page")); });
+    });
+    document.querySelectorAll("[data-go]").forEach(btn=>{
+      btn.addEventListener("click", ()=> setActivePage(btn.getAttribute("data-go")));
+    });
+    openSettingsBtn?.addEventListener("click", (e)=>{ e.preventDefault(); setActivePage("settings"); });
+
+    document.querySelectorAll(".settingsTabBtn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const key = btn.getAttribute("data-stab");
+        document.querySelectorAll(".settingsTabBtn").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".settingsPane").forEach(p=>p.classList.remove("is-active"));
+        document.getElementById(`stab-${key}`)?.classList.add("is-active");
+      });
+    });
+
+    // ====== PROJECTS (المشاريع) ======
+    const fp_title = document.getElementById("fp_title");
+    const fp_details = document.getElementById("fp_details");
+    const fp_date = document.getElementById("fp_date");
+    const fp_assignedWrap = document.getElementById("fp_assignedWrap");
+    const fp_assigned = document.getElementById("fp_assigned");
+    const projectsGrid = document.getElementById("projectsGrid");
+    const projectsEmptyHint = document.getElementById("projectsEmptyHint");
+
+    function renderProjects(list){
+      const arr = Array.isArray(list) ? list : [];
+      if(projectsCountCard) projectsCountCard.textContent = `${arr.length}`;
+
+      if(arr.length === 0){
+        projectsEmptyHint.style.display = "block";
+        projectsGrid.style.display = "none";
+        projectsGrid.innerHTML = "";
+        return;
+      }
+
+      projectsEmptyHint.style.display = "none";
+      projectsGrid.style.display = "grid";
+
+      const sorted = [...arr].sort((a,b)=> (readTs(b.date)||readTs(b.createdAt)||0) - (readTs(a.date)||readTs(a.createdAt)||0));
+      projectsGrid.innerHTML = sorted.map(p=>`
+        <div class="projectCard">
+          <h4>${esc(showVal(p.title))}</h4>
+          <div class="proj-date"><i class="fa-regular fa-calendar"></i> ${esc(p.date ? formatDate(p.date) : NO)}</div>
+          <p>${esc(showVal(p.details))}</p>
+          ${clean(p.assignedTo) ? `<div class="proj-date"><i class="fa-regular fa-user"></i> ${esc(p.assignedTo)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function bindProjectsLive(){
+      onValue(ref(db, "projects"), (snap)=>{
+        const obj = snap.exists() ? (snap.val() || {}) : {};
+        const list = Object.entries(obj).map(([id, p])=> ({ id, ...(p||{}) }));
+        renderProjects(list);
+      }, (err)=>{
+        console.warn("[SF] projects onValue error:", err);
+        renderProjects([]);
+      });
+    }
+
+    // ====== MEMBERS ======
+    function renderMembersTable(list){
+      if(!membersTbody) return;
+      MEMBERS_ALL = Array.isArray(list) ? list : [];
+      if(membersCountCard) membersCountCard.textContent = `${MEMBERS_ALL.length}`;
+
+      const q = (MEMBERS_QUERY || "").trim().toLowerCase();
+      let rows = MEMBERS_ALL;
+      if(q){
+        rows = MEMBERS_ALL.filter(m=>{
+          const hay = [m.name, m.email, m.phone, m.team, m.status, m.notes].map(toSearchText).join(" | ");
+          return hay.includes(q);
+        });
+      }
+      if(rows.length === 0){
+        membersTbody.innerHTML = `<tr><td colspan="4" class="td-muted">${q ? "لا توجد نتائج مطابقة" : "لا يوجد أعضاء مسندين لك حالياً"}</td></tr>`;
+        return;
+      }
+      rows.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
+
+      membersTbody.innerHTML = rows.map(m=>{
+        const name = esc(showVal(m.name));
+        const email = esc(showVal(m.email));
+        const status = esc(showVal(m.status));
+        const phone = esc(showVal(m.phone));
+        const team = esc(showVal(m.team));
+        const notes = esc(showVal(m.notes));
+        return `
+          <tr>
+            <td>${name}</td>
+            <td>${email}</td>
+            <td style="font-weight:900;">${status}</td>
+            <td><button class="view-btn" onclick="showMember('${name}','${email}','${phone}','${team}','${status}','${notes}')"><i class="fa-solid fa-eye"></i></button></td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderHomeMembers(){
+      if(!homeMembersTbody) return;
+      let rows = Array.isArray(MEMBERS_ALL) ? [...MEMBERS_ALL] : [];
+      rows.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
+      const top = rows.slice(0, 6);
+      if(top.length === 0){
+        homeMembersTbody.innerHTML = `<tr><td colspan="3" class="td-muted">لا يوجد أعضاء مسندين لك حالياً</td></tr>`;
+        return;
+      }
+      homeMembersTbody.innerHTML = top.map(m=>`
+        <tr>
+          <td>${esc(showVal(m.name))}</td>
+          <td>${esc(showVal(m.email))}</td>
+          <td style="font-weight:900;">${esc(showVal(m.status))}</td>
+        </tr>`).join("");
+    }
+
+    function bindMembersLive(){
+      if(!CURRENT_UID) return;
+      const q = query(ref(db, "members"), orderByChild("leaderUid"), equalTo(CURRENT_UID));
+      onValue(q, (snap)=>{
+        const obj = snap.exists() ? (snap.val() || {}) : {};
+        const list = Object.entries(obj).map(([id, m])=>({ id, ...(m||{}) }));
+        MEMBERS_ALL = list;
+        renderMembersTable(list);
+        renderHomeMembers();
+      }, (err)=>{
+        console.error("[SF] members onValue error:", err);
+        if(membersTbody) membersTbody.innerHTML = `<tr><td colspan="4" style="color:#b91c1c;">فشل تحميل الأعضاء — تحقق من Rules لمسار members.</td></tr>`;
+        if(homeMembersTbody) homeMembersTbody.innerHTML = `<tr><td colspan="3" style="color:#b91c1c;">فشل تحميل الأعضاء.</td></tr>`;
+        if(membersCountCard) membersCountCard.textContent = NO;
+      });
+    }
+
+    // ====== ORDERS ======
+    const STATUS_ORDER = ["new", "review", "replied", "closed"];
+    const STATUS_LABEL = { new:"تم الاستلام", review:"قيد المراجعة", replied:"تم الرد", closed:"مغلق", declined:"مرفوض" };
+
+    function canMove(from, to){
+      const a = STATUS_ORDER.indexOf((from || "new").toLowerCase());
+      const b = STATUS_ORDER.indexOf((to || "new").toLowerCase());
+      if(a === -1 || b === -1) return false;
+      return (b === a) || (b === a + 1);
+    }
+    function stageAtKey(status){
+      if(status === "review")  return "reviewAt";
+      if(status === "replied") return "repliedAt";
+      if(status === "closed")  return "closedAt";
+      return "newAt";
+    }
+
+    async function writeUpdateLog(orderId, payload){
+      const newRef = push(ref(db, `orders/${orderId}/updatesLogs`));
+      await set(newRef, payload);
+      return newRef.key;
+    }
+
+    async function applyOrderStatusUpdate(orderId, newStatus, finalReplyText = null){
+      const ts = nowTs();
+      const atKey = stageAtKey(newStatus);
+      const data = ORDERS_CACHE?.[orderId] || {};
+
+      const patch = {
+        status: newStatus,
+        updatedAt: ts,
+        updatedByUid: CURRENT_UID,
+        updatedByName: CURRENT_USER_NAME,
+        updatedByEmail: CURRENT_USER_EMAIL || null
+      };
+      if(newStatus !== "new"){
+        patch[atKey] = ts;
+        patch[`statusHistory/${atKey}`] = ts;
+      }
+      patch[`statusHistory/${newStatus}`] = {
+        at: ts, byUid: CURRENT_UID, byName: CURRENT_USER_NAME, byEmail: CURRENT_USER_EMAIL || null
+      };
+      if(newStatus === "closed"){
+        patch.finalReply = {
+          text: clean(finalReplyText) || null, at: ts,
+          byUid: CURRENT_UID, byName: CURRENT_USER_NAME, byEmail: CURRENT_USER_EMAIL || null
+        };
+      }
+
+      await update(ref(db, `orders/${orderId}`), patch);
+      await writeUpdateLog(orderId, {
+        status: newStatus,
+        statusLabel: STATUS_LABEL[newStatus] || newStatus,
+        at: ts, byUid: CURRENT_UID, byName: CURRENT_USER_NAME, byEmail: CURRENT_USER_EMAIL || null,
+        assignedUid: data?.assignedTo || null,
+        assignedName: data?.assignedName || null,
+        assignedEmail: data?.assignedEmail || null,
+        finalReply: (newStatus === "closed") ? (clean(finalReplyText) || null) : null
+      });
+      await syncPublicOrdersByTokens(orderId);
+      return { ts, atKey };
+    }
+
+    function renderOrdersTable(ordersObj){
+      if(!ordersTbody || !ordersHint) return;
+      ORDERS_CACHE = ordersObj || {};
+      let entries = Object.entries(ORDERS_CACHE);
+      entries.sort((a,b)=> (b[1]?.createdAt||0) - (a[1]?.createdAt||0));
+      if(ordersCountCard) ordersCountCard.textContent = `${Object.keys(ORDERS_CACHE || {}).length}`;
+
+      const q = (ORDERS_QUERY || "").trim().toLowerCase();
+      if(q){
+        entries = entries.filter(([orderId, data])=>{
+          const status = (data?.status || "").toLowerCase();
+          const hay = [orderId, data?.name, data?.email, data?.subject, status, STATUS_LABEL[status] || status].map(toSearchText).join(" | ");
+          return hay.includes(q);
+        });
+      }
+      ordersHint.textContent = `${entries.length} طلب`;
+
+      if(entries.length === 0){
+        ordersTbody.innerHTML = `<tr><td colspan="5" class="td-muted">${q ? "لا توجد نتائج مطابقة" : "لا توجد طلبات حالياً"}</td></tr>`;
+        renderHomeOrders();
+        return;
+      }
+
+      ordersTbody.innerHTML = entries.map(([orderId, data])=>{
+        const status = (data?.status || "new").toLowerCase();
+        return `
+          <tr>
+            <td style="font-weight:900; color:var(--brand-blue);">${esc(showVal(orderId))}</td>
+            <td>${esc(showVal(data?.name))}</td>
+            <td>${esc(showVal(formatDate(data?.createdAt)))}</td>
+            <td style="font-weight:900;">${esc(showVal(STATUS_LABEL[status] || status))}</td>
+            <td><button class="view-btn" data-view-order="${orderId}" title="عرض"><i class="fa-solid fa-eye"></i></button></td>
+          </tr>`;
+      }).join("");
+
+      bindViewButtons();
+      renderHomeOrders();
+    }
+
+    function renderHomeOrders(){
+      if(!homeOrdersTbody) return;
+      let entries = Object.entries(ORDERS_CACHE || {});
+      entries.sort((a,b)=> (b[1]?.createdAt||0) - (a[1]?.createdAt||0));
+      const top = entries.slice(0, 6);
+      if(top.length === 0){
+        homeOrdersTbody.innerHTML = `<tr><td colspan="3" class="td-muted">لا توجد طلبات حالياً</td></tr>`;
+        return;
+      }
+      homeOrdersTbody.innerHTML = top.map(([orderId, data])=>{
+        const status = (data?.status || "new").toLowerCase();
+        return `
+          <tr>
+            <td style="font-weight:900; color:var(--brand-blue);">${esc(showVal(orderId))}</td>
+            <td>${esc(showVal(data?.name))}</td>
+            <td style="font-weight:900;">${esc(showVal(STATUS_LABEL[status] || status))}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function bindViewButtons(){
+      if(!ordersTbody) return;
+      ordersTbody.querySelectorAll("[data-view-order]").forEach(btn=>{
+        btn.addEventListener("click", ()=> openOrderModal(btn.getAttribute("data-view-order")));
+      });
+    }
+
+    async function reloadOrders(){
+      const lim = 25;
+      const q0 = query(ref(db, "orders"), orderByChild("createdAt"), limitToLast(lim));
+      const snap0 = await get(q0);
+      renderOrdersTable(snap0.val() || {});
+      try{
+        onValue(query(ref(db, "orders"), orderByChild("createdAt"), limitToLast(lim)), (snap)=>{
+          renderOrdersTable(snap.val() || {});
+        });
+      }catch(e){ console.warn("[SF] onValue orders failed:", e); }
+    }
+
+    // ====== ORDER MODAL ======
+    function closeOrderModal(){
+      const modalContent = document.querySelector("#orderModal .modal-content");
+      if(modalContent){
+        modalContent.classList.add("closing");
+        modalContent.addEventListener("animationend", () => {
+          orderModal.style.display = "none";
+          modalContent.classList.remove("closing");
+        }, { once:true });
+      }else{
+        orderModal.style.display = "none";
+      }
+    }
+    orderCloseBtn?.addEventListener("click", closeOrderModal);
+    window.addEventListener("click", (e)=>{ if(e.target === orderModal) closeOrderModal(); });
+
+    function buildStatusOptions(currentStatus){
+      const st = (currentStatus || "new").toLowerCase();
+      const idx = STATUS_ORDER.indexOf(st);
+      const allowed = [st];
+      if(idx !== -1 && idx < STATUS_ORDER.length - 1) allowed.push(STATUS_ORDER[idx + 1]);
+      o_status.innerHTML = allowed.map(s=>`<option value="${s}" ${s===st?"selected":""}>${STATUS_LABEL[s] || s}</option>`).join("");
+    }
+
+    function resetClaimBtn(){
+      if(!o_claim) return;
+      CLAIM_IN_PROGRESS = false;
+      o_claim.disabled = false;
+      o_claim.textContent = "استلام الطلب";
+      o_claim.style.opacity = "1";
+      o_claim.style.display = "none";
+    }
+
+    function openOrderModal(orderId){
+      const data = ORDERS_CACHE?.[orderId];
+      if(!data){ alert("تعذر العثور على بيانات الطلب."); return; }
+      resetClaimBtn();
+
+      CURRENT_ORDER_ID = orderId;
+      CURRENT_OLD_STATUS = (data?.status || "new").toLowerCase();
+
+      const assignedTo = data?.assignedTo || null;
+      const CAN_EDIT = IS_ADMIN || (assignedTo && assignedTo === CURRENT_UID);
+
+      o_id.textContent = showVal(orderId);
+      o_name.textContent = showVal(data?.name);
+      o_email.textContent = showVal(data?.email);
+      o_subject.textContent = showVal(data?.subject);
+      o_created.textContent = showVal(formatDate(data?.createdAt));
+      o_message.textContent = showVal(data?.message);
+
+      if(assignedTo){
+        const aName = showVal(data?.assignedName);
+        const aEmail = (data?.assignedEmail || "").trim();
+        o_assigned.textContent = aEmail ? `${aName} (${aEmail})` : aName;
+      }else{
+        o_assigned.textContent = NO;
+      }
+
+      buildStatusOptions(CURRENT_OLD_STATUS);
+      if(!assignedTo) o_claim.style.display = "inline-flex";
+
+      o_status.disabled = !CAN_EDIT;
+      o_save.disabled = !CAN_EDIT;
+      o_save.style.opacity = CAN_EDIT ? "1" : ".55";
+      o_statusHint.textContent = CAN_EDIT
+        ? "يمكنك الانتقال للمرحلة التالية فقط."
+        : (!assignedTo ? "اضغط (استلام الطلب) لتصبح مسؤولاً عن الطلب." : "الطلب مستلم من عضو آخر.");
+
+      orderModal.style.display = "flex";
+    }
+
+    o_status?.addEventListener("change", ()=>{
+      if(!canMove(CURRENT_OLD_STATUS, o_status.value)){
+        o_status.value = CURRENT_OLD_STATUS;
+        alert("غير مسموح بتخطي مراحل الطلب. يمكنك الانتقال للمرحلة التالية فقط.");
+      }
+    });
+
+    o_claim?.addEventListener("click", async ()=>{
+      if(!CURRENT_ORDER_ID || !CURRENT_UID || CLAIM_IN_PROGRESS) return;
+      CLAIM_IN_PROGRESS = true;
+      try{
+        o_claim.disabled = true;
+        o_claim.textContent = "جارٍ الاستلام…";
+
+        const res = await runTransaction(ref(db, `orders/${CURRENT_ORDER_ID}/assignedTo`), (current)=>{
+          if(current === null) return CURRENT_UID;
+          return;
+        });
+        if(!res.committed){
+          alert("تم استلام الطلب من عضو آخر قبلك.");
+          resetClaimBtn();
+          return;
+        }
+
+        const ts = nowTs();
+        await update(ref(db, `orders/${CURRENT_ORDER_ID}`), {
+          assignedAt: ts, assignedName: CURRENT_USER_NAME, assignedEmail: CURRENT_USER_EMAIL || null
+        });
+        await syncPublicOrdersByTokens(CURRENT_ORDER_ID);
+
+        if(ORDERS_CACHE[CURRENT_ORDER_ID]){
+          Object.assign(ORDERS_CACHE[CURRENT_ORDER_ID], {
+            assignedTo: CURRENT_UID, assignedAt: ts,
+            assignedName: CURRENT_USER_NAME, assignedEmail: CURRENT_USER_EMAIL || null
+          });
+        }
+
+        o_claim.style.display = "none";
+        o_status.disabled = false;
+        o_save.disabled = false;
+        o_save.style.opacity = "1";
+        o_statusHint.textContent = "يمكنك الانتقال للمرحلة التالية فقط.";
+        o_assigned.textContent = CURRENT_USER_EMAIL ? `${CURRENT_USER_NAME} (${CURRENT_USER_EMAIL})` : CURRENT_USER_NAME;
+        renderOrdersTable(ORDERS_CACHE);
+      }catch(err){
+        console.error("[SF] Claim error:", err);
+        alert("تعذر استلام الطلب (تأكد من Rules).");
+        resetClaimBtn();
+        o_claim.style.display = "inline-flex";
+      }finally{
+        CLAIM_IN_PROGRESS = false;
+      }
+    });
+
+    o_save?.addEventListener("click", async ()=>{
+      if(!CURRENT_ORDER_ID) return;
+      const data = ORDERS_CACHE?.[CURRENT_ORDER_ID] || {};
+      if(!IS_ADMIN && (data?.assignedTo || null) !== CURRENT_UID){
+        alert("لا تملك صلاحية تعديل هذا الطلب.");
+        return;
+      }
+      const newStatus = (o_status.value || "new").toLowerCase();
+      if(!canMove(CURRENT_OLD_STATUS, newStatus)){
+        alert("غير مسموح بتخطي مراحل الطلب.");
+        o_status.value = CURRENT_OLD_STATUS;
+        return;
+      }
+
+      let finalReplyText = null;
+      if(newStatus === "closed"){
+        finalReplyText = clean(prompt("اكتب الرد النهائي للعميل (سيُحفظ داخل الطلب):", "") || "");
+        if(!finalReplyText){ alert("لازم تكتب الرد النهائي قبل إغلاق الطلب."); return; }
+      }
+
+      try{
+        o_save.disabled = true;
+        o_save.textContent = "جارٍ الحفظ…";
+        const { ts } = await applyOrderStatusUpdate(CURRENT_ORDER_ID, newStatus, finalReplyText);
+
+        if(ORDERS_CACHE[CURRENT_ORDER_ID]){
+          Object.assign(ORDERS_CACHE[CURRENT_ORDER_ID], {
+            status: newStatus, updatedAt: ts,
+            updatedByUid: CURRENT_UID, updatedByName: CURRENT_USER_NAME, updatedByEmail: CURRENT_USER_EMAIL || null
+          });
+          if(newStatus !== "new") ORDERS_CACHE[CURRENT_ORDER_ID][stageAtKey(newStatus)] = ts;
+        }
+        CURRENT_OLD_STATUS = newStatus;
+
+        o_save.textContent = "تم";
+        setTimeout(()=>{ o_save.textContent = "حفظ"; o_save.disabled = false; }, 900);
+        renderOrdersTable(ORDERS_CACHE);
+      }catch(err){
+        console.error("[SF] Save error:", err);
+        alert("تعذر حفظ الحالة. تأكد من Rules الخاصة بـ orders.");
+        o_save.textContent = "حفظ";
+        o_save.disabled = false;
+      }
+    });
+
+    // ====== DROPDOWN / MOBILE ======
+    userMenu?.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      dropdown.style.display = (dropdown.style.display === "flex" ? "none" : "flex");
+    });
+    window.addEventListener("click", ()=>{ if(dropdown?.style.display === "flex") dropdown.style.display = "none"; });
+    window.addEventListener("scroll", ()=>{ if(dropdown?.style.display === "flex") dropdown.style.display = "none"; }, { passive:true });
+    menuToggle?.addEventListener("click", (e)=>{ e.stopPropagation(); sidebar?.classList.toggle("active"); });
+    window.addEventListener("click", ()=>{ if(window.innerWidth <= 768) sidebar?.classList.remove("active"); });
+
+    logoutBtn?.addEventListener("click", async (e)=>{
+      e.preventDefault();
+      try{
+        sessionStorage.removeItem("sf_preview_shown_v1");
+        clearLoginSessionFlag();
+        await signOut(auth);
+        window.location.href = "login.html";
+      }catch(error){ console.error("[SF] Logout error:", error); }
+    });
+
+    membersSearch?.addEventListener("input", ()=>{
+      MEMBERS_QUERY = membersSearch.value || "";
+      renderMembersTable(MEMBERS_ALL);
+    });
+    ordersSearch?.addEventListener("input", ()=>{
+      ORDERS_QUERY = ordersSearch.value || "";
+      renderOrdersTable(ORDERS_CACHE);
+    });
+
+    window.showMember = function(name, email, phone, team, status, notes){
+      document.getElementById("memberName").textContent   = showVal(name);
+      document.getElementById("memberEmail").textContent  = showVal(email);
+      document.getElementById("memberPhone").textContent  = showVal(phone);
+      document.getElementById("memberTeam").textContent   = showVal(team);
+      document.getElementById("memberStatus").textContent = showVal(status);
+      document.getElementById("memberNotes").textContent  = showVal(notes);
+      document.getElementById("memberModal").style.display = "flex";
+    };
+
+    // ====== Password gate ======
+    const passModal = document.getElementById("passModal");
+    const passCloseX = document.getElementById("passCloseX");
+    const passInput = document.getElementById("passInput");
+    const passConfirmBtn = document.getElementById("passConfirmBtn");
+    const passCancelBtn = document.getElementById("passCancelBtn");
+    const passHint = document.getElementById("passHint");
+
+    let JOIN_GATE = { hint: null, salt: null, passHash: null };
+    let PASS_RESOLVE = null;
+
+    async function sha256Hex(str){
+      const enc = new TextEncoder().encode(str);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+    async function loadJoinGate(){
+      try{
+        const snap = await get(ref(db, "adminSettings/joinStatusGate"));
+        const v = snap.exists() ? (snap.val() || {}) : {};
+        JOIN_GATE.hint = v.hint ?? null;
+        JOIN_GATE.salt = clean(v.salt);
+        JOIN_GATE.passHash = clean(v.passHash);
+      }catch{
+        JOIN_GATE = { hint:null, salt:"", passHash:"" };
+      }
+    }
+    function openPassModal(){
+      passHint.textContent = "";
+      passInput.value = "";
+      passModal.style.display = "flex";
+      setTimeout(()=> passInput?.focus(), 30);
+      return new Promise((resolve)=>{ PASS_RESOLVE = resolve; });
+    }
+    function closePassModal(ok=false){
+      passModal.style.display = "none";
+      if(PASS_RESOLVE){ PASS_RESOLVE(ok); PASS_RESOLVE = null; }
+    }
+    passCloseX?.addEventListener("click", ()=> closePassModal(false));
+    passCancelBtn?.addEventListener("click", ()=> closePassModal(false));
+    passModal?.addEventListener("click", (e)=>{ if(e.target === passModal) closePassModal(false); });
+    passConfirmBtn?.addEventListener("click", async ()=>{
+      const p = clean(passInput.value);
+      if(!p){ passHint.textContent = "اكتب كلمة المرور."; return; }
+      if(!JOIN_GATE.passHash || !JOIN_GATE.salt){
+        passHint.textContent = "التحقق غير مفعّل (salt/passHash غير موجود).";
+        return;
+      }
+      const hx = await sha256Hex(`${p}:${JOIN_GATE.salt}`);
+      if(hx !== JOIN_GATE.passHash){ passHint.textContent = "كلمة مرور غير صحيحة"; return; }
+      passHint.textContent = "تم التحقق";
+      closePassModal(true);
+    });
+
+    // =================================================================
+    // ===================== JOIN REQUESTS =============================
+    // =================================================================
+    const navJoinLink = document.getElementById("navJoinLink");
+    const navJoinCount = document.getElementById("navJoinCount");
+    const joinTbody = document.getElementById("joinTbody");
+    const joinSearch = document.getElementById("joinSearch");
+    const joinHint = document.getElementById("joinHint");
+    const joinTeamHint = document.getElementById("joinTeamHint");
+    const joinTeamFilterWrap = document.getElementById("joinTeamFilterWrap");
+
+    const joinModal = document.getElementById("joinModal");
+    const joinCloseX = document.getElementById("joinCloseX");
+
+    const j_id = document.getElementById("j_id");
+    const j_name = document.getElementById("j_name");
+    const j_email = document.getElementById("j_email");
+    const j_phone = document.getElementById("j_phone");
+    const j_createdAt = document.getElementById("j_createdAt");
+
+    const j_major = document.getElementById("j_major");
+    const j_academicLevel = document.getElementById("j_academicLevel");
+    const j_universityId = document.getElementById("j_universityId");
+    const j_isKsu = document.getElementById("j_isKsu");
+
+    const j_committee = document.getElementById("j_committee");
+    const j_subTeam = document.getElementById("j_subTeam");
+    const j_committee2 = document.getElementById("j_committee2");
+    const j_leadershipNomination = document.getElementById("j_leadershipNomination");
+
+    const j_volunteerExperience = document.getElementById("j_volunteerExperience");
+    const j_cvLink = document.getElementById("j_cvLink");
+    const j_answersBox = document.getElementById("j_answersBox");
+
+    const j_transferredBanner = document.getElementById("j_transferredBanner");
+    const j_transferredBannerText = document.getElementById("j_transferredBannerText");
+    const j_transferBtn = document.getElementById("j_transferBtn");
+    const j_transferHint = document.getElementById("j_transferHint");
+
+    const j_statusPill = document.getElementById("j_statusPill");
+    const j_statusSelect = document.getElementById("j_statusSelect");
+    const j_unlockBtn = document.getElementById("j_unlockBtn");
+    const j_updatedAt = document.getElementById("j_updatedAt");
+    const j_historyBox = document.getElementById("j_historyBox");
+    const j_noteAdd = document.getElementById("j_noteAdd");
+    const j_noteReqStar = document.getElementById("j_noteReqStar");
+    const j_saveBtn = document.getElementById("j_saveBtn");
+    const j_deleteBtn = document.getElementById("j_deleteBtn");
+    const j_saveHint = document.getElementById("j_saveHint");
+
+    let JOIN_LIST = [];
+    let JOIN_MAP = new Map();
+    let CURRENT_JOIN_ID = null;
+    const JOIN_UNLOCKED = new Set();
+    let JOIN_QUERY = "";
+    let JOIN_TEAM_FILTER = "";
+    let CAN_DELETE_JOIN = false;
+
+    function isCommitteeLeader(){
+      return !!COMMITTEE_TEAMS[clean(CURRENT_USER_TEAM)] || isCommitteeNameWithoutTeams(clean(CURRENT_USER_TEAM));
+    }
+    function isCommitteeNameWithoutTeams(t){
+      return /^(لجنة|اللجنة)\s/.test(t);
+    }
+    function myCommitteeTeams(){
+      return COMMITTEE_TEAMS[clean(CURRENT_USER_TEAM)] || [];
+    }
+
+    function isTerminalJoinStatus(s){
+      const v = clean(s) || "جديد";
+      return (v === "مقبول" || v === "مرفوض" || v === "منسحب");
+    }
+    function updateDeleteBtnVisibility(status){
+      if(!j_deleteBtn) return;
+      j_deleteBtn.style.display = (CAN_DELETE_JOIN && isTerminalJoinStatus(status)) ? "inline-flex" : "none";
+    }
+
+    const LOCK_MSG = "لا يمكن التعديل مرة أخرى، تواصل مع مسؤول الموقع للتعديل.";
+    const RETURNED_MSG = "عاد الطلب إلى مرحلة المقابلة — القرار القادم (قبول / رفض) هو التعديل الأخير ويُقفل بعده.";
+
+    // ✅ الخيارات المتاحة بعد إدخال كلمة المرور (التعديل بعد قرار نهائي)
+    //   مقبول  → مقابلة / منسحب / مرفوض
+    //   مرفوض  → مقابلة / منسحب / مقبول
+    function finalUnlockOptions(oldStatus){
+      return (clean(oldStatus) === "مقبول")
+        ? ["مقابلة", "منسحب", "مرفوض"]
+        : ["مقابلة", "منسحب", "مقبول"];
+    }
+    function renderUnlockedSelect(oldStatus){
+      const allowed = finalUnlockOptions(oldStatus);
+      j_statusSelect.disabled = false;
+      j_statusSelect.innerHTML = allowed.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+      j_statusSelect.value = allowed[0];
+    }
+
+    function joinStatusClass(s){
+      const v = clean(s) || "جديد";
+      if(v === "جديد") return "j-new";
+      if(v === "قيد المراجعة") return "j-review";
+      if(v === "مقابلة") return "j-interview";
+      if(v === "مقبول") return "j-accept";
+      if(v === "مرفوض") return "j-reject";
+      if(v === "منسحب") return "j-withdraw";
+      return "j-review";
+    }
+    function joinPillHTML(status){
+      const v = clean(status) || "جديد";
+      return `<span class="pill ${joinStatusClass(v)}">${esc(v)}</span>`;
+    }
+
+    function getDisplayStatusInfo(item, myTeam){
+      const isPrimary = clean(item.committee) === clean(myTeam);
+      const isSecondary = clean(item.committee2) === clean(myTeam) && item.referredToSecond === true;
+      const status = clean(item.status) || "جديد";
+      if(item.referredToSecond === true && isPrimary) return { label: "محوّل للرغبة الثانية", cls: "j-transferred" };
+      if(isSecondary && status === "قيد المراجعة") return { label: "تم تحويله إليك", cls: "j-transferred" };
+      return { label: status, cls: joinStatusClass(status) };
+    }
+    function joinPillHTMLFor(item, myTeam){
+      const info = getDisplayStatusInfo(item, myTeam);
+      return `<span class="pill ${info.cls}">${esc(info.label)}</span>`;
+    }
+    function refreshStatusPillDisplay(item){
+      const info = getDisplayStatusInfo(item, CURRENT_USER_TEAM);
+      j_statusPill.className = `pill ${info.cls}`;
+      j_statusPill.textContent = info.label;
+    }
+    function isFinalLocked(item){
+      return !!item && (item.finalEditUsed === true || clean(item.finalEditUsed) === "true");
+    }
+
+    function normalizeAnswers(raw){
+      if(Array.isArray(raw)) return raw.filter(Boolean);
+      if(raw && typeof raw === "object") return Object.values(raw).filter(Boolean);
+      return [];
+    }
+
+    function buildJoinList(obj){
+      const data = obj || {};
+      let arr = Object.entries(data).map(([id, d])=>({
+        id,
+        name: d?.name || "",
+        email: d?.email || "",
+        phone: d?.phone || "",
+        committee: d?.committee || d?.team || "",
+        subTeam: d?.subTeam || "",
+        status: clean(d?.status) || "جديد",
+        createdAt: d?.createdAt || 0,
+        updatedAt: d?.updatedAt || null,
+        history: d?.history || null,
+
+        major: d?.major || "",
+        academicLevel: d?.academicLevel || "",
+        universityId: d?.universityId || "",
+        isKsu: d?.isKsu || "",
+        volunteerExperience: d?.volunteerExperience || "",
+        cvLink: d?.cvLink || "",
+        committeeAnswers: normalizeAnswers(d?.committeeAnswers),
+        about: d?.about || "",
+        leadershipNomination: d?.leadershipNomination === true || clean(d?.leadershipNomination) === "true",
+
+        committee2: d?.committee2 || "",
+        referredToSecond: d?.referredToSecond === true || clean(d?.referredToSecond) === "true",
+        referredAt: d?.referredAt || null,
+        referredFromCommittee: d?.referredFromCommittee || "",
+
+        finalDecisionAt: d?.finalDecisionAt || null,
+        finalEditUsed: d?.finalEditUsed || false,
+        finalEditAt: d?.finalEditAt || null,
+
+        // ✅ عاد الطلب للمقابلة بعد قرار نهائي (القرار التالي هو التعديل الأخير)
+        returnedToInterview: d?.returnedToInterview === true || clean(d?.returnedToInterview) === "true"
+      }));
+
+      arr.sort((a,b)=> (readTs(b.createdAt)||0) - (readTs(a.createdAt)||0));
+
+      const myTeam = clean(CURRENT_USER_TEAM);
+      if(myTeam){
+        arr = arr.filter(x=>{
+          const asCommittee = clean(x.committee) === myTeam;
+          const asSubTeam   = clean(x.subTeam) !== "" && clean(x.subTeam) === myTeam;
+          const asSecond    = clean(x.committee2) === myTeam && x.referredToSecond === true;
+          return asCommittee || asSubTeam || asSecond;
+        });
+        arr = arr.map(x=> ({
+          ...x,
+          isTransferredView: (clean(x.committee) !== myTeam) && (clean(x.subTeam) !== myTeam) && (clean(x.committee2) === myTeam) && x.referredToSecond === true
+        }));
+      }else{
+        arr = [];
+      }
+
+      JOIN_LIST = arr;
+      JOIN_MAP = new Map();
+      arr.forEach(x=> JOIN_MAP.set(x.id, x));
+    }
+
+    function joinMatches(item){
+      if(JOIN_TEAM_FILTER && clean(item.subTeam) !== JOIN_TEAM_FILTER) return false;
+      const q = toSearchText(JOIN_QUERY);
+      if(!q) return true;
+      const hay = [item.id, item.name, item.email, item.phone, item.status, item.subTeam, item.major].map(toSearchText).join(" | ");
+      return hay.includes(q);
+    }
+
+    function renderTeamFilter(){
+      if(!joinTeamFilterWrap) return;
+      const teams = myCommitteeTeams();
+      if(teams.length === 0){
+        joinTeamFilterWrap.style.display = "none";
+        joinTeamFilterWrap.innerHTML = "";
+        return;
+      }
+      joinTeamFilterWrap.style.display = "flex";
+      const counts = {};
+      JOIN_LIST.forEach(x=>{ const t = clean(x.subTeam); if(t) counts[t] = (counts[t]||0)+1; });
+
+      const btn = (label, value)=>{
+        const active = JOIN_TEAM_FILTER === value;
+        const n = value ? (counts[value]||0) : JOIN_LIST.length;
+        return `<button type="button" class="btnJ ${active ? "primary" : ""}" data-teamfilter="${esc(value)}">${esc(label)} <span style="opacity:.75;">(${n})</span></button>`;
+      };
+
+      joinTeamFilterWrap.innerHTML = [btn("كل الفرق", ""), ...teams.map(t=> btn(t, t))].join("");
+      joinTeamFilterWrap.querySelectorAll("[data-teamfilter]").forEach(b=>{
+        b.addEventListener("click", ()=>{
+          JOIN_TEAM_FILTER = b.getAttribute("data-teamfilter") || "";
+          renderJoinTable();
+        });
+      });
+    }
+
+    function renderJoinTable(){
+      if(!joinTbody) return;
+
+      const filtered = JOIN_LIST.filter(joinMatches);
+      const myTeam = clean(CURRENT_USER_TEAM);
+
+      if(navJoinCount) navJoinCount.textContent = `${JOIN_LIST.length}`;
+      if(joinHint) joinHint.textContent = `عدد الطلبات: ${filtered.length}`;
+
+      if(joinTeamHint){
+        if(!myTeam){
+          joinTeamHint.textContent = "لا توجد لجنة/فريق مسجّل لحسابك — تواصل مع الأدمن لضبط ذلك.";
+        }else if(myCommitteeTeams().length > 0){
+          joinTeamHint.textContent = `أنت قائد ${myTeam}تُعرض لك كل طلبات اللجنة بكل فرقها (${myCommitteeTeams().join("، ")}).`;
+        }else if(isCommitteeNameWithoutTeams(myTeam)){
+          joinTeamHint.textContent = `تُعرض هنا طلبات: ${myTeam}`;
+        }else{
+          joinTeamHint.textContent = `أنت قائد فريق "${myTeam}" تُعرض لك طلبات فريقك فقط.`;
+        }
+      }
+
+      renderTeamFilter();
+
+      if(filtered.length === 0){
+        joinTbody.innerHTML = `<tr><td colspan="6" class="td-muted">لا توجد نتائج.</td></tr>`;
+        return;
+      }
+
+      joinTbody.innerHTML = filtered.map(item=>{
+        const originTag = (item.isTransferredView && clean(item.status) !== "قيد المراجعة")
+          ? `<span class="pill j-transferred" style="opacity:.8;">↺ محوّل</span>` : "";
+        const teamCell = clean(item.subTeam)
+          ? `<span class="pill j-team">${esc(item.subTeam)}</span>`
+          : `<span class="td-muted">—</span>`;
+        return `
+          <tr>
+            <td style="font-weight:900; color:var(--brand-blue);">${esc(showVal(item.id))}</td>
+            <td>${esc(showVal(item.name))}</td>
+            <td>${teamCell}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">${joinPillHTMLFor(item, myTeam)}${originTag}</td>
+            <td class="td-muted">${formatDate(item.createdAt)}</td>
+            <td><button class="view-btn" data-jview="${esc(item.id)}" title="عرض"><i class="fa-solid fa-eye"></i></button></td>
+          </tr>`;
+      }).join("");
+
+      joinTbody.querySelectorAll("[data-jview]").forEach(btn=>{
+        btn.addEventListener("click", ()=> openJoinModal(btn.getAttribute("data-jview")));
+      });
+    }
+
+    function renderJoinAnswers(item){
+      const answers = item.committeeAnswers || [];
+      if(answers.length === 0){
+        if(clean(item.about)){
+          j_answersBox.innerHTML = `<div class="qaItem"><div class="qaA">${esc(item.about)}</div></div>`;
+        }else{
+          j_answersBox.innerHTML = `<div class="hint">لا توجد إجابات مسجّلة.</div>`;
+        }
+        return;
+      }
+      j_answersBox.innerHTML = answers.map(a=>`
+        <div class="qaItem">
+          <div class="qaQ">${esc(showVal(a?.question))}</div>
+          <div class="qaA">${esc(showVal(a?.answer))}</div>
+        </div>`).join("");
+    }
+
+    function renderJoinHistory(item){
+      const h = item.history || null;
+      if(!h || typeof h !== "object"){
+        j_historyBox.innerHTML = `<div class="hint">لا يوجد سجل حتى الآن.</div>`;
+        return;
+      }
+      const rows = Object.entries(h).map(([hid, v])=>({
+        hid,
+        to: clean(v?.to) || "—",
+        from: clean(v?.from) || "",
+        at: v?.at ?? null,
+        by: clean(v?.byName) || clean(v?.byEmail) || clean(v?.byUid) || "—",
+        note: clean(v?.note || v?.notes || "")
+      }));
+      rows.sort((a,b)=> (readTs(b.at)||0) - (readTs(a.at)||0));
+
+      j_historyBox.innerHTML = rows.map(r=>{
+        const fromTxt = r.from ? ` <span class="hint" style="font-weight:1000;">(من: ${esc(r.from)})</span>` : "";
+        const isRejectNote = (r.to === "مرفوض");
+        const noteBox = (r.note && !isRejectNote) ? `<div class="hNoteJ"><i class="fa-regular fa-note-sticky"></i> ${esc(r.note)}</div>` : "";
+        const hiddenHint = (r.note && isRejectNote) ? `<div class="hint" style="margin-top:6px;"><i class="fa-solid fa-eye-slash"></i> لا يمكنك الاطلاع على سبب الرفض</div>` : "";
+        return `
+          <div class="hItemJ">
+            <div class="hTopJ">
+              <div class="hWhoJ">${esc(r.by)}</div>
+              <div class="hWhenJ">${esc(formatDate(r.at))}</div>
+            </div>
+            <div class="hTxtJ">تغيّرت الحالة إلى: ${joinPillHTML(r.to)}${fromTxt}</div>
+            ${noteBox}${hiddenHint}
+          </div>`;
+      }).join("");
+    }
+
+    function setJoinOptionsByPhase(currentStatus){
+      const s = clean(currentStatus) || "جديد";
+      if(s === "جديد"){
+        j_statusSelect.disabled = false;
+        j_statusSelect.innerHTML = `<option value="قيد المراجعة">قيد المراجعة</option>`;
+        j_statusSelect.value = "قيد المراجعة";
+        return;
+      }
+      if(s === "قيد المراجعة"){
+        j_statusSelect.disabled = false;
+        j_statusSelect.innerHTML = `<option value="مقابلة">مقابلة</option><option value="مقبول">مقبول</option><option value="مرفوض">مرفوض</option>`;
+        j_statusSelect.value = "مقابلة";
+        return;
+      }
+      if(s === "مقابلة"){
+        j_statusSelect.disabled = false;
+        j_statusSelect.innerHTML = `<option value="مقبول">مقبول</option><option value="مرفوض">مرفوض</option>`;
+        j_statusSelect.value = "مقبول";
+        return;
+      }
+      j_statusSelect.disabled = true;
+      j_statusSelect.innerHTML = `<option value="${esc(s)}">${esc(s)}</option>`;
+      j_statusSelect.value = s;
+    }
+
+    function applyNoteUI({required=false, disabled=false, placeholder="ملاحظة…"}){
+      j_noteAdd.disabled = !!disabled;
+      j_noteReqStar.style.display = required ? "inline" : "none";
+      j_noteAdd.placeholder = placeholder;
+      if(disabled) j_noteAdd.value = "";
+    }
+
+    function applyNoteRequirementForStatus(newStatus, {isFinalUnlockedFlow=false} = {}){
+      if(isFinalUnlockedFlow){
+        applyNoteUI({ required:true, disabled:false, placeholder:"اكتب سبب التعديل (إجباري)…" });
+        return;
+      }
+      if(clean(newStatus) === "مرفوض"){
+        applyNoteUI({ required:true, disabled:false, placeholder:"اكتب سبب الرفض (إجباري) — يظهر لفريق الأدمن فقط…" });
+      }else{
+        applyNoteUI({ required:false, disabled:false, placeholder:"ملاحظة اختيارية…" });
+      }
+    }
+
+    function setStatusPillValue(v){
+      const s = clean(v) || "جديد";
+      j_statusPill.className = `pill ${joinStatusClass(s)}`;
+      j_statusPill.textContent = s;
+    }
+
+    function applyJoinFinalLockUI(status){
+      const s = clean(status) || "—";
+      setStatusPillValue(s);
+      j_statusSelect.disabled = true;
+      j_statusSelect.innerHTML = `<option value="${esc(s)}">${esc(s)}</option>`;
+      j_unlockBtn.style.display = "none";
+      applyNoteUI({disabled:true, placeholder:"تم قفل التعديل نهائيًا."});
+      j_saveHint.textContent = LOCK_MSG;
+      updateDeleteBtnVisibility(s);
+    }
+
+    function applyTransferredAwayLockUI(item){
+      const info = getDisplayStatusInfo(item, clean(CURRENT_USER_TEAM));
+      j_statusPill.className = `pill ${info.cls}`;
+      j_statusPill.textContent = info.label;
+      j_statusSelect.disabled = true;
+      j_statusSelect.innerHTML = `<option>${esc(info.label)}</option>`;
+      j_unlockBtn.style.display = "none";
+      applyNoteUI({disabled:true, placeholder:"تم تحويل هذا الطلب ولا يمكنك التحكم به."});
+      j_saveHint.textContent = "تم تحويل هذا الطلب إلى لجنة الرغبة الثانية ولم يعد بإمكانك التحكم بحالته.";
+      if(j_deleteBtn) j_deleteBtn.style.display = "none";
+    }
+
+    async function unlockFinalEdit(id){
+      const item = JOIN_MAP.get(id);
+      if(!item) return false;
+      const oldStatus = clean(item.status) || "جديد";
+      if(!(oldStatus === "مقبول" || oldStatus === "مرفوض")) return false;
+      if(isFinalLocked(item)){ applyJoinFinalLockUI(oldStatus); return false; }
+
+      const ok = await openPassModal();
+      if(!ok){ j_saveHint.textContent = "تم الإلغاء."; return false; }
+
+      JOIN_UNLOCKED.add(id);
+      renderUnlockedSelect(oldStatus);
+      applyNoteUI({ required:true, disabled:false, placeholder:"اكتب سبب التعديل (إجباري)…" });
+      j_saveHint.textContent = "تم فتح التعديل — اختر (مقابلة / منسحب / " + (oldStatus === "مقبول" ? "مرفوض" : "مقبول") + ") ثم اكتب السبب واضغط حفظ. اختيار (مقابلة) لا يقفل الطلب.";
+      return true;
+    }
+
+    function refreshTransferUI(item){
+      if(!j_transferBtn) return;
+      const myTeam = clean(CURRENT_USER_TEAM);
+      const isPrimaryLeader = clean(item.committee) === myTeam;
+      const hasSecondChoice = clean(item.committee2) && clean(item.committee2) !== clean(item.committee);
+      const status = clean(item.status) || "جديد";
+
+      const canTransfer = isPrimaryLeader && hasSecondChoice && status === "قيد المراجعة" && !item.referredToSecond && !isFinalLocked(item);
+      j_transferBtn.style.display = canTransfer ? "inline-flex" : "none";
+      j_transferHint.style.display = canTransfer ? "block" : "none";
+
+      if(item.isTransferredView){
+        j_transferredBanner.style.display = "flex";
+        j_transferredBannerText.textContent = `هذا الطلب محوّل إليك من "${showVal(item.committee)}" بصفته الرغبة الثانية لمقدّم الطلب.`;
+      }else if(item.referredToSecond && isPrimaryLeader){
+        j_transferredBanner.style.display = "flex";
+        j_transferredBannerText.textContent = `تم تحويل هذا الطلب إلى "${showVal(item.committee2)}" ولم يعد بإمكانك التحكم بحالته.`;
+      }else{
+        j_transferredBanner.style.display = "none";
+      }
+    }
+
+    j_transferBtn?.addEventListener("click", async ()=>{
+      const id = CURRENT_JOIN_ID;
+      if(!id) return;
+      const item = JOIN_MAP.get(id);
+      if(!item) return;
+
+      const targetCommittee = clean(item.committee2);
+      if(!targetCommittee){ j_saveHint.textContent = "لا توجد رغبة ثانية لهذا الطلب."; return; }
+
+      const reason = clean(window.prompt(`اكتب سبب تحويل هذا الطلب إلى "${targetCommittee}" (إجباري):`, "") || "");
+      if(!reason){ j_saveHint.textContent = "لازم تكتب سبب التحويل قبل المتابعة."; return; }
+
+      if(!confirm(`سيتم تحويل طلب (${item.name || id}) إلى قائد "${targetCommittee}"، ولن تتمكن من التحكم بحالته بعد الآن. هل تريد المتابعة؟`)) return;
+
+      j_transferBtn.disabled = true;
+      try{
+        const histKey = push(ref(db, `joinRequests/${id}/history`)).key;
+        await update(ref(db), {
+          [`joinRequests/${id}/referredToSecond`]: true,
+          [`joinRequests/${id}/referredAt`]: serverTimestamp(),
+          [`joinRequests/${id}/referredBy`]: { uid: CURRENT_UID || "", name: CURRENT_USER_NAME || "", email: CURRENT_USER_EMAIL || "" },
+          [`joinRequests/${id}/referredFromCommittee`]: item.committee || "",
+          [`joinRequests/${id}/referredReason`]: reason,
+          [`joinRequests/${id}/status`]: "قيد المراجعة",
+          [`joinRequests/${id}/updatedAt`]: serverTimestamp(),
+          [`joinRequests/${id}/updatedByUid`]: CURRENT_UID || "",
+          [`joinRequests/${id}/updatedByName`]: CURRENT_USER_NAME || "",
+          [`joinRequests/${id}/updatedByEmail`]: CURRENT_USER_EMAIL || "",
+          [`joinRequests/${id}/history/${histKey}`]: {
+            to: "قيد المراجعة", from: item.status, at: serverTimestamp(),
+            byUid: CURRENT_UID || "", byName: CURRENT_USER_NAME || "", byEmail: CURRENT_USER_EMAIL || "",
+            note: `تم تحويل الطلب إلى "${targetCommittee}" (الرغبة الثانية). السبب: ${reason}`
+          }
+        });
+
+        item.referredToSecond = true;
+        item.referredAt = nowTs();
+        item.status = "قيد المراجعة";
+        item.updatedAt = nowTs();
+
+        refreshStatusPillDisplay(item);
+        j_updatedAt.textContent = formatDate(item.updatedAt);
+        refreshTransferUI(item);
+        renderJoinTable();
+        applyTransferredAwayLockUI(item);
+        j_saveHint.textContent = `تم تحويل الطلب إلى "${targetCommittee}".`;
+      }catch(err){
+        console.error(err);
+        j_saveHint.textContent = "فشلت الإحالة (Permission Denied أو Rules)";
+      }finally{
+        j_transferBtn.disabled = false;
+      }
+    });
+
+    function openJoinModal(id){
+      const item = JOIN_MAP.get(id);
+      if(!item) return;
+      CURRENT_JOIN_ID = id;
+
+      j_id.textContent = showVal(item.id);
+      j_name.textContent = showVal(item.name);
+      j_email.textContent = showVal(item.email);
+      j_phone.textContent = showVal(item.phone);
+      j_createdAt.textContent = formatDate(item.createdAt);
+
+      j_major.textContent = showVal(item.major);
+      j_academicLevel.textContent = showVal(item.academicLevel);
+      j_universityId.textContent = showVal(item.universityId);
+      j_isKsu.textContent = showVal(item.isKsu);
+
+      j_committee.textContent = showVal(item.committee);
+      j_subTeam.textContent = showVal(item.subTeam);
+      j_committee2.textContent = showVal(item.committee2);
+      j_leadershipNomination.textContent = item.leadershipNomination ? "نعم" : "لا";
+
+      j_volunteerExperience.textContent = showVal(item.volunteerExperience);
+
+      const cv = clean(item.cvLink);
+      j_cvLink.innerHTML = cv
+        ? `<a href="${esc(cv)}" target="_blank" rel="noopener"><i class="fa-solid fa-link"></i> فتح الملف</a>`
+        : NO;
+
+      renderJoinAnswers(item);
+
+      refreshStatusPillDisplay(item);
+      j_updatedAt.textContent = formatDate(item.updatedAt);
+      renderJoinHistory(item);
+
+      j_saveHint.textContent = "";
+      j_noteAdd.value = "";
+      refreshTransferUI(item);
+
+      const myTeam = clean(CURRENT_USER_TEAM);
+      const isPrimary = clean(item.committee) === myTeam;
+      const isReferredAway = item.referredToSecond === true && isPrimary;
+
+      if(isReferredAway){
+        applyTransferredAwayLockUI(item);
+        if(j_deleteBtn) j_deleteBtn.style.display = "none";
+        joinModal.style.display = "flex";
+        return;
+      }
+
+      if(isFinalLocked(item)){
+        applyJoinFinalLockUI(item.status);
+        joinModal.style.display = "flex";
+        return;
+      }
+
+      const s = clean(item.status) || "جديد";
+      const isFinal = (s === "مقبول" || s === "مرفوض");
+
+      if(isFinal){
+        if(JOIN_UNLOCKED.has(id)){
+          j_unlockBtn.style.display = "none";
+          renderUnlockedSelect(s);
+          applyNoteRequirementForStatus(j_statusSelect.value, {isFinalUnlockedFlow:true});
+        }else{
+          setJoinOptionsByPhase(s);
+          j_unlockBtn.style.display = "inline-flex";
+          applyNoteUI({disabled:true, placeholder:"اضغط (تعديل الحالة) لإدخال كلمة المرور."});
+        }
+      }else{
+        setJoinOptionsByPhase(s);
+        j_unlockBtn.style.display = "none";
+        applyNoteRequirementForStatus(j_statusSelect.value);
+        if(s === "مقابلة" && item.returnedToInterview) j_saveHint.textContent = RETURNED_MSG;
+      }
+
+      updateDeleteBtnVisibility(s);
+      joinModal.style.display = "flex";
+    }
+
+    function closeJoinModal(){
+      joinModal.style.display = "none";
+      CURRENT_JOIN_ID = null;
+    }
+    joinCloseX?.addEventListener("click", closeJoinModal);
+    joinModal?.addEventListener("click", (e)=>{ if(e.target === joinModal) closeJoinModal(); });
+    document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && joinModal?.style.display === "flex") closeJoinModal(); });
+
+    j_unlockBtn?.addEventListener("click", async ()=>{
+      const id = CURRENT_JOIN_ID;
+      if(!id) return;
+      const ok = await unlockFinalEdit(id);
+      if(ok) j_unlockBtn.style.display = "none";
+    });
+
+    j_statusSelect?.addEventListener("change", ()=>{
+      const id = CURRENT_JOIN_ID;
+      if(!id) return;
+      const item = JOIN_MAP.get(id);
+      if(!item) return;
+      if(isFinalLocked(item)){ applyJoinFinalLockUI(item.status); return; }
+
+      const oldStatus = clean(item.status) || "جديد";
+      const newStatus = clean(j_statusSelect.value) || oldStatus;
+      setStatusPillValue(newStatus);
+
+      const isFinal = (oldStatus === "مقبول" || oldStatus === "مرفوض");
+      if(isFinal && JOIN_UNLOCKED.has(id)) applyNoteRequirementForStatus(newStatus, {isFinalUnlockedFlow:true});
+      else if(!isFinal) applyNoteRequirementForStatus(newStatus);
+    });
+
+    // ✅ الانتقالات المسموحة
+    function isAllowedTransition(oldS, newS, isUnlockedFinalEdit){
+      oldS = clean(oldS) || "جديد";
+      newS = clean(newS) || oldS;
+      if(newS === oldS) return true;
+      if((oldS === "مقبول" || oldS === "مرفوض") && isUnlockedFinalEdit){
+        // مقابلة أو منسحب أو القرار المعاكس
+        if(newS === "مقابلة" || newS === "منسحب") return true;
+        if(oldS === "مقبول") return newS === "مرفوض";
+        return newS === "مقبول";
+      }
+      if(oldS === "جديد") return (newS === "قيد المراجعة");
+      if(oldS === "قيد المراجعة") return (newS === "مقابلة" || newS === "مقبول" || newS === "مرفوض");
+      if(oldS === "مقابلة") return (newS === "مقبول" || newS === "مرفوض");
+      return false;
+    }
+
+    function inMyScope(d){
+      const myTeam = clean(CURRENT_USER_TEAM);
+      const committee = clean(d.committee || d.team);
+      const subTeam = clean(d.subTeam);
+      const referred = d.referredToSecond === true || clean(d.referredToSecond) === "true";
+      if(committee === myTeam && !referred) return true;
+      if(subTeam && subTeam === myTeam && !referred) return true;
+      if(clean(d.committee2) === myTeam && referred) return true;
+      return false;
+    }
+
+    j_saveBtn?.addEventListener("click", async ()=>{
+      const id = CURRENT_JOIN_ID;
+      if(!id) return;
+
+      const localItem = JOIN_MAP.get(id);
+      if(!localItem || !inMyScope(localItem)){
+        j_saveHint.textContent = "هذا الطلب ليس ضمن نطاقك.";
+        return;
+      }
+
+      let serverItem = null;
+      try{
+        const snap = await get(ref(db, `joinRequests/${id}`));
+        serverItem = snap.exists() ? (snap.val() || {}) : null;
+      }catch{}
+
+      if(!serverItem){ j_saveHint.textContent = "لا يمكن قراءة الطلب من القاعدة."; return; }
+      if(!inMyScope(serverItem)){ j_saveHint.textContent = "هذا الطلب ليس ضمن نطاقك."; return; }
+
+      if(serverItem.finalEditUsed === true || clean(serverItem.finalEditUsed) === "true"){
+        applyJoinFinalLockUI(clean(serverItem.status) || clean(localItem.status));
+        return;
+      }
+
+      const oldStatus = clean(serverItem.status) || clean(localItem.status) || "جديد";
+      const newStatus = clean(j_statusSelect?.value) || oldStatus;
+      const noteText  = clean(j_noteAdd?.value);
+
+      const isFinal = (oldStatus === "مقبول" || oldStatus === "مرفوض");
+      const isUnlocked = JOIN_UNLOCKED.has(id);
+      const returnedFlag = (serverItem.returnedToInterview === true || clean(serverItem.returnedToInterview) === "true");
+
+      if(!isAllowedTransition(oldStatus, newStatus, isUnlocked)){
+        j_saveHint.textContent = "حركة غير مسموحة حسب التسلسل.";
+        setStatusPillValue(oldStatus);
+        setJoinOptionsByPhase(oldStatus);
+        return;
+      }
+      if(newStatus === oldStatus && !noteText){ j_saveHint.textContent = "لا يوجد تغييرات."; return; }
+      if(newStatus === "مرفوض" && !noteText){
+        j_saveHint.textContent = "سبب الرفض إلزامي.";
+        j_noteAdd.disabled = false;
+        j_noteAdd.focus();
+        return;
+      }
+      if(isFinal){
+        if(!isUnlocked){ j_saveHint.textContent = "اضغط (تعديل الحالة) ثم أدخل كلمة المرور."; return; }
+        if(newStatus === oldStatus){ j_saveHint.textContent = "اختر حالة مختلفة أولًا."; return; }
+        if(!noteText){
+          j_saveHint.textContent = "السبب إلزامي عند التعديل بعد القبول/الرفض.";
+          j_noteAdd.disabled = false;
+          j_noteAdd.focus();
+          return;
+        }
+      }
+
+      // ✅ العودة للمقابلة لا تستهلك التعديل الأخير
+      const goingBackToInterview = (isFinal && isUnlocked && newStatus === "مقابلة");
+      // ✅ القرار (قبول/رفض) بعد العودة للمقابلة هو التعديل الأخير → قفل نهائي
+      const lastDecisionAfterReturn = (oldStatus === "مقابلة" && returnedFlag && (newStatus === "مقبول" || newStatus === "مرفوض"));
+      const usedFinalEditNow = (isFinal && newStatus !== oldStatus && !goingBackToInterview) || lastDecisionAfterReturn;
+
+      j_saveBtn.disabled = true;
+      j_saveHint.textContent = "جارٍ الحفظ…";
+
+      try{
+        const baseUpdate = {
+          status: newStatus,
+          updatedAt: serverTimestamp(),
+          updatedByUid: CURRENT_UID || "",
+          updatedByName: CURRENT_USER_NAME || "",
+          updatedByEmail: CURRENT_USER_EMAIL || ""
+        };
+        if((newStatus === "مقبول" || newStatus === "مرفوض") && !serverItem.finalDecisionAt){
+          baseUpdate.finalDecisionAt = serverTimestamp();
+        }
+        if(goingBackToInterview){
+          baseUpdate.returnedToInterview = true;
+          baseUpdate.returnedToInterviewAt = serverTimestamp();
+          baseUpdate.returnedToInterviewBy = { uid: CURRENT_UID || "", name: CURRENT_USER_NAME || "", email: CURRENT_USER_EMAIL || "" };
+        }
+        if(usedFinalEditNow){
+          baseUpdate.finalEditUsed = true;
+          baseUpdate.finalEditAt = serverTimestamp();
+          baseUpdate.finalEditBy = { uid: CURRENT_UID || "", name: CURRENT_USER_NAME || "", email: CURRENT_USER_EMAIL || "" };
+        }
+
+        await update(ref(db, `joinRequests/${id}`), baseUpdate);
+
+        const histRef = push(ref(db, `joinRequests/${id}/history`));
+        await update(histRef, {
+          to: newStatus, from: oldStatus, at: serverTimestamp(),
+          byUid: CURRENT_UID || "", byName: CURRENT_USER_NAME || "", byEmail: CURRENT_USER_EMAIL || "",
+          note: noteText || ""
+        });
+
+        localItem.status = newStatus;
+        localItem.updatedAt = Date.now();
+        localItem.history = (localItem.history && typeof localItem.history === "object") ? localItem.history : {};
+        localItem.history[`local_${Date.now()}`] = {
+          to: newStatus, from: oldStatus, at: Date.now(),
+          byName: CURRENT_USER_NAME || "", byEmail: CURRENT_USER_EMAIL || "", note: noteText || ""
+        };
+        if(goingBackToInterview){
+          localItem.returnedToInterview = true;
+          JOIN_UNLOCKED.delete(id);
+        }
+        if(usedFinalEditNow){
+          localItem.finalEditUsed = true;
+          JOIN_UNLOCKED.delete(id);
+        }
+
+        refreshStatusPillDisplay(localItem);
+        j_updatedAt.textContent = formatDate(localItem.updatedAt);
+        renderJoinHistory(localItem);
+        refreshTransferUI(localItem);
+        renderJoinTable();
+        j_noteAdd.value = "";
+
+        if(usedFinalEditNow){
+          j_saveHint.textContent = `تم الحفظ. ${LOCK_MSG}`;
+          applyJoinFinalLockUI(newStatus);
+        }else if(goingBackToInterview){
+          setJoinOptionsByPhase("مقابلة");
+          j_unlockBtn.style.display = "none";
+          applyNoteRequirementForStatus(j_statusSelect.value);
+          updateDeleteBtnVisibility("مقابلة");
+          j_saveHint.textContent = "تم الحفظ. " + RETURNED_MSG;
+        }else{
+          j_saveHint.textContent = "تم الحفظ";
+          setJoinOptionsByPhase(newStatus);
+          applyNoteRequirementForStatus(j_statusSelect.value);
+        }
+      }catch(err){
+        console.error(err);
+        j_saveHint.textContent = "فشل الحفظ (Permission Denied أو Rules)";
+      }finally{
+        j_saveBtn.disabled = false;
+      }
+    });
+
+    j_deleteBtn?.addEventListener("click", async ()=>{
+      const id = CURRENT_JOIN_ID;
+      if(!id) return;
+      if(!CAN_DELETE_JOIN){ j_saveHint.textContent = "لا تملك صلاحية حذف طلبات الانضمام."; return; }
+
+      const item = JOIN_MAP.get(id);
+      if(!item || !isTerminalJoinStatus(item.status)){
+        j_saveHint.textContent = "لا يمكن حذف طلب لم يُتخذ بشأنه قرار نهائي بعد.";
+        return;
+      }
+      if(!inMyScope(item)){ j_saveHint.textContent = "هذا الطلب ليس ضمن نطاقك."; return; }
+      if(!confirm(`سيتم حذف طلب الانضمام (${item.name || id}) نهائيًا ولا يمكن التراجع. هل أنت متأكد؟`)) return;
+
+      j_deleteBtn.disabled = true;
+      j_saveHint.textContent = "جارٍ الحذف…";
+      try{
+        await remove(ref(db, `joinRequests/${id}`));
+        JOIN_MAP.delete(id);
+        JOIN_LIST = JOIN_LIST.filter(x=> x.id !== id);
+        renderJoinTable();
+        closeJoinModal();
+      }catch(err){
+        console.error(err);
+        j_saveHint.textContent = "فشل الحذف (Permission Denied أو Rules)";
+      }finally{
+        j_deleteBtn.disabled = false;
+      }
+    });
+
+    joinSearch?.addEventListener("input", ()=>{
+      JOIN_QUERY = joinSearch.value || "";
+      renderJoinTable();
+    });
+
+    function refreshJoinModalIfOpen(){
+      if(!CURRENT_JOIN_ID || joinModal.style.display !== "flex") return;
+      const item = JOIN_MAP.get(CURRENT_JOIN_ID);
+      if(!item) return;
+
+      refreshStatusPillDisplay(item);
+      j_updatedAt.textContent = formatDate(item.updatedAt);
+      renderJoinHistory(item);
+      renderJoinAnswers(item);
+      refreshTransferUI(item);
+
+      const isPrimary = clean(item.committee) === clean(CURRENT_USER_TEAM);
+      if(item.referredToSecond === true && isPrimary){ applyTransferredAwayLockUI(item); return; }
+      if(isFinalLocked(item)){ applyJoinFinalLockUI(item.status); return; }
+
+      const s = clean(item.status) || "جديد";
+      const isFinal = (s === "مقبول" || s === "مرفوض");
+      if(isFinal){
+        if(!JOIN_UNLOCKED.has(item.id)){
+          setJoinOptionsByPhase(s);
+          j_unlockBtn.style.display = "inline-flex";
+          applyNoteUI({disabled:true, placeholder:"اضغط (تعديل الحالة) لإدخال كلمة المرور."});
+        }
+      }else{
+        setJoinOptionsByPhase(s);
+        j_unlockBtn.style.display = "none";
+        applyNoteRequirementForStatus(j_statusSelect.value);
+      }
+      updateDeleteBtnVisibility(s);
+    }
+
+    const JOIN_PARTS = {};
+
+    function bindJoinLive(){
+      const apply = (obj)=>{
+        buildJoinList(obj);
+        renderJoinTable();
+        refreshJoinModalIfOpen();
+      };
+      const onErr = (err)=>{
+        console.error("[SF] joinRequests onValue error:", err);
+        if(joinTbody) joinTbody.innerHTML = `<tr><td colspan="6" style="color:#b91c1c;">فشل تحميل طلبات الانضمام — تحقق من Rules.</td></tr>`;
+      };
+
+      if(HAS_FULL_JOIN_ACCESS){
+        const q = query(ref(db, "joinRequests"), orderByChild("createdAt"), limitToLast(1000));
+        onValue(q, (snap)=> apply(snap.val() || {}), onErr);
+        return;
+      }
+
+      const team = clean(CURRENT_USER_TEAM);
+      if(!team) return;
+      ["committee","subTeam","committee2"].forEach(key=>{
+        onValue(query(ref(db, "joinRequests"), orderByChild(key), equalTo(team)), (snap)=>{
+          JOIN_PARTS[key] = snap.val() || {};
+          apply(Object.assign({}, ...Object.values(JOIN_PARTS)));
+        }, onErr);
+      });
+    }
+
+    // =================================================================
+    // ============================ الأمان ==============================
+    // =================================================================
+    sec_changePassBtn?.addEventListener("click", async ()=>{
+      const user = auth.currentUser;
+      if(!user || !user.email){ sec_changePassHint.textContent = "لا يوجد مستخدم مسجّل دخول."; return; }
+
+      const curPass = sec_curPass.value || "";
+      const newPass = sec_newPass.value || "";
+      const newPass2 = sec_newPass2.value || "";
+
+      if(!curPass || !newPass || !newPass2){ sec_changePassHint.textContent = "عبّي كل الحقول."; return; }
+      if(newPass.length < 6){ sec_changePassHint.textContent = "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل."; return; }
+      if(newPass !== newPass2){ sec_changePassHint.textContent = "كلمة المرور الجديدة غير متطابقة مع التأكيد."; return; }
+
+      sec_changePassBtn.disabled = true;
+      sec_changePassHint.textContent = "جارٍ التحقق من كلمة المرور الحالية…";
+      try{
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, curPass));
+        sec_changePassHint.textContent = "جارٍ تحديث كلمة المرور…";
+        await updatePassword(user, newPass);
+        sec_changePassHint.textContent = "تم تحديث كلمة المرور بنجاح.";
+        sec_curPass.value = ""; sec_newPass.value = ""; sec_newPass2.value = "";
+      }catch(err){
+        console.error("[SF] change password failed:", err);
+        if(err?.code === "auth/wrong-password" || err?.code === "auth/invalid-credential") sec_changePassHint.textContent = "كلمة المرور الحالية غير صحيحة.";
+        else if(err?.code === "auth/too-many-requests") sec_changePassHint.textContent = "محاولات كثيرة، حاول لاحقًا.";
+        else sec_changePassHint.textContent = "تعذر تحديث كلمة المرور. حاول مرة أخرى.";
+      }finally{
+        sec_changePassBtn.disabled = false;
+      }
+    });
+
+    sec_signOutHereBtn?.addEventListener("click", async ()=>{
+      try{
+        sessionStorage.removeItem("sf_preview_shown_v1");
+        clearLoginSessionFlag();
+        await signOut(auth);
+        window.location.href = "login.html";
+      }catch(err){ console.error("[SF] sign out failed:", err); }
+    });
+
+    sec_signOutAllBtn?.addEventListener("click", async ()=>{
+      if(!confirm("سيتم تسجيل خروجك من هذا الجهاز الآن. لإنهاء الجلسات على الأجهزة الأخرى فعليًا يلزم دعم من الخادم. هل تريد المتابعة؟")) return;
+      try{
+        sessionStorage.removeItem("sf_preview_shown_v1");
+        clearLoginSessionFlag();
+        await signOut(auth);
+        window.location.href = "login.html";
+      }catch(err){ console.error("[SF] sign out all failed:", err); }
+    });
+
+    async function loadIdleWarningPref(uid){
+      try{
+        const snap = await get(ref(db, `users/${uid}/prefs/sessionWarningEnabled`));
+        const enabled = snap.exists() ? (snap.val() !== false) : true;
+        if(sec_idleWarningToggle) sec_idleWarningToggle.checked = enabled;
+        return enabled;
+      }catch{
+        if(sec_idleWarningToggle) sec_idleWarningToggle.checked = true;
+        return true;
+      }
+    }
+    sec_idleWarningToggle?.addEventListener("change", async ()=>{
+      if(!CURRENT_UID) return;
+      const enabled = !!sec_idleWarningToggle.checked;
+      try{ await update(ref(db, `users/${CURRENT_UID}/prefs`), { sessionWarningEnabled: enabled }); }
+      catch(err){ console.warn("[SF] could not save idle warning preference:", err); }
+      IDLE_WARNING_ENABLED = enabled;
+    });
+
+    // هذه اللوحة لا تكتب أي سجل دخول — تسجيل الدخول يتم من login.html فقط.
+    async function renderLoginHistory(uid){
+      if(!sec_loginHistoryBox) return;
+      try{
+        const snap = await get(ref(db, `users/${uid}/loginHistory`));
+        const obj = snap.exists() ? (snap.val() || {}) : {};
+        const rows = Object.values(obj).sort((a,b)=> (b?.at||0) - (a?.at||0)).slice(0, 8);
+        if(rows.length === 0){
+          sec_loginHistoryBox.innerHTML = `<div class="hint">لا يوجد سجل دخول مسجّل بعد.</div>`;
+          return;
+        }
+        sec_loginHistoryBox.innerHTML = rows.map(r=>{
+          const deviceLine = [r?.device, r?.os, r?.browser].filter(Boolean).join(" · ");
+          const ipLine = r?.ip ? ` · ${esc(r.ip)}` : "";
+          return `
+            <div class="loginHistItem">
+              <span style="font-weight:900;">${esc(formatDateSec(r?.at))}</span>
+              <span class="hint" style="margin:0;">${esc(deviceLine)}${ipLine}</span>
+            </div>`;
+        }).join("");
+      }catch(err){
+        console.warn("[SF] could not render login history:", err);
+        sec_loginHistoryBox.innerHTML = `<div class="hint">تعذر تحميل سجل الدخول.</div>`;
+      }
+    }
+
+    // ====== Idle timeout (مبني على الوقت الفعلي — يتحمل السكون وإغلاق غطاء اللابتوب) ======
+    // المشكلة القديمة: كانت المؤقتات setTimeout/setInterval تتجمّد أثناء السكون، فتبقى الجلسة
+    // مفتوحة لأيام. الحل: نخزّن وقت آخر نشاط (localStorage) ونقارنه بالساعة الحقيقية كل ثانية،
+    // وأيضًا لحظة العودة للتبويب/الاستيقاظ (visibilitychange / focus / pageshow / online).
+    const IDLE_LIMIT_MS = 10 * 60 * 1000;
+    const WARNING_SECONDS = 59;
+    const WARNING_AT_MS = IDLE_LIMIT_MS - (WARNING_SECONDS * 1000);
+    const ACTIVITY_KEY = "sf_last_activity_ts";
+
+    let IDLE_WARNING_ENABLED = true;
+    let idleWatcher = null;
+    let idleLoggingOut = false;
+    let LOGIN_AT = 0;
+    let memLastActivity = 0;
+
+    function getStoredActivity(){
+      try{
+        const v = Number(localStorage.getItem(ACTIVITY_KEY));
+        return (Number.isFinite(v) && v > 0) ? v : 0;
+      }catch{ return 0; }
+    }
+    function setLastActivity(ts){
+      memLastActivity = ts;
+      try{ localStorage.setItem(ACTIVITY_KEY, String(ts)); }catch{}
+    }
+    function clearActivityStamp(){
+      memLastActivity = 0;
+      try{ localStorage.removeItem(ACTIVITY_KEY); }catch{}
+    }
+    function effectiveLastActivity(){
+      return Math.max(getStoredActivity(), memLastActivity, LOGIN_AT);
+    }
+
+    function isSessionModalOpen(){ return !!sessionModal && sessionModal.style.display === "flex"; }
+    function hideSessionModal(){ if(sessionModal) sessionModal.style.display = "none"; }
+    function showSessionModal(){ if(sessionModal) sessionModal.style.display = "flex"; }
+    function updateCountdown(remainingMs){
+      if(countdownEl) countdownEl.textContent = String(Math.max(0, Math.ceil(remainingMs / 1000)));
+    }
+
+    async function forceLogoutFromIdle(){
+      if(idleLoggingOut) return;
+      idleLoggingOut = true;
+      if(idleWatcher){ clearInterval(idleWatcher); idleWatcher = null; }
+      hideSessionModal();
+      try{ sessionStorage.removeItem("sf_preview_shown_v1"); }catch{}
+      clearLoginSessionFlag();
+      clearActivityStamp();
+      try{
+        // لا ننتظر أكثر من 3 ثوانٍ (قد لا تكون الشبكة جاهزة مباشرة بعد الاستيقاظ)
+        await Promise.race([ signOut(auth), new Promise(r => setTimeout(r, 3000)) ]);
+      }catch{}
+      window.location.href = "login.html";
+    }
+
+    // الفحص الأساسي: يقارن الساعة الحقيقية بآخر نشاط
+    function checkIdle(){
+      if(idleLoggingOut || !CURRENT_UID) return;
+      const idleFor = Date.now() - effectiveLastActivity();
+      if(idleFor >= IDLE_LIMIT_MS){ forceLogoutFromIdle(); return; }
+      if(IDLE_WARNING_ENABLED && idleFor >= WARNING_AT_MS){
+        showSessionModal();
+        updateCountdown(IDLE_LIMIT_MS - idleFor);
+      }else{
+        hideSessionModal(); // نشاط من تبويب آخر ألغى التحذير
+      }
+    }
+
+    // تسجيل نشاط المستخدم
+    function markActivity(){
+      if(idleLoggingOut || !CURRENT_UID) return;
+      const now = Date.now();
+      // مهم: إذا كان الجهاز نائمًا وانتهت المهلة، أول حركة بعد الاستيقاظ لا تجدد الجلسة
+      if(now - effectiveLastActivity() >= IDLE_LIMIT_MS){ forceLogoutFromIdle(); return; }
+      if(isSessionModalOpen()) return;                 // أثناء التحذير: التمديد بالزر فقط
+      if(now - memLastActivity < 1000) return;         // تخفيف الكتابة في localStorage
+      setLastActivity(now);
+    }
+
+    extendBtn?.addEventListener("click", ()=>{
+      if(idleLoggingOut) return;
+      if(Date.now() - effectiveLastActivity() >= IDLE_LIMIT_MS){ forceLogoutFromIdle(); return; }
+      setLastActivity(Date.now());
+      hideSessionModal();
+    });
+
+    ["mousemove","mousedown","keydown","scroll","touchstart","click"].forEach(evt=>{
+      window.addEventListener(evt, markActivity, { passive:true, capture:true });
+    });
+
+    // عند العودة للتبويب / الاستيقاظ من السكون / رجوع الشبكة → فحص فوري
+    document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkIdle(); });
+    window.addEventListener("focus", checkIdle);
+    window.addEventListener("pageshow", checkIdle);
+    window.addEventListener("online", checkIdle);
+    // تزامن بين التبويبات: نشاط في تبويب آخر يحدّث هذا التبويب
+    window.addEventListener("storage", (e)=>{ if(e.key === ACTIVITY_KEY) checkIdle(); });
+
+    // يُستدعى فور تسجيل الدخول/تحميل الصفحة. يرجع true إذا كانت الجلسة منتهية أصلًا
+    // (مثلاً فتحت التبويب بعد أيام وهو ما زال مسجّل الدخول)
+    function initIdleState(user){
+      LOGIN_AT = Number(user?.metadata?.lastLoginAt) || 0;
+      if(effectiveLastActivity() === 0) setLastActivity(Date.now()); // أول دخول بدون سجل سابق
+      return (Date.now() - effectiveLastActivity()) >= IDLE_LIMIT_MS;
+    }
+    function startIdleTimers(){
+      if(idleWatcher) clearInterval(idleWatcher);
+      idleWatcher = setInterval(checkIdle, 1000);
+      checkIdle();
+    }
+
+    // ====== AUTH ======
+    onAuthStateChanged(auth, async (user)=>{
+      if(!user){
+        if(idleWatcher){ clearInterval(idleWatcher); idleWatcher = null; }
+        window.location.href = "login.html";
+        return;
+      }
+
+      CURRENT_UID = user.uid;
+
+      // ✅ إذا انتهت مهلة الخمول (سكون / تبويب قديم) نخرج فورًا قبل تحميل أي بيانات
+      if(initIdleState(user)){
+        await forceLogoutFromIdle();
+        return;
+      }
+
+      await loadMyProfile(user);
+      await ensureUserName(user);
+      if(greetingEl) greetingEl.textContent = `${getGreeting()} ${CURRENT_USER_NAME}`;
+
+      try{ IS_ADMIN = await isAdmin(user.uid); } catch{ IS_ADMIN = false; }
+
+      const navSecurityLogLink = document.getElementById("navSecurityLogLink");
+      if(navSecurityLogLink) navSecurityLogLink.style.display = IS_ADMIN ? "" : "none";
+
+      try{
+        const permsSnap = await get(ref(db, `users/${user.uid}/permissions`));
+        const perms = permsSnap.exists() ? (permsSnap.val() || {}) : {};
+        CAN_DELETE_JOIN = IS_ADMIN || perms.canDeleteJoin === true;
+      }catch{ CAN_DELETE_JOIN = IS_ADMIN; }
+
+      await loadAccountInfo(user);
+      bindMembersLive();
+      bindProjectsLive();
+
+      try{
+        await reloadOrders();
+      }catch(e){
+        console.error("[SF] load orders failed:", e);
+        if(ordersTbody) ordersTbody.innerHTML = `<tr><td colspan="5" style="color:#b91c1c;">فشل تحميل الطلبات — تحقق من Rules/الاتصال.</td></tr>`;
+        if(homeOrdersTbody) homeOrdersTbody.innerHTML = `<tr><td colspan="3" style="color:#b91c1c;">فشل تحميل الطلبات.</td></tr>`;
+      }
+
+      const canJoin = await checkJoinPermission();
+      if(canJoin){
+        if(navJoinLink) navJoinLink.style.display = "";
+        await loadJoinGate();
+        bindJoinLive();
+      }else{
+        if(navJoinLink) navJoinLink.style.display = "none";
+      }
+
+      IDLE_WARNING_ENABLED = await loadIdleWarningPref(user.uid);
+      await renderLoginHistory(user.uid);
+
+      startIdleTimers();
+    });
+
+    // ====== CLOCK ======
+    const initiativeTitleEl = document.getElementById("initiativeTitle");
+    const clockEl = document.getElementById("clock");
+    if (initiativeTitleEl) initiativeTitleEl.textContent = "";
+
+    function tickClock(){
+      if(!clockEl) return;
+      const now = new Date();
+      clockEl.textContent = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+  </script>
+
+</body>
+</html>

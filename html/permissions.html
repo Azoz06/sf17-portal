@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>إدارة الصلاحيات | الملتقى العلمي</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    :root{
+      /* ===== الهوية الجديدة ===== */
+      --brand-white:#FFFFFF;
+      --brand-cyan:#00D1FF;
+      --brand-blue:#0084BD;
+      --brand-navy:#002670;
+      --brand-black:#000000;
+
+      --diwan-1: var(--brand-navy);
+      --diwan-2: var(--brand-blue);
+      --diwan-3: #E6F8FF;
+      --diwan-4: var(--brand-navy);
+      --diwan-5: #001A4D;
+
+      --bg:#f4f9ff;
+      --card:#ffffff;
+      --muted: rgba(0,38,112,.65);
+      --border: rgba(0,38,112,.12);
+      --shadow: 0 16px 40px rgba(0,38,112,.10);
+
+      --danger:#dc2626;
+      --success:#16a34a;
+      --info:#0084BD;
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif; }
+    body{
+      background:
+        radial-gradient(900px 500px at 12% 15%, rgba(0,209,255,.14), transparent 60%),
+        radial-gradient(900px 500px at 85% 85%, rgba(0,38,112,.10), transparent 55%),
+        var(--bg);
+      color: var(--diwan-4);
+      min-height: 100vh;
+      padding: 18px 16px 60px;
+    }
+
+    .wrap{ max-width: 1200px; margin: 0 auto; }
+
+    .topbar{
+      background: rgba(255,255,255,.94);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap:wrap;
+      margin-bottom: 16px;
+    }
+    .topbar h1{ font-size: 1.15rem; font-weight: 1000; display:flex; align-items:center; gap:10px; }
+    .topbar h1 i{ color: var(--brand-blue); }
+    .topbar p{ font-size:.86rem; color: var(--muted); font-weight:700; margin-top:2px; }
+
+    .userchip{
+      display:flex; align-items:center; gap:8px;
+      padding: 8px 12px; border-radius: 999px;
+      background: var(--diwan-3);
+      border: 1px solid var(--border);
+      font-weight: 900;
+      white-space:nowrap;
+    }
+    .userchip i{ color: var(--brand-blue); }
+
+    .btn{
+      appearance:none; border: 1px solid var(--border); background:#fff;
+      color: var(--diwan-4); padding: 9px 12px; border-radius: 14px;
+      font-weight: 900; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+      transition:.15s;
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow: 0 12px 24px rgba(0,38,112,.10); }
+    .btn.danger{ background: rgba(220,38,38,.10); border-color: rgba(220,38,38,.25); color: var(--danger); }
+    .btn.primary{ background: linear-gradient(135deg, var(--brand-blue), var(--brand-navy)); color:#fff; border-color: transparent; }
+    .btn.small{ padding:7px 10px; border-radius:12px; font-size:.86rem; }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    .deniedCard{
+      margin-top: 40px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 26px;
+      text-align:center;
+      color: var(--danger);
+      font-weight: 1000;
+    }
+
+    .card{
+      background: rgba(255,255,255,.96);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      margin-bottom: 16px;
+    }
+    .cardHead{
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(0,209,255,.10), rgba(0,132,189,.05));
+      border-bottom: 1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    }
+    .cardHead h2{ font-size: 1rem; font-weight:1000; display:flex; align-items:center; gap:10px; }
+    .cardHead h2 i{ color: var(--brand-blue); }
+
+    .filters{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding: 12px 16px 0; }
+    .input, .select{
+      border:1px solid var(--border); background:#fff; border-radius:14px;
+      padding: 9px 12px; font-weight:800; color:var(--diwan-4); outline:none; min-width:220px;
+    }
+
+    .usersGrid{ padding: 12px 16px 16px; display:flex; flex-direction:column; gap:12px; }
+
+    .userRow{
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background:#fff;
+      display:grid;
+      grid-template-columns: 1.2fr 1.6fr .9fr auto;
+      gap: 14px;
+      align-items:start;
+    }
+
+    .userMeta{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .userMeta .email{ font-size:.84rem; color:var(--muted); font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .userMeta .uid{ font-size:.72rem; color: rgba(0,38,112,.45); font-weight:700; }
+
+    .profileField{ display:flex; flex-direction:column; gap:4px; }
+    .profileField label{ font-size:.72rem; font-weight:900; color: var(--muted); }
+    .profileField input{
+      border:1px solid var(--border); border-radius:10px; padding:7px 10px;
+      font-weight:900; color:var(--diwan-4); outline:none; font-size:.86rem;
+    }
+    .profileField input:focus{ border-color: var(--brand-blue); box-shadow:0 0 0 2px rgba(0,132,189,.15); }
+
+    .superBadge{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 4px 10px; border-radius:999px; font-size:.76rem; font-weight:1000;
+      background: rgba(0,132,189,.10); color: var(--info); border:1px solid rgba(0,132,189,.22);
+      width: fit-content;
+    }
+
+    .permsBlock{ display:flex; flex-direction:column; gap:10px; }
+
+    .toggleRow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .switch{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none; font-weight:900; font-size:.88rem; }
+    .switch input{ width:18px; height:18px; accent-color: var(--brand-blue); cursor:pointer; }
+
+    .pagesRow{ display:flex; gap:14px; flex-wrap:wrap; }
+
+    .teamField{ display:flex; flex-direction:column; gap:6px; }
+    .teamField label{ font-size:.78rem; font-weight:900; color:var(--muted); }
+    .teamField select{
+      border:1px solid var(--border); background:#fff; border-radius:12px;
+      padding: 8px 10px; font-weight:800; color:var(--diwan-4); outline:none; min-width:190px;
+    }
+
+    .rowActions{ display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
+    .saveHint{ font-size:.78rem; font-weight:900; color: var(--muted); }
+    .saveHint.ok{ color: var(--success); }
+    .saveHint.err{ color: var(--danger); }
+    .dirtyDot{ display:none; width:8px; height:8px; border-radius:50%; background: var(--danger); margin-inline-end:6px; }
+    .userRow.is-dirty .dirtyDot{ display:inline-block; }
+
+    .muted{ color: var(--muted); font-weight:800; }
+
+    @media (max-width: 980px){
+      .userRow{ grid-template-columns: 1fr; align-items:start; }
+      .rowActions{ align-items:flex-start; flex-direction:row; }
+    }
+
+    @font-face {
+      font-family: 'thmanyahsans';
+      src: url('/thmanyahsans/thmanyahsans-Regular.woff2') format('woff2'),
+           url('/thmanyahsans/thmanyahsans-Regular.otf') format('opentype');
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'thmanyahsans';
+      src: url('/thmanyahsans/thmanyahsans-Bold.woff2') format('woff2'),
+           url('/thmanyahsans/thmanyahsans-Bold.otf') format('opentype');
+      font-weight: 700; font-style: normal; font-display: swap;
+    }
+
+    html, body, * {
+      font-family: "thmanyahsans", "IBM Plex Sans Arabic", Arial, sans-serif;
+      font-feature-settings: "ss01" 1;
+      -webkit-font-feature-settings: "ss01" 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1><i class="fa-solid fa-user-shield"></i> إدارة الصلاحيات</h1>
+        <p id="topHint">جارٍ التحقق من صلاحيتك…</p>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <div class="userchip"><i class="fa-solid fa-user"></i><span id="who">—</span></div>
+        <a class="btn" href="admin.html"><i class="fa-solid fa-arrow-left"></i> لوحة الأدمن</a>
+        <button class="btn danger" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> خروج</button>
+      </div>
+    </div>
+
+    <div id="deniedWrap" style="display:none;">
+      <div class="deniedCard">
+        🚫 هذه الصفحة مخصصة ادمن، وليس لديك صلاحية الدخول إليها.
+      </div>
+    </div>
+
+    <div id="appWrap" style="display:none;">
+      <div class="card">
+        <div class="cardHead">
+          <h2><i class="fa-solid fa-users-gear"></i> المستخدمون</h2>
+        </div>
+
+        <div class="filters">
+          <input id="searchInput" class="input" placeholder="بحث بالاسم / البريد / اللجنة…" />
+          <select id="filterSelect" class="select">
+            <option value="all">كل المستخدمين</option>
+            <option value="withAccess">لديهم دخول للوحة الأدمن</option>
+            <option value="noAccess">بدون دخول للوحة الأدمن</option>
+          </select>
+          <span class="muted" id="countHint">—</span>
+        </div>
+
+        <div class="usersGrid" id="usersGrid">
+          <div class="muted" style="padding:20px;">جارٍ تحميل المستخدمين…</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead">
+          <h2><i class="fa-solid fa-circle-info"></i> كيف تعمل الصلاحيات؟</h2>
+        </div>
+        <div style="padding:14px 16px; line-height:2; font-weight:800; color: var(--diwan-4);">
+          <div>• <strong>الاسم / المنصب / اللجنة:</strong> يمكنك الآن تعديلها مباشرة من هذه الصفحة مع باقي الصلاحيات، وتُحفظ جميعها بضغطة "حفظ" واحدة لكل مستخدم.</div>
+          <div>• <strong>الدخول للوحة الأدمن:</strong> يسمح للمستخدم بفتح admin.html أصلًا. بدونه تظهر له رسالة "دخول مرفوض".</div>
+          <div>• <strong>الصفحات المتاحة:</strong> تحدد أي تبويبات تظهر له داخل admin.html.</div>
+          <div>• <strong>لجنة طلبات الانضمام:</strong> إذا فعّلت تبويب "طلبات الانضمام"، يشوف المستخدم فقط الطلبات الموجّهة لنفس اللجنة المختارة هنا. اتركها فارغة لعدم تقييده.</div>
+          <div>• <strong>حذف طلب الانضمام:</strong> يظهر للمستخدم زر "حذف نهائي" بعد أن تصبح حالة الطلب نهائية (مقبول / مرفوض / منسحب) فقط.</div>
+          <div>• حسابات <strong>السوبر-أدمن</strong> لديها دخول كامل دائمًا ولا تُعدَّل بياناتها من هنا.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDyg-Z3Q_I8mAainqEKWZ0khv9NE_mNJWI",
+      authDomain: "reg-sf17-t1.firebaseapp.com",
+      databaseURL: "https://reg-sf17-t1-default-rtdb.firebaseio.com",
+      projectId: "reg-sf17-t1",
+      storageBucket: "reg-sf17-t1.firebasestorage.app",
+      messagingSenderId: "249303181715",
+      appId: "1:249303181715:web:24559a4b267fe17f882066",
+      measurementId: "G-WS7VV1256E"
+    };
+
+    // ✅ نفس مصدر السوبر-أدمن الحقيقي في القاعدة: allowedUids/{uid}: true
+    let ADMIN_UIDS = new Set();
+
+    async function loadAllowedUids(){
+      try{
+        const snap = await get(ref(db, "allowedUids"));
+        const obj = snap.exists() ? (snap.val() || {}) : {};
+        ADMIN_UIDS = new Set(Object.keys(obj).filter(uid => obj[uid] === true));
+      }catch(err){
+        console.error("[PERMISSIONS] loadAllowedUids failed:", err);
+        ADMIN_UIDS = new Set();
+      }
+    }
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getDatabase(app);
+
+    const $ = (id)=>document.getElementById(id);
+    const clean = (v)=> (v===null||v===undefined) ? "" : String(v).trim();
+    const toLower = (v)=> clean(v).toLowerCase();
+    function esc(s){
+      return String(s ?? "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    const topHint = $("topHint");
+    const who = $("who");
+    const logoutBtn = $("logoutBtn");
+    const deniedWrap = $("deniedWrap");
+    const appWrap = $("appWrap");
+
+    const usersGrid = $("usersGrid");
+    const searchInput = $("searchInput");
+    const filterSelect = $("filterSelect");
+    const countHint = $("countHint");
+
+    logoutBtn.addEventListener("click", async ()=>{
+      try{ await signOut(auth); }catch{}
+      location.href = "login.html";
+    });
+
+    // ✅ USERS يبقى محليًا طوال الجلسة. بعد أي حفظ ناجح نحدّث الكائن هنا
+    // فقط، فلا حاجة لإعادة قراءة "users" بالكامل من القاعدة مرة أخرى —
+    // هذا هو المقصود بـ"بدون الرجوع للقاعدة كل شوي".
+    let USERS = [];       // [{uid, name, email, team, position, permissions}]
+    let TEAMS = new Set();
+
+    function defaultPerms(){
+      return {
+        canAccessAdmin: false,
+        pages: { orders:false, join:false, members:false },
+        joinTeam: "",
+        canDeleteJoin: false
+      };
+    }
+
+    function normalizePerms(p){
+      const perms = defaultPerms();
+      if(p && typeof p === "object"){
+        perms.canAccessAdmin = p.canAccessAdmin === true;
+        perms.joinTeam = clean(p.joinTeam);
+        perms.canDeleteJoin = p.canDeleteJoin === true;
+        if(p.pages && typeof p.pages === "object"){
+          perms.pages.orders  = p.pages.orders  === true;
+          perms.pages.join    = p.pages.join    === true;
+          perms.pages.members = p.pages.members === true;
+        }
+      }
+      return perms;
+    }
+
+    async function loadUsers(){
+      const snap = await get(ref(db, "users"));
+      const obj = snap.exists() ? (snap.val() || {}) : {};
+
+      USERS = Object.entries(obj).map(([uid, u])=>{
+        const team = clean(u?.team);
+        if(team) TEAMS.add(team);
+        return {
+          uid,
+          name: clean(u?.name) || "بدون اسم",
+          email: clean(u?.email) || "",
+          team,
+          position: clean(u?.position) || "",
+          isSuper: ADMIN_UIDS.has(uid),
+          permissions: normalizePerms(u?.permissions)
+        };
+      });
+
+      try{
+        const msnap = await get(ref(db, "members"));
+        const mobj = msnap.exists() ? (msnap.val() || {}) : {};
+        Object.values(mobj).forEach(m=>{
+          const t = clean(m?.team);
+          if(t) TEAMS.add(t);
+        });
+      }catch{}
+
+      USERS.sort((a,b)=> a.name.localeCompare(b.name, "ar"));
+    }
+
+    function teamOptionsHTML(selected){
+      const arr = [...TEAMS].sort((a,b)=> a.localeCompare(b,"ar"));
+      const opts = [`<option value="">— بدون تقييد —</option>`]
+        .concat(arr.map(t=> `<option value="${esc(t)}" ${t===selected?"selected":""}>${esc(t)}</option>`));
+      return opts.join("");
+    }
+
+    function matchesFilter(u){
+      const f = filterSelect.value;
+      if(f === "withAccess" && !(u.isSuper || u.permissions.canAccessAdmin)) return false;
+      if(f === "noAccess" && (u.isSuper || u.permissions.canAccessAdmin)) return false;
+
+      const q = toLower(searchInput.value);
+      if(!q) return true;
+      const hay = [u.name, u.email, u.team, u.position].map(toLower).join(" | ");
+      return hay.includes(q);
+    }
+
+    function renderUsers(){
+      const filtered = USERS.filter(matchesFilter);
+      countHint.textContent = `عدد المستخدمين: ${filtered.length} / ${USERS.length}`;
+
+      if(filtered.length === 0){
+        usersGrid.innerHTML = `<div class="muted" style="padding:20px;">لا توجد نتائج.</div>`;
+        return;
+      }
+
+      usersGrid.innerHTML = filtered.map(u=>{
+        const p = u.permissions;
+
+        if(u.isSuper){
+          return `
+            <div class="userRow">
+              <div class="userMeta">
+                <div class="profileField"><label>الاسم</label><input value="${esc(u.name)}" disabled></div>
+                <div class="email">${esc(u.email || "—")}</div>
+                <div class="uid">${esc(u.uid)}</div>
+                <div class="superBadge">مجلس إدارة الملتقى العلمي 17</div>
+              </div>
+              <div class="permsBlock">
+                <div class="muted">الحساب لا يمكن تعديل بياناته او صلاحياته</div>
+              </div>
+              <div></div>
+              <div></div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="userRow" data-uid="${esc(u.uid)}">
+            <div class="userMeta">
+              <div class="profileField">
+                <label>الاسم</label>
+                <input type="text" class="p_name" value="${esc(u.name)}" />
+              </div>
+              <div class="profileField">
+                <label>المنصب</label>
+                <input type="text" class="p_position" value="${esc(u.position)}" placeholder="—" />
+              </div>
+              <div class="profileField">
+                <label>اللجنة</label>
+                <input type="text" class="p_team" value="${esc(u.team)}" placeholder="—" list="teamsList" />
+              </div>
+              <div class="email">${esc(u.email || "—")}</div>
+              <div class="uid">${esc(u.uid)}</div>
+            </div>
+
+            <div class="permsBlock">
+              <div class="toggleRow">
+                <label class="switch">
+                  <input type="checkbox" class="p_canAccess" ${p.canAccessAdmin ? "checked":""}/>
+                  الدخول للوحة الأدمن
+                </label>
+              </div>
+
+              <div class="pagesRow">
+                <label class="switch">
+                  <input type="checkbox" class="p_page_orders" ${p.pages.orders ? "checked":""}/>
+                  تواصل ديوان
+                </label>
+                <label class="switch">
+                  <input type="checkbox" class="p_page_join" ${p.pages.join ? "checked":""}/>
+                  طلبات الانضمام
+                </label>
+                <label class="switch">
+                  <input type="checkbox" class="p_page_members" ${p.pages.members ? "checked":""}/>
+                  أعضاء المبادرة
+                </label>
+              </div>
+
+              <div class="teamField">
+                <label>لجنة طلبات الانضمام (تُطبَّق فقط إذا فُعِّل تبويب طلبات الانضمام)</label>
+                <select class="p_joinTeam">${teamOptionsHTML(p.joinTeam)}</select>
+              </div>
+
+              <div class="toggleRow">
+                <label class="switch">
+                  <input type="checkbox" class="p_canDeleteJoin" ${p.canDeleteJoin ? "checked":""}/>
+                  السماح بحذف طلب الانضمام بعد اتخاذ القرار (مقبول / مرفوض / منسحب)
+                </label>
+              </div>
+            </div>
+
+            <div></div>
+
+            <div class="rowActions">
+              <button class="btn primary small saveBtn"><span class="dirtyDot"></span><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+              <span class="saveHint">—</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // datalist لاقتراح أسماء اللجان أثناء الكتابة في حقل اللجنة
+      if(!document.getElementById("teamsList")){
+        const dl = document.createElement("datalist");
+        dl.id = "teamsList";
+        document.body.appendChild(dl);
+      }
+      document.getElementById("teamsList").innerHTML =
+        [...TEAMS].sort((a,b)=>a.localeCompare(b,"ar")).map(t=>`<option value="${esc(t)}">`).join("");
+
+      usersGrid.querySelectorAll(".userRow[data-uid]").forEach(row=>{
+        const uid = row.getAttribute("data-uid");
+        const saveBtn = row.querySelector(".saveBtn");
+        const hint = row.querySelector(".saveHint");
+
+        // أي تعديل في أي حقل يظهر نقطة "تغييرات غير محفوظة" بدون أي نداء للقاعدة
+        row.querySelectorAll("input, select").forEach(el=>{
+          el.addEventListener("input", ()=> row.classList.add("is-dirty"));
+          el.addEventListener("change", ()=> row.classList.add("is-dirty"));
+        });
+
+        saveBtn?.addEventListener("click", async ()=>{
+          const name     = clean(row.querySelector(".p_name")?.value) || "بدون اسم";
+          const position = clean(row.querySelector(".p_position")?.value);
+          const team     = clean(row.querySelector(".p_team")?.value);
+
+          const canAccess = row.querySelector(".p_canAccess")?.checked === true;
+          const pOrders   = row.querySelector(".p_page_orders")?.checked === true;
+          const pJoin     = row.querySelector(".p_page_join")?.checked === true;
+          const pMembers  = row.querySelector(".p_page_members")?.checked === true;
+          const joinTeam  = clean(row.querySelector(".p_joinTeam")?.value || "");
+          const canDeleteJoin = row.querySelector(".p_canDeleteJoin")?.checked === true;
+
+          const permissions = {
+            canAccessAdmin: canAccess,
+            pages: { orders: pOrders, join: pJoin, members: pMembers },
+            joinTeam: joinTeam,
+            canDeleteJoin: canDeleteJoin
+          };
+
+          saveBtn.disabled = true;
+          hint.className = "saveHint";
+          hint.textContent = "جارٍ الحفظ…";
+
+          try{
+            // ✅ كتابة واحدة تجمع الملف الشخصي + الصلاحيات معًا
+            await update(ref(db, `users/${uid}`), { name, position, team, permissions });
+
+            // ✅ تحديث الحالة محليًا فقط — لا إعادة تحميل لكل المستخدمين
+            const u = USERS.find(x=>x.uid === uid);
+            if(u){
+              u.name = name; u.position = position; u.team = team;
+              u.permissions = normalizePerms(permissions);
+              if(team) TEAMS.add(team);
+            }
+
+            row.classList.remove("is-dirty");
+            hint.className = "saveHint ok";
+            hint.textContent = "✅ تم الحفظ";
+          }catch(err){
+            console.error(err);
+            hint.className = "saveHint err";
+            hint.textContent = "❌ فشل الحفظ (تحقق من Rules)";
+          }finally{
+            saveBtn.disabled = false;
+          }
+        });
+      });
+    }
+
+    searchInput?.addEventListener("input", renderUsers);
+    filterSelect?.addEventListener("change", renderUsers);
+
+    onAuthStateChanged(auth, async (user)=>{
+      if(!user){
+        topHint.textContent = "يلزم تسجيل الدخول.";
+        who.textContent = "زائر";
+        return;
+      }
+
+      let myName = "Admin";
+      try{
+        const snap = await get(ref(db, `users/${user.uid}`));
+        if(snap.exists()) myName = snap.val()?.name || "Admin";
+      }catch{}
+      who.textContent = `${clean(myName) || "Admin"}${user.email ? " — " + user.email : ""}`;
+
+      await loadAllowedUids();
+
+      if(!ADMIN_UIDS.has(user.uid)){
+        topHint.textContent = "ليس لديك صلاحية الدخول لهذه الصفحة.";
+        deniedWrap.style.display = "block";
+        appWrap.style.display = "none";
+        return;
+      }
+
+      topHint.textContent = "مرحبًا بك — يمكنك إدارة بيانات وصلاحيات المستخدمين هنا.";
+      deniedWrap.style.display = "none";
+      appWrap.style.display = "block";
+
+      usersGrid.innerHTML = `<div class="muted" style="padding:20px;">جارٍ تحميل المستخدمين…</div>`;
+      try{
+        await loadUsers();
+        renderUsers();
+      }catch(err){
+        console.error(err);
+        usersGrid.innerHTML = `<div style="padding:20px; color:var(--danger); font-weight:1000;">فشل تحميل المستخدمين (تحقق من Rules لمسار users).</div>`;
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تغيير كلمة مرور البوابة</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root{
+      --cyan:#00D1FF; --blue:#0084BD; --navy:#002670;
+      --bg:#f4f9fc; --muted:rgba(0,38,112,.70); --danger:#dc2626; --success:#16a34a;
+    }
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"IBM Plex Sans Arabic", system-ui, sans-serif; }
+    body{
+      min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; color:var(--navy);
+      background:
+        radial-gradient(900px 500px at 12% 15%, rgba(0,209,255,.14), transparent 60%),
+        radial-gradient(900px 500px at 85% 85%, rgba(0,132,189,.16), transparent 55%),
+        var(--bg);
+    }
+    .card{
+      width:min(560px,100%); background:#fff; border:1px solid rgba(0,38,112,.14); border-radius:22px;
+      box-shadow:0 16px 40px rgba(0,38,112,.12); overflow:hidden;
+    }
+    .head{
+      padding:16px 18px; background:linear-gradient(135deg, rgba(0,209,255,.16), rgba(0,132,189,.08));
+      border-bottom:1px solid rgba(0,38,112,.12); display:flex; align-items:center; gap:10px;
+      font-weight:700; font-size:1.05rem;
+    }
+    .head i{ color:var(--blue); }
+    .body{ padding:18px; display:flex; flex-direction:column; gap:14px; }
+    .field label{ display:block; font-size:.84rem; font-weight:700; color:var(--muted); margin-bottom:6px; }
+    .inputWrap{ position:relative; }
+    input{
+      width:100%; border:1px solid rgba(0,38,112,.18); border-radius:14px; padding:11px 12px;
+      font-weight:500; font-size:.95rem; outline:none; color:var(--navy); background:#fff;
+    }
+    input:focus{ border-color:var(--blue); box-shadow:0 0 0 3px rgba(0,132,189,.15); }
+    input.ltr{ direction:ltr; text-align:left; font-family:ui-monospace, Consolas, monospace; font-size:.88rem; }
+    .eye{
+      position:absolute; inset-inline-start:8px; top:50%; transform:translateY(-50%);
+      border:none; background:none; color:var(--muted); cursor:pointer; padding:6px; font-size:1rem;
+    }
+    .inputWrap input.hasEye{ padding-inline-start:38px; }
+    .row2{ display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end; }
+    .btn{
+      border:1px solid rgba(0,38,112,.18); background:#fff; color:var(--navy); padding:11px 14px; border-radius:14px;
+      font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:.92rem;
+    }
+    .btn:hover{ box-shadow:0 10px 22px rgba(0,38,112,.10); }
+    .btn.primary{ background:linear-gradient(135deg, var(--blue), var(--navy)); color:#fff; border-color:rgba(0,38,112,.2); }
+    .btn:disabled{ opacity:.55; cursor:not-allowed; box-shadow:none; }
+    .note{ font-size:.8rem; line-height:1.9; color:var(--muted); font-weight:500; }
+    .msg{ padding:11px 12px; border-radius:14px; font-weight:700; font-size:.88rem; line-height:1.9; display:none; }
+    .msg.err{ display:block; background:rgba(220,38,38,.08); border:1px solid rgba(220,38,38,.25); color:var(--danger); }
+    .msg.ok{ display:block; background:rgba(22,163,74,.09); border:1px solid rgba(22,163,74,.25); color:var(--success); }
+    .msg.info{ display:block; background:rgba(0,209,255,.10); border:1px solid rgba(0,38,112,.14); color:var(--navy); }
+    .meter{ height:6px; border-radius:999px; background:rgba(0,38,112,.08); overflow:hidden; margin-top:6px; }
+    .meter i{ display:block; height:100%; width:0; transition:width .2s, background .2s; }
+    .sep{ height:1px; background:rgba(0,38,112,.10); }
+    .hidden{ display:none !important; }
+    .who{ font-size:.82rem; font-weight:700; color:var(--muted); display:flex; align-items:center; gap:8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head"><i class="fa-solid fa-key"></i> تغيير كلمة مرور بوابة الحالات</div>
+
+    <div class="body" id="gateLoading">
+      <div class="msg info">جارٍ التحقق من الصلاحيات…</div>
+    </div>
+
+    <div class="body hidden" id="gateDenied">
+      <div class="msg err" id="deniedMsg">ليس لديك صلاحية لتغيير كلمة المرور.</div>
+      <a class="btn" href="login.html"><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول</a>
+    </div>
+
+    <div class="body hidden" id="gateForm">
+      <div class="who"><i class="fa-solid fa-user-shield"></i> <span id="whoLabel">—</span></div>
+      <div class="sep"></div>
+
+      <div class="field">
+        <label for="curPass">كلمة المرور الحالية *</label>
+        <div class="inputWrap">
+          <input id="curPass" class="hasEye" type="password" autocomplete="current-password" placeholder="كلمة المرور الحالية" />
+          <button type="button" class="eye" data-eye="curPass" aria-label="إظهار"><i class="fa-regular fa-eye"></i></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="newPass">كلمة المرور الجديدة *</label>
+        <div class="inputWrap">
+          <input id="newPass" class="hasEye" type="password" autocomplete="new-password" placeholder="8 خانات على الأقل" />
+          <button type="button" class="eye" data-eye="newPass" aria-label="إظهار"><i class="fa-regular fa-eye"></i></button>
+        </div>
+        <div class="meter"><i id="meterBar"></i></div>
+      </div>
+
+      <div class="field">
+        <label for="newPass2">تأكيد كلمة المرور الجديدة *</label>
+        <div class="inputWrap">
+          <input id="newPass2" class="hasEye" type="password" autocomplete="new-password" placeholder="أعد كتابتها" />
+          <button type="button" class="eye" data-eye="newPass2" aria-label="إظهار"><i class="fa-regular fa-eye"></i></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="hint">التلميح (Hint) — رقم من 0 إلى 999999 (اختياري)</label>
+        <input id="hint" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="مثال: 1234 (اتركه فارغًا لحذف التلميح)" />
+      </div>
+
+      <div class="field">
+        <label for="salt">Salt</label>
+        <div class="row2">
+          <input id="salt" class="ltr" type="text" dir="ltr" />
+          <button type="button" class="btn" id="genSaltBtn"><i class="fa-solid fa-dice"></i> توليد عشوائي</button>
+        </div>
+        <div class="note" style="margin-top:6px;">يُنصح بتوليد Salt جديد عند كل تغيير. الـ Salt لا يُعتبر سرًّا، لكن لا تعتمد عليه وحده؛ الأهم قوة كلمة المرور.</div>
+      </div>
+
+      <div class="msg" id="msg"></div>
+
+      <button class="btn primary" id="saveBtn"><i class="fa-solid fa-floppy-disk"></i> حفظ كلمة المرور الجديدة</button>
+      <div class="note">
+        يتم حساب البصمة في المتصفح: <span dir="ltr" style="font-family:ui-monospace,Consolas,monospace;">SHA-256( كلمة_المرور + ":" + salt )</span>
+        ثم تُحفظ فقط في <span dir="ltr" style="font-family:ui-monospace,Consolas,monospace;">adminSettings/joinStatusGate</span>
+        (الحقول: hint / salt / passHash فقط، حسب قواعد القاعدة). كلمة المرور نفسها لا تُحفظ ولا تُرسل لأي مكان.
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDyg-Z3Q_I8mAainqEKWZ0khv9NE_mNJWI",
+      authDomain: "reg-sf17-t1.firebaseapp.com",
+      databaseURL: "https://reg-sf17-t1-default-rtdb.firebaseio.com",
+      projectId: "reg-sf17-t1",
+      storageBucket: "reg-sf17-t1.firebasestorage.app",
+      messagingSenderId: "249303181715",
+      appId: "1:249303181715:web:24559a4b267fe17f882066",
+      measurementId: "G-WS7VV1256E"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getDatabase(app);
+    const $ = (id)=>document.getElementById(id);
+    const GATE_PATH = "adminSettings/joinStatusGate";
+
+    const clean = (v)=> (v===null||v===undefined) ? "" : String(v).trim();
+
+    async function sha256Hex(str){
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+    function randomSalt(){
+      const a = new Uint8Array(16);
+      crypto.getRandomValues(a);
+      return "diwan-" + [...a].map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+
+    function show(which){
+      ["gateLoading","gateDenied","gateForm"].forEach(id=> $(id).classList.toggle("hidden", id !== which));
+    }
+    function setMsg(text, kind){
+      const el = $("msg");
+      el.className = "msg" + (kind ? " " + kind : "");
+      el.textContent = text || "";
+      if(!text) el.style.display = "none"; else el.style.display = "block";
+    }
+
+    // إظهار/إخفاء كلمات المرور
+    document.querySelectorAll("[data-eye]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const inp = $(btn.getAttribute("data-eye"));
+        const isPw = inp.type === "password";
+        inp.type = isPw ? "text" : "password";
+        btn.innerHTML = `<i class="fa-regular ${isPw ? "fa-eye-slash" : "fa-eye"}"></i>`;
+      });
+    });
+
+    // مقياس قوة بسيط
+    $("newPass").addEventListener("input", ()=>{
+      const p = $("newPass").value;
+      let score = 0;
+      if(p.length >= 8) score++;
+      if(p.length >= 12) score++;
+      if(/[a-z]/.test(p) && /[A-Z]/.test(p)) score++;
+      if(/\d/.test(p)) score++;
+      if(/[^A-Za-z0-9]/.test(p)) score++;
+      const pct = (score / 5) * 100;
+      const bar = $("meterBar");
+      bar.style.width = pct + "%";
+      bar.style.background = score <= 2 ? "#dc2626" : (score <= 3 ? "#f59e0b" : "#16a34a");
+    });
+
+    $("genSaltBtn").addEventListener("click", ()=>{ $("salt").value = randomSalt(); });
+
+    let CURRENT_GATE = { hint:"", salt:"", passHash:"" };
+
+    async function loadGate(){
+      const snap = await get(ref(db, GATE_PATH));
+      const v = snap.exists() ? (snap.val() || {}) : {};
+      CURRENT_GATE = { hint: clean(v.hint), salt: clean(v.salt), passHash: clean(v.passHash) };
+    }
+
+    onAuthStateChanged(auth, async (user)=>{
+      if(!user){
+        $("deniedMsg").textContent = "يجب تسجيل الدخول أولًا.";
+        show("gateDenied");
+        return;
+      }
+      try{ await loadGate(); }
+      catch(err){
+        console.error(err);
+        $("deniedMsg").textContent = "ليس لديك صلاحية قراءة إعدادات البوابة. UID حسابك: " + user.uid;
+        show("gateDenied");
+        return;
+      }
+      $("whoLabel").textContent = (user.email || "") + " — UID: " + user.uid;
+      $("hint").value = CURRENT_GATE.hint;
+      $("salt").value = randomSalt();
+      show("gateForm");
+    });
+
+    $("saveBtn").addEventListener("click", async ()=>{
+      setMsg("");
+      const cur  = $("curPass").value;
+      const p1   = $("newPass").value;
+      const p2   = $("newPass2").value;
+      const hintRaw = clean($("hint").value);
+      const salt = clean($("salt").value);
+
+      if(!cur){ setMsg("اكتب كلمة المرور الحالية.", "err"); $("curPass").focus(); return; }
+      if(!CURRENT_GATE.passHash || !CURRENT_GATE.salt){
+        setMsg("لا توجد كلمة مرور حالية مسجّلة في القاعدة للتحقق منها.", "err"); return;
+      }
+      const curHash = await sha256Hex(`${cur}:${CURRENT_GATE.salt}`);
+      if(curHash !== CURRENT_GATE.passHash){ setMsg("❌ كلمة المرور الحالية غير صحيحة.", "err"); $("curPass").focus(); return; }
+
+      if(p1.length < 8){ setMsg("كلمة المرور الجديدة يجب ألا تقل عن 8 خانات.", "err"); $("newPass").focus(); return; }
+      if(p1 !== p2){ setMsg("تأكيد كلمة المرور غير مطابق.", "err"); $("newPass2").focus(); return; }
+      if(p1 === cur){ setMsg("كلمة المرور الجديدة مطابقة للحالية. اختر كلمة مختلفة.", "err"); return; }
+      if(salt.length < 8){ setMsg("الـ Salt قصير جدًا. اضغط (توليد عشوائي).", "err"); return; }
+      let hintVal = null;
+      if(hintRaw !== ""){
+        if(!/^\d{1,6}$/.test(hintRaw)){ setMsg("التلميح يجب أن يكون رقمًا صحيحًا من 0 إلى 999999.", "err"); $("hint").focus(); return; }
+        hintVal = Number(hintRaw);
+      }
+      if(salt.length > 80){ setMsg("الـ Salt أطول من 80 حرفًا.", "err"); return; }
+
+      $("saveBtn").disabled = true;
+      setMsg("جارٍ الحفظ…", "info");
+      try{
+        const newHash = await sha256Hex(`${p1}:${salt}`);
+        // القواعد تسمح بهذه الحقول الثلاثة فقط (hint رقم) — أي حقل إضافي يُرفض
+        await update(ref(db, GATE_PATH), {
+          hint: hintVal,
+          salt,
+          passHash: newHash
+        });
+        // تحقق نهائي بقراءة ما تم حفظه
+        await loadGate();
+        if(CURRENT_GATE.passHash !== newHash){ throw new Error("verify-mismatch"); }
+
+        $("curPass").value = ""; $("newPass").value = ""; $("newPass2").value = "";
+        $("meterBar").style.width = "0";
+        $("salt").value = randomSalt();
+        setMsg("✅ تم تغيير كلمة المرور بنجاح. تُستخدم الآن في لوحة الأدمن وصفحة طلبات الانضمام.", "ok");
+      }catch(err){
+        console.error(err);
+        const uid = auth.currentUser?.uid || "";
+        setMsg("❌ رُفض الحفظ من القواعد. الكتابة على joinStatusGate مسموحة لثلاثة UID محددة فقط داخل Rules. UID حسابك: " + uid + " — تأكد أنه ضمنها. لم يتم تغيير كلمة المرور.", "err");
+      }finally{
+        $("saveBtn").disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

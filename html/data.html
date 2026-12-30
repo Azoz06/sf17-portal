@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>حجز موعد المقابلة الشخصية — ديوان</title>
+<link rel="stylesheet" href="css/style.css" />
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="shell-narrow">
+    <div class="brand">
+      <div class="brand-mark">د</div>
+      <div class="brand-text">
+        <div class="title">مبادرة ديوان</div>
+        <div class="sub">حجز موعد المقابلة الشخصية</div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="dot" data-step="1"></div>
+      <div class="dot" data-step="2"></div>
+      <div class="dot" data-step="3"></div>
+      <div class="dot" data-step="4"></div>
+    </div>
+
+    <div id="alert-box"></div>
+
+    <!-- Step 1: phone -->
+    <section class="card" id="step-1">
+      <h2 class="eyebrow-free-title">تحقق من رقم جوالك</h2>
+      <p class="hint">أدخل الرقم الذي سجّلت به طلبك في ديوان، وسنتحقق منه قبل حجز الموعد.</p>
+      <label class="field-label" for="phone-input">رقم الجوال</label>
+      <input type="tel" id="phone-input" dir="ltr" placeholder="05xxxxxxxx" inputmode="numeric" />
+      <div style="height:16px"></div>
+      <button class="btn btn-primary" id="verify-btn">
+        <span class="btn-label">تحقق واستمر</span>
+      </button>
+    </section>
+
+    <!-- Step 2: day -->
+    <section class="card" id="step-2" style="display:none">
+      <h2 class="eyebrow-free-title">اختر اليوم</h2>
+      <p class="hint">المواعيد متاحة أيام الأحد والاثنين والثلاثاء فقط، من الساعة 7 صباحًا حتى 9 مساءً.</p>
+      <div class="day-tabs" id="day-tabs"></div>
+      <button class="btn btn-ghost" id="back-to-1">رجوع</button>
+    </section>
+
+    <!-- Step 3: time -->
+    <section class="card" id="step-3" style="display:none">
+      <h2 class="eyebrow-free-title">اختر الوقت</h2>
+      <p class="hint" id="chosen-day-label"></p>
+      <div class="slot-grid" id="slot-grid"></div>
+      <div style="height:16px"></div>
+      <button class="btn btn-primary" id="confirm-btn" disabled>تأكيد الحجز</button>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost" id="back-to-2">رجوع</button>
+    </section>
+
+    <!-- Step 4: confirmation -->
+    <section class="card" id="step-4" style="display:none">
+      <h2 class="eyebrow-free-title">تم تأكيد موعدك ✅</h2>
+      <p class="hint">أظهر هذا الرمز للموظف المسؤول عند حضورك. لقطة شاشة كافية.</p>
+      <div class="qr-wrap"><canvas id="qr-canvas"></canvas></div>
+      <div class="result-row"><span class="k">اليوم</span><span class="v" id="result-day"></span></div>
+      <div class="result-row"><span class="k">الوقت</span><span class="v" id="result-time"></span></div>
+    </section>
+  </div>
+
+  <script type="module" src="js/booking.js"></script>
+</body>
+</html>

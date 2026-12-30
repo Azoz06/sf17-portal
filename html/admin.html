@@ -1,0 +1,3751 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة الأدمن - الطلبات</title>
+   <!-- Icons & Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- ✅ مكتبة إنشاء ملفات Excel (xlsx) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <meta name="description" content="لوحة تحكم الأدمن">
+  <meta http-equiv="content-language" content="ar">
+
+  <!-- CSS الرئيسي -->
+  <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    :root{
+      /* ===== الهوية الجديدة ===== */
+      --brand-white:#FFFFFF;
+      --brand-cyan:#00D1FF;
+      --brand-blue:#0084BD;
+      --brand-navy:#002670;
+      --brand-black:#000000;
+
+      --diwan-1:#002670;
+      --diwan-2:#0084BD;
+      --diwan-3:#E6F8FF;
+      --diwan-4:#002670;
+      --diwan-5:#001A4D;
+
+      --bg: #f4f9fc;
+      --card:#ffffff;
+      --muted: rgba(0,38,112,.70);
+      --border: rgba(0,38,112,.14);
+      --shadow: 0 16px 40px rgba(0,38,112,.12);
+      --radius-xl: 20px;
+      --radius-md: 14px;
+
+      --danger:#dc2626;
+      --success:#16a34a;
+      --info:#2563eb;
+      --warn:#f59e0b;
+      --interview:#7c3aed;
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif; }
+    body{
+      background:
+        radial-gradient(900px 500px at 12% 15%, rgba(0,209,255,.14), transparent 60%),
+        radial-gradient(900px 500px at 85% 85%, rgba(0,132,189,.16), transparent 55%),
+        var(--bg);
+      color: var(--diwan-4);
+      min-height: 100vh;
+      display:flex;
+    }
+
+    #appShell{ display:flex; width:100%; }
+
+    #deniedScreen{
+      display:none; width:100%; min-height:100vh;
+      align-items:center; justify-content:center; padding: 24px;
+    }
+    .deniedCard{
+      max-width: 520px; width:100%; background:#fff;
+      border: 1px solid rgba(0,38,112,.14); border-radius: 24px;
+      box-shadow: var(--shadow); padding: 40px 28px; text-align:center;
+    }
+    .deniedCard .deniedIcon{
+      width: 84px; height: 84px; margin: 0 auto 18px; border-radius: 50%;
+      background: rgba(220,38,38,.10); color: var(--danger);
+      display:flex; align-items:center; justify-content:center; font-size: 36px;
+    }
+    .deniedCard h2{ font-size: 1.3rem; font-weight: 1000; color: var(--diwan-4); margin-bottom: 10px; }
+    .deniedCard p{ font-size: .95rem; font-weight: 700; color: var(--muted); line-height: 1.9; margin-bottom: 22px; }
+    .deniedCard .deniedUser{
+      display:inline-flex; align-items:center; gap:8px; padding: 8px 14px; border-radius: 999px;
+      background: rgba(0,209,255,.12); border: 1px solid rgba(0,38,112,.12);
+      font-weight: 900; font-size:.86rem; color: var(--diwan-4); margin-bottom: 22px;
+    }
+    .deniedCard .deniedActions{ display:flex; gap: 10px; justify-content:center; flex-wrap:wrap; }
+
+    /* Sidebar */
+    .sidebar{
+      width: 260px; padding: 18px 14px;
+      background: linear-gradient(180deg, rgba(0,209,255,.14), rgba(0,132,189,.06));
+      border-left: 1px solid rgba(0,38,112,.12);
+      position: sticky; top: 0; height: 100vh; overflow:auto;
+    }
+    .brand{ display:flex; align-items:center; justify-content:center; padding: 10px 8px 14px; margin-bottom: 10px; }
+    .brand img{ width: 210px; height:auto; display:block; }
+
+    .nav{ display:flex; flex-direction:column; gap: 8px; padding: 8px; }
+    .nav a{
+      text-decoration:none; color: var(--diwan-4); background:#fff;
+      border: 1px solid rgba(0,38,112,.10); border-radius: 14px; padding: 10px 12px;
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+      box-shadow: 0 10px 24px rgba(0,38,112,.06); transition:.15s; font-weight:800; cursor:pointer;
+    }
+    .nav a:hover{ transform: translateY(-1px); }
+    .nav a.active{
+      background: linear-gradient(135deg, rgba(0,132,189,.14), rgba(0,38,112,.08));
+      border-color: rgba(0,132,189,.30);
+    }
+    .nav a .left{ display:flex; align-items:center; gap: 10px; min-width:0; }
+    .nav a i{ color: var(--diwan-2); }
+    .nav a .muted{ color: rgba(0,38,112,.65); font-weight: 900; white-space:nowrap; }
+
+    /* Main */
+    .main{ flex:1; padding: 18px 16px 40px; }
+    .topbar{
+      background: rgba(255,255,255,.92); border: 1px solid rgba(0,38,112,.12);
+      box-shadow: 0 16px 40px rgba(0,38,112,.10); border-radius: 18px; padding: 14px 14px;
+      display:flex; align-items:center; justify-content:space-between; gap: 12px;
+      position: sticky; top: 10px; z-index: 30; backdrop-filter: blur(10px);
+    }
+    .topbar .title{ display:flex; flex-direction:column; gap: 2px; }
+    .topbar h1{ font-size: 1.1rem; font-weight: 900; color: var(--diwan-4); }
+    .topbar p{ font-size: .88rem; color: var(--muted); font-weight: 700; }
+    .topbar .userchip{
+      display:flex; align-items:center; gap: 10px; padding: 8px 12px; border-radius: 999px;
+      background: rgba(0,209,255,.14); border: 1px solid rgba(0,38,112,.12);
+      font-weight: 900; color: var(--diwan-4); white-space: nowrap;
+      max-width: 560px; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar .userchip i{ color: var(--diwan-2); }
+    .topbar .actions{ display:flex; gap: 10px; align-items:center; flex-wrap:wrap; }
+    .btn{
+      appearance:none; border: 1px solid rgba(0,38,112,.18); background: #fff; color: var(--diwan-4);
+      padding: 9px 12px; border-radius: 14px; font-weight: 900; cursor:pointer; transition:.15s;
+      display:inline-flex; align-items:center; gap: 8px;
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow: 0 12px 24px rgba(0,38,112,.10); }
+    .btn.danger{ background: rgba(220,38,38,.10); border-color: rgba(220,38,38,.25); color: var(--danger); }
+    .btn.primary{ background: linear-gradient(135deg, var(--diwan-2), var(--diwan-1)); color:#fff; border-color: rgba(0,38,112,.20); }
+    .btn.green{ background: rgba(22,163,74,.10); border-color: rgba(22,163,74,.28); color: var(--success); }
+    .btn.small{ padding: 8px 10px; border-radius: 12px; font-size:.9rem; }
+
+    .page{ display:none; }
+    .page.is-active{ display:block; }
+
+    .card{
+      margin-top: 14px; background: rgba(255,255,255,.94); border: 1px solid rgba(0,38,112,.12);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .cardHead{
+      padding: 14px 14px; background: linear-gradient(135deg, rgba(0,209,255,.14), rgba(0,132,189,.08));
+      border-bottom: 1px solid rgba(0,38,112,.12); display:flex; align-items:center;
+      justify-content:space-between; gap: 12px; flex-wrap:wrap;
+    }
+    .filters{ display:flex; align-items:center; gap: 10px; flex-wrap:wrap; }
+    .input, .select{
+      border: 1px solid rgba(0,38,112,.16); background:#fff; border-radius: 14px; padding: 9px 12px;
+      font-weight: 800; color: var(--diwan-4); outline: none; min-width: 220px;
+    }
+    .select{ min-width: 200px; }
+    .hint{ font-size: .88rem; color: rgba(0,38,112,.70); font-weight: 900; display:flex; align-items:center; gap: 10px; white-space:nowrap; }
+
+    table{ width:100%; border-collapse: collapse; background: #fff; }
+    thead th{
+      text-align:right; padding: 14px 14px; font-size: .92rem; font-weight: 900;
+      color: rgba(0,38,112,.85); background: rgba(0,209,255,.14);
+      border-bottom: 1px solid rgba(0,38,112,.12); white-space:nowrap;
+    }
+    tbody td{
+      padding: 14px 14px; font-size: .92rem; font-weight: 800; color: var(--diwan-4);
+      border-bottom: 1px solid rgba(0,38,112,.08); vertical-align: top;
+    }
+    tbody tr:hover{ background: rgba(0,209,255,.08); }
+    .muted{ color: rgba(0,38,112,.65); font-weight: 800; }
+
+    .pill{
+      display:inline-flex; align-items:center; gap: 8px; padding: 6px 10px; border-radius: 999px;
+      border: 1px solid rgba(0,38,112,.16); background: rgba(0,209,255,.12);
+      font-weight: 900; font-size: .84rem; white-space:nowrap;
+    }
+    .pill.new{ border-color: rgba(37,99,235,.20); background: rgba(37,99,235,.08); color: var(--info); }
+    .pill.review{ border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.10); color: #a16207; }
+    .pill.replied{ border-color: rgba(22,163,74,.22); background: rgba(22,163,74,.10); color: var(--success); }
+    .pill.closed{ border-color: rgba(220,38,38,.22); background: rgba(220,38,38,.10); color: var(--danger); }
+
+    .pill.j-new{ border-color: rgba(37,99,235,.22); background: rgba(37,99,235,.10); color: var(--info); }
+    .pill.j-review{ border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.10); color: #a16207; }
+    .pill.j-interview{ border-color: rgba(124,58,237,.25); background: rgba(124,58,237,.10); color: var(--interview); }
+    .pill.j-accept{ border-color: rgba(22,163,74,.22); background: rgba(22,163,74,.10); color: var(--success); }
+    .pill.j-reject{ border-color: rgba(220,38,38,.22); background: rgba(220,38,38,.10); color: var(--danger); }
+    .pill.j-withdraw{ border-color: rgba(100,116,139,.22); background: rgba(100,116,139,.10); color: #334155; }
+
+    .viewBtn{
+      border: none; cursor:pointer; padding: 9px 10px; border-radius: 14px; font-weight: 900;
+      color: #fff; background: linear-gradient(135deg, var(--diwan-2), var(--diwan-1));
+      display:inline-flex; align-items:center; gap: 8px; white-space:nowrap;
+    }
+
+    .modal{
+      display:none; position:fixed; inset:0; background: rgba(0,20,60,.55); z-index: 9999;
+      align-items:center; justify-content:center; padding: 18px;
+    }
+    .modalCard{
+      width: min(1060px, 96vw); max-height: min(86vh, 900px); background: #fff; border-radius: 22px;
+      border: 1px solid rgba(0,38,112,.14); box-shadow: 0 22px 70px rgba(0,38,112,.30);
+      overflow:hidden; position:relative; animation: pop .18s ease; display:flex; flex-direction:column;
+    }
+    @keyframes pop { from{ transform: translateY(8px); opacity:.0 } to{ transform: translateY(0); opacity:1 } }
+
+    .modalHead{
+      padding: 14px 14px; background: linear-gradient(135deg, rgba(0,209,255,.16), rgba(0,132,189,.08));
+      border-bottom: 1px solid rgba(0,38,112,.12); display:flex; align-items:center;
+      justify-content:space-between; gap: 10px; flex-wrap:wrap; flex: 0 0 auto;
+    }
+    .modalHead h2{ font-size: 1.02rem; font-weight: 1000; color: var(--diwan-4); display:flex; align-items:center; gap: 10px; }
+    .closeX{
+      border:none; background: rgba(0,132,189,.14); color: var(--diwan-2);
+      width: 40px; height: 40px; border-radius: 14px; cursor:pointer; font-size: 18px; font-weight: 900;
+    }
+    .modalBody{ padding: 14px; display:grid; grid-template-columns: 1.25fr .85fr; gap: 12px; overflow:auto; flex: 1 1 auto; }
+    .panel{ border: 1px solid rgba(0,38,112,.12); border-radius: 18px; padding: 12px; background: #fff; min-width: 0; }
+    .panel h3{ font-size: .95rem; font-weight: 1000; color: var(--diwan-4); margin-bottom: 10px; display:flex; align-items:center; gap: 8px; }
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field{ border: 1px solid rgba(0,38,112,.12); border-radius: 14px; padding: 10px 10px; background: rgba(0,209,255,.06); }
+    .k{ font-size: .82rem; font-weight: 900; color: rgba(0,38,112,.70); margin-bottom: 4px; }
+    .v{ font-size: .94rem; font-weight: 900; color: var(--diwan-4); word-break: break-word; line-height: 1.8; }
+    .bigBox{
+      border: 1px solid rgba(0,38,112,.12); border-radius: 16px; padding: 10px 10px; background: #fff;
+      line-height: 2; font-weight: 900; color: var(--diwan-4); white-space: pre-wrap; word-break: break-word;
+      max-height: 260px; overflow:auto;
+    }
+    .finalBox{ border: 1px solid rgba(22,163,74,.22); background: rgba(22,163,74,.07); }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(0,38,112,.14); background: rgba(0,209,255,.10); font-weight: 900; font-size:.84rem; white-space:nowrap;
+    }
+    .badge.ok{ border-color: rgba(22,163,74,.22); background: rgba(22,163,74,.08); color: var(--success); }
+    .badge.off{ border-color: rgba(220,38,38,.22); background: rgba(220,38,38,.08); color: var(--danger); }
+
+    .modalJ{ display:none; position:fixed; inset:0; background: rgba(0,20,60,.55); z-index: 9999; align-items:center; justify-content:center; padding: 18px; }
+    .modalJCard{
+      width: min(1100px, 96vw); max-height: min(88vh, 920px); background:#fff; border-radius:22px;
+      border:1px solid rgba(0,38,112,.14); box-shadow:0 22px 70px rgba(0,38,112,.30);
+      overflow:hidden; position:relative; animation: pop .18s ease; display:flex; flex-direction:column;
+    }
+    .modalJHead{
+      padding: 14px 14px; background: linear-gradient(135deg, rgba(0,209,255,.16), rgba(0,132,189,.08));
+      border-bottom: 1px solid rgba(0,38,112,.12); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .modalJHead h2{ font-size:1.02rem; font-weight:1000; color:var(--diwan-4); display:flex; align-items:center; gap:10px; }
+    .modalJBody{ padding: 14px; display:grid; grid-template-columns: 1.2fr .9fr; gap: 12px; overflow:auto; flex: 1 1 auto; }
+    .textarea{
+      width:100%; border:1px solid rgba(0,38,112,.16); border-radius:14px; padding:10px 12px;
+      outline:none; font-weight:800; min-height: 110px; resize: vertical;
+    }
+    .textarea[disabled]{ opacity:.60; background: rgba(0,209,255,.06); cursor:not-allowed; }
+    .historyBox{ border: 1px solid rgba(0,38,112,.12); border-radius: 16px; padding: 10px 10px; background:#fff; max-height: 260px; overflow:auto; }
+    .hItem{ padding:10px 10px; border-radius:14px; background: rgba(0,209,255,.06); border:1px solid rgba(0,38,112,.10); margin-bottom:8px; }
+    .hTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .hWho{ font-weight:1000; color: var(--diwan-4); }
+    .hWhen{ font-weight:900; color: rgba(0,38,112,.65); }
+    .hTxt{ margin-top:6px; font-weight:900; line-height:1.8; }
+    .hrSoft{ height:1px; background: rgba(0,38,112,.10); margin:10px 0; }
+    .saveRow{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .hNote{
+      margin-top:8px; padding:10px 10px; border-radius:12px; border:1px dashed rgba(0,38,112,.18);
+      background: rgba(0,209,255,.08); font-weight:900; line-height:1.9; color: rgba(0,38,112,.90);
+    }
+    .field.rejectReason{ border-color: rgba(220,38,38,.25); background: rgba(220,38,38,.06); }
+    .field.rejectReason .k{ color: var(--danger); }
+    .field.rejectReason .v{ white-space:pre-wrap; line-height:1.9; }
+
+    /* تنبيه العودة للمقابلة */
+    .returnedBanner{
+      margin-top:10px; padding:10px 12px; border-radius:14px;
+      border:1px dashed rgba(124,58,237,.45); background: rgba(124,58,237,.08);
+      font-weight:900; color: var(--interview); line-height:1.9;
+      display:none; align-items:center; gap:8px;
+    }
+
+    /* ===== إجابات أسئلة اللجنة / الفريق (طلبات الانضمام) ===== */
+    .qaItem{ border:1px solid rgba(0,38,112,.12); border-radius:14px; padding:10px 12px; background:rgba(0,209,255,.06); margin-bottom:8px; }
+    .qaQ{ font-size:.82rem; font-weight:900; color:rgba(0,38,112,.70); margin-bottom:4px; line-height:1.8; }
+    .qaA{ font-size:.94rem; font-weight:900; color:var(--diwan-4); white-space:pre-wrap; word-break:break-word; line-height:1.9; }
+    .qaA a, #j_cvLink a{ color:var(--brand-blue); text-decoration:underline; word-break:break-all; }
+
+    .passModal{
+      display:none; position:fixed; inset:0; background: rgba(0,20,60,.55); z-index: 10000;
+      align-items:center; justify-content:center; padding: 18px;
+    }
+    .passCard{
+      width: min(520px, 94vw); background:#fff; border-radius: 22px; border:1px solid rgba(0,38,112,.14);
+      box-shadow: 0 22px 70px rgba(0,38,112,.30); overflow:hidden;
+    }
+    .passHead{
+      padding: 14px 14px; background: linear-gradient(135deg, rgba(0,209,255,.16), rgba(0,132,189,.08));
+      border-bottom: 1px solid rgba(0,38,112,.12); display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .passHead h3{ font-size:1.0rem; font-weight:1000; color: var(--diwan-4); display:flex; align-items:center; gap:10px; }
+    .passBody{ padding: 14px; }
+    .passInput{ width:100%; border:1px solid rgba(0,38,112,.18); border-radius:14px; padding: 10px 12px; font-weight:900; outline:none; }
+    .passActions{ display:flex; gap:10px; align-items:center; justify-content:flex-start; margin-top: 12px; flex-wrap:wrap; }
+
+    /* ===== Google Sheets modal ===== */
+    .codeBox{
+      width:100%; min-height:170px; direction:ltr; text-align:left; resize:vertical;
+      border:1px solid rgba(0,38,112,.16); border-radius:14px; padding:10px 12px;
+      font-family: ui-monospace, Consolas, monospace !important; font-size:.78rem; font-weight:600;
+      background:#f8fbfd; color:#0b2a5b; outline:none;
+    }
+    .gsSteps{ font-weight:800; line-height:2; font-size:.88rem; padding-inline-start: 20px; margin: 8px 0 12px; }
+
+    .statGrid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+    .statCard{
+      background:#fff; border:1px solid rgba(0,38,112,.12); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow); padding: 16px 14px; display:flex; flex-direction:column; gap: 6px;
+    }
+    .statCard .statNum{ font-size: 1.7rem; font-weight: 1000; color: var(--diwan-2); }
+    .statCard .statLabel{ font-size: .86rem; font-weight: 900; color: rgba(0,38,112,.70); }
+    .statCard.total .statNum{ color: var(--diwan-4); }
+    .statCard.st-new .statNum{ color: var(--info); }
+    .statCard.st-review .statNum{ color: #a16207; }
+    .statCard.st-interview .statNum{ color: var(--interview); }
+    .statCard.st-accept .statNum{ color: var(--success); }
+    .statCard.st-reject .statNum{ color: var(--danger); }
+    .statCard.st-withdraw .statNum{ color: #334155; }
+
+    .statSectionTitle{ margin-top: 22px; margin-bottom: 4px; font-size: 1.02rem; font-weight: 1000; color: var(--diwan-4); display:flex; align-items:center; gap: 8px; }
+    .barRow{ display:flex; align-items:center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid rgba(0,38,112,.08); }
+    .barRow:last-child{ border-bottom:none; }
+    .barName{ width: 220px; flex: 0 0 220px; font-weight: 900; font-size: .9rem; color: var(--diwan-4); }
+    .barTrack{ flex:1; height: 14px; background: rgba(0,38,112,.08); border-radius: 999px; overflow:hidden; position:relative; }
+    .barFill{ height:100%; display:flex; border-radius: 999px; overflow:hidden; transition: width .25s ease; }
+    .barFill.zero{ width:2px !important; background: rgba(0,38,112,.18); }
+    .barSeg{ height:100%; }
+    .barSeg.st-new{ background: var(--info); }
+    .barSeg.st-review{ background: #f59e0b; }
+    .barSeg.st-interview{ background: var(--interview); }
+    .barSeg.st-accept{ background: var(--success); }
+    .barSeg.st-reject{ background: var(--danger); }
+    .barSeg.st-withdraw{ background: #64748b; }
+    .barTotal{ width: 56px; flex: 0 0 56px; text-align:center; font-weight: 1000; color: var(--diwan-4); font-size: .88rem; display:flex; flex-direction:column; line-height:1.25; }
+    .barTotal .barPct{ font-weight: 800; font-size: .72rem; color: rgba(0,38,112,.55); }
+
+    .legendRow{ display:flex; gap: 14px; flex-wrap:wrap; margin-top: 10px; font-size:.82rem; font-weight:900; color: rgba(0,38,112,.75); }
+    .legendRow .dot{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-left:6px; vertical-align: middle; }
+    .legendRow .dot.st-new{ background: var(--info); }
+    .legendRow .dot.st-review{ background: #f59e0b; }
+    .legendRow .dot.st-interview{ background: var(--interview); }
+    .legendRow .dot.st-accept{ background: var(--success); }
+    .legendRow .dot.st-reject{ background: var(--danger); }
+    .legendRow .dot.st-withdraw{ background: #64748b; }
+
+    /* ===== Projects ===== */
+    .projTable td.projDetails{ max-width: 320px; white-space:pre-wrap; }
+    .projTag{ display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:999px; background: rgba(0,132,189,.10); color: var(--brand-blue); font-weight:900; font-size:.8rem; }
+
+    @media (max-width: 980px){
+      .modalBody{ grid-template-columns: 1fr; }
+      .modalCard{ max-height: 88vh; }
+      .modalJBody{ grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px){
+      #appShell{ display:block; }
+      .sidebar{ width: 100%; height:auto; position:relative; }
+      .main{ padding: 14px 12px 34px; }
+      .input{ min-width: 180px; width: 100%; }
+      .select{ min-width: 160px; }
+      .grid2{ grid-template-columns: 1fr; }
+      .barName{ width: 140px; flex: 0 0 140px; font-size:.8rem; }
+    }
+
+    button{ cursor: pointer; }
+    button:active{ cursor: grabbing; }
+
+    @font-face {
+      font-family: 'thmanyahsans';
+      src: url('/thmanyahsans/thmanyahsans-Regular.woff2') format('woff2'),
+           url('/thmanyahsans/thmanyahsans-Regular.otf') format('opentype');
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'thmanyahsans';
+      src: url('/thmanyahsans/thmanyahsans-Bold.woff2') format('woff2'),
+           url('/thmanyahsans/thmanyahsans-Bold.otf') format('opentype');
+      font-weight: 700; font-style: normal; font-display: swap;
+    }
+    html, body, * {
+      font-family: "thmanyahsans", "IBM Plex Sans Arabic", Arial, sans-serif;
+      font-feature-settings: "ss01" 1;
+      -webkit-font-feature-settings: "ss01" 1;
+    }
+    .codeBox{ font-family: ui-monospace, Consolas, monospace !important; }
+  </style>
+</head>
+<body>
+
+  <div id="deniedScreen">
+    <div class="deniedCard">
+      <div class="deniedIcon"><i class="fa-solid fa-lock"></i></div>
+      <h2>دخول غير مصرح</h2>
+      <p>ليس لديك صلاحية للوصول إذا كنت تعتقد أن هذا خطأ تواصل مع مسؤول الموقع لمنحك الصلاحية المناسبة.</p>
+      <div class="deniedUser"><i class="fa-solid fa-user"></i> <span id="deniedWho">—</span></div>
+      <div class="deniedActions">
+        <button class="btn primary" id="deniedLogoutBtn"><i class="fa-solid fa-right-from-bracket"></i> تسجيل خروج</button>
+        <a class="btn" href="dashboard.html"><i class="fa-solid fa-chart-line"></i> لوحة القادة</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="/img/sf17-logo2.png" alt="logo">
+    </div>
+
+    <nav class="nav">
+      <a class="active" data-page="orders">
+        <div class="left"><i class="fa-solid fa-inbox"></i> التواصل</div>
+        <span class="muted" id="navOrdersCount">تحميل..</span>
+      </a>
+
+      <a data-page="leaders">
+        <div class="left"><i class="fa-solid fa-user-plus"></i> بيانات القادة</div>
+        <span class="muted" id="leaderData">تحميل..</span>
+      </a>
+
+      <a data-page="join">
+        <div class="left"><i class="fa-solid fa-user-plus"></i> طلبات الانضمام</div>
+        <span class="muted" id="navJoinCount">تحميل..</span>
+      </a>
+
+      <a data-page="members">
+        <div class="left"><i class="fa-solid fa-users"></i> الأعضاء</div>
+        <span class="muted" id="navMembersCount">تحميل..</span>
+      </a>
+
+      <a data-page="projects">
+        <div class="left"><i class="fa-solid fa-diagram-project"></i> المشاريع</div>
+        <span class="muted" id="navProjectsCount">تحميل..</span>
+      </a>
+
+      <a data-page="stats">
+        <div class="left"><i class="fa-solid fa-chart-pie"></i> الإحصائيات</div>
+        <i class="fa-solid fa-arrow-trend-up"></i>
+      </a>
+
+      <a href="/html/dashboard.html" target="_blank">
+        <div class="left"><i class="fa-solid fa-chart-line"></i> لوحة القادة</div>
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      </a>
+
+      <a href="/html/login.html" id="goLogin" target="_blank">
+        <div class="left"><i class="fa-solid fa-right-to-bracket"></i> تسجيل دخول</div>
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="title">
+        <h1>لوحة المعلومات</h1>
+        <p id="topHint">جارٍ التحقق من الصلاحيات…</p>
+      </div>
+
+      <div class="actions">
+        <div class="userchip" title="حسابك">
+          <i class="fa-solid fa-user"></i>
+          <span id="who">جاري التحميل</span>
+        </div>
+        <!-- ✅ زر الربط مع Google Sheets (يظهر للمسؤول الأعلى فقط) -->
+        <button class="btn green" id="gsBtn" style="display:none;"><i class="fa-brands fa-google-drive"></i> ربط بقوقل شيت</button>
+        <button class="btn danger" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> خروج</button>
+      </div>
+    </div>
+
+    <!-- ===== Page: Orders ===== -->
+    <section class="page is-active" id="page-orders">
+      <section class="card">
+        <div class="cardHead">
+          <div class="filters">
+            <input id="searchInput" class="input" placeholder="بحث: رقم الطلب / الاسم / البريد / المستلم…" />
+            <select id="statusFilter" class="select">
+              <option value="all">كل الحالات</option>
+              <option value="new">تم الاستلام</option>
+              <option value="review">قيد المراجعة</option>
+              <option value="replied">تم الرد</option>
+              <option value="closed">مغلق</option>
+            </select>
+          </div>
+          <div class="hint"><span id="countHint">جاري التحميل ....</span></div>
+        </div>
+
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr><th>رقم الطلب</th><th>اسم المستلم</th><th>الحالة</th><th>التاريخ</th><th>التفاصيل</th></tr>
+            </thead>
+            <tbody id="tbody"><tr><td colspan="5" class="muted">جارٍ تحميل الطلبات…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Page: Leaders ===== -->
+    <section class="page" id="page-leaders">
+      <section class="card">
+        <div class="cardHead">
+          <div class="filters">
+            <input id="leaderSearch" class="input" placeholder="بحث: رقم الطلب / الاسم / البريد / الجوال…" />
+            <select id="leaderStatusFilter" class="select">
+              <option value="all">كل الحالات</option>
+              <option value="جديد">جديد</option>
+              <option value="قيد المراجعة">قيد المراجعة</option>
+              <option value="مقبول">مقبول</option>
+              <option value="مرفوض">مرفوض</option>
+              <option value="منسحب">منسحب</option>
+            </select>
+            <select id="leaderCommitteeFilter" class="select">
+              <option value="all">كل اللجان / الفرق</option>
+            </select>
+            <button class="btn small" id="leaderExportBtn"><i class="fa-solid fa-file-export"></i> تصدير Excel</button>
+            <button class="btn small" id="leaderClearSelectionBtn" style="display:none;"><i class="fa-solid fa-xmark"></i> إلغاء التحديد (<span id="leaderSelectedCountBtn">0</span>)</button>
+          </div>
+          <div class="hint"><span id="leaderHint">جاري تحميل بيانات القادة…</span></div>
+        </div>
+
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" id="leaderSelectAll" /></th>
+                <th>رقم الطلب</th><th>الاسم</th><th>اللجنة / الفريق</th><th>الحالة</th><th>التاريخ</th><th>التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="leaderBody"><tr><td colspan="7" class="muted">جارٍ تحميل بيانات القادة…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Page: Join ===== -->
+    <section class="page" id="page-join">
+      <section class="card">
+        <div class="cardHead">
+          <div class="filters">
+            <input id="joinSearch" class="input" placeholder="بحث: رقم الطلب / الاسم / البريد / الجوال / الهوية…" />
+            <select id="joinStatusFilter" class="select">
+              <option value="all">كل الحالات</option>
+              <option value="جديد">جديد</option>
+              <option value="قيد المراجعة">قيد المراجعة</option>
+              <option value="مقابلة">مقابلة</option>
+              <option value="مقبول">مقبول</option>
+              <option value="مرفوض">مرفوض</option>
+              <option value="منسحب">منسحب</option>
+            </select>
+            <select id="joinCommitteeFilter" class="select">
+              <option value="all">كل اللجان</option>
+            </select>
+            <button class="btn small" id="joinExportBtn"><i class="fa-solid fa-file-export"></i> تصدير Excel</button>
+            <!-- ✅ زر: تصدير بيانات المسجلين (بيانات شخصية فقط بدون إجابات الأسئلة) -->
+            <button class="btn small" id="joinRegistrantsBtn" title="يصدّر المحدد، وإن لم يوجد تحديد يصدّر نتائج الجدول الحالية"><i class="fa-solid fa-address-book"></i> تصدير بيانات المسجلين</button>
+            <button class="btn small" id="joinClearSelectionBtn" style="display:none;"><i class="fa-solid fa-xmark"></i> إلغاء التحديد (<span id="joinSelectedCountBtn">0</span>)</button>
+          </div>
+          <div class="hint"><span id="joinHint">جاري تحميل طلبات الانضمام…</span></div>
+        </div>
+
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" id="joinSelectAll" /></th>
+                <th>رقم الطلب</th><th>الاسم</th><th>اللجنة</th><th>الحالة</th><th>التاريخ</th><th>التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="joinBody"><tr><td colspan="7" class="muted">جارٍ تحميل طلبات الانضمام…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Page: Members ===== -->
+    <section class="page" id="page-members">
+      <section class="card">
+        <div class="cardHead">
+          <div class="filters">
+            <input id="memberSearch" class="input" placeholder="بحث: الاسم / البريد / الجوال / اللجنة / القائد…" />
+            <select id="memberStatusFilter" class="select">
+              <option value="all">كل الحالات</option>
+              <option value="نشط">نشط</option>
+              <option value="غير نشط">غير نشط</option>
+            </select>
+            <select id="teamFilter" class="select"><option value="all">كل اللجان</option></select>
+            <select id="leaderFilter" class="select"><option value="all">كل القادة</option></select>
+          </div>
+          <div class="hint"><span id="membersHint">جاري تحميل الأعضاء…</span></div>
+        </div>
+
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr><th>العضو</th><th>البريد</th><th>الجوال</th><th>اللجنة</th><th>الحالة</th><th>القائد/القادة</th><th>آخر إضافة</th></tr>
+            </thead>
+            <tbody id="membersBody"><tr><td colspan="7" class="muted">جارٍ تحميل الأعضاء…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Page: Projects (المشاريع) ===== -->
+    <section class="page" id="page-projects">
+      <section class="card">
+        <div class="cardHead">
+          <div class="filters">
+            <input id="projectSearch" class="input" placeholder="بحث: اسم المشروع / التفاصيل / المسؤول…" />
+          </div>
+          <div class="filters">
+            <button class="btn primary small" id="projectAddBtn"><i class="fa-solid fa-plus"></i> إضافة مشروع</button>
+          </div>
+        </div>
+        <div class="hint" style="padding:10px 14px;"><span id="projectsHint">جاري تحميل المشاريع…</span></div>
+
+        <div style="overflow:auto;">
+          <table class="projTable">
+            <thead>
+              <tr><th>اسم المشروع</th><th>التاريخ</th><th>التفاصيل</th><th>المسؤول</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody id="projectsBody"><tr><td colspan="5" class="muted">جارٍ تحميل المشاريع…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Page: Statistics ===== -->
+    <section class="page" id="page-stats">
+      <section class="card">
+        <div class="cardHead">
+          <div class="filters"><strong style="font-weight:1000; color:var(--diwan-4);"><i class="fa-solid fa-user-plus"></i> إحصائيات طلبات الانضمام</strong></div>
+          <div class="hint"><span id="statsJoinHint">—</span></div>
+        </div>
+        <div style="padding: 14px;">
+          <div class="statGrid" id="statsJoinCards"></div>
+          <div class="statSectionTitle"><i class="fa-solid fa-layer-group"></i> التسجيل حسب اللجنة / الفريق</div>
+          <div id="statsJoinByCommittee"></div>
+          <div class="legendRow">
+            <span><span class="dot st-new"></span> جديد</span>
+            <span><span class="dot st-review"></span> قيد المراجعة</span>
+            <span><span class="dot st-interview"></span> مقابلة</span>
+            <span><span class="dot st-accept"></span> مقبول</span>
+            <span><span class="dot st-reject"></span> مرفوض</span>
+            <span><span class="dot st-withdraw"></span> منسحب</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHead">
+          <div class="filters"><strong style="font-weight:1000; color:var(--diwan-4);"><i class="fa-solid fa-user-tie"></i> إحصائيات بيانات القادة</strong></div>
+          <div class="hint"><span id="statsLeaderHint">—</span></div>
+        </div>
+        <div style="padding: 14px;">
+          <div class="statGrid" id="statsLeaderCards"></div>
+          <div class="statSectionTitle"><i class="fa-solid fa-layer-group"></i> التسجيل حسب اللجنة / الفريق</div>
+          <div id="statsLeaderByCommittee"></div>
+        </div>
+      </section>
+    </section>
+
+  </main>
+
+  </div>
+  <!-- END #appShell -->
+
+  <!-- Modal (Orders) -->
+  <div class="modal" id="modal">
+    <div class="modalCard" role="dialog" aria-modal="true" aria-label="تفاصيل الطلب">
+      <div class="modalHead">
+        <h2><i class="fa-solid fa-file-lines"></i> تفاصيل الطلب: <span id="m_id">—</span></h2>
+        <button class="closeX" id="closeX" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modalBody">
+        <div class="panel">
+          <h3><i class="fa-solid fa-pen-to-square"></i> بيانات الطلب</h3>
+          <div class="grid2">
+            <div class="field"><div class="k">الاسم</div><div class="v" id="m_name">—</div></div>
+            <div class="field"><div class="k">البريد</div><div class="v" id="m_email">—</div></div>
+            <div class="field"><div class="k">الموضوع</div><div class="v" id="m_subject">—</div></div>
+            <div class="field"><div class="k">تاريخ الإرسال</div><div class="v" id="m_created">—</div></div>
+          </div>
+          <div style="margin-top:10px;">
+            <div class="k" style="margin-bottom:6px;">نص الرسالة</div>
+            <div class="bigBox" id="m_message">—</div>
+          </div>
+          <div style="margin-top:12px; display:none;" id="finalWrap">
+            <div class="k" style="margin-bottom:6px;">الرد النهائي (عند الإغلاق)</div>
+            <div class="bigBox finalBox" id="m_finalText">—</div>
+            <div class="muted" style="margin-top:8px; font-weight:900;">تاريخ الرد: <span id="m_finalAt">—</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3><i class="fa-solid fa-circle-nodes"></i> الحالة + المستلم</h3>
+          <div class="grid2">
+            <div class="field"><div class="k">الحالة</div><div class="v"><span class="pill" id="m_statusPill">—</span></div></div>
+            <div class="field"><div class="k">آخر تحديث</div><div class="v" id="m_updated">—</div></div>
+            <div class="field"><div class="k">المستلم</div><div class="v" id="m_assigned">غير مستلم</div></div>
+            <div class="field"><div class="k">بريد المستلم</div><div class="v" id="m_assignedEmail">—</div></div>
+          </div>
+          <div style="margin-top:12px;">
+            <div class="k" style="margin-bottom:6px;">تسلسل المراحل</div>
+            <div class="field" style="background:#fff;">
+              <div class="v" style="font-size:.9rem; font-weight:900; line-height:2;">
+                تم الاستلام: <span id="t_new">—</span><br>
+                قيد المراجعة: <span id="t_review">—</span><br>
+                تم الرد: <span id="t_replied">—</span><br>
+                مغلق: <span id="t_closed">—</span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <div class="k" style="margin-bottom:6px;">آخر من حدّث</div>
+            <div class="field" style="background:#fff;"><div class="v" id="m_updatedBy">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leader Modal -->
+  <div class="modalJ" id="leaderModal">
+    <div class="modalJCard" role="dialog" aria-modal="true" aria-label="تفاصيل بيانات القائد">
+      <div class="modalJHead">
+        <h2><i class="fa-solid fa-user-plus"></i> بيانات قائد: <span id="l_id">—</span></h2>
+        <button class="closeX" id="leaderCloseX" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modalJBody">
+        <div class="panel">
+          <h3><i class="fa-solid fa-id-card"></i> بيانات الطلب</h3>
+          <div class="grid2">
+            <div class="field"><div class="k">الاسم</div><div class="v" id="l_name">—</div></div>
+            <div class="field"><div class="k">البريد</div><div class="v" id="l_email">—</div></div>
+            <div class="field"><div class="k">الجوال</div><div class="v" id="l_phone">—</div></div>
+            <div class="field"><div class="k">اللجنة</div><div class="v" id="l_committee">—</div></div>
+            <div class="field"><div class="k">التاريخ</div><div class="v" id="l_createdAt">—</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3><i class="fa-solid fa-circle-nodes"></i> الحالة + السجل</h3>
+          <div class="field" style="background:#fff;">
+            <div class="k">الحالة الحالية</div>
+            <div class="v" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <span class="pill j-review" id="l_statusPill">—</span>
+              <select id="l_statusSelect" class="select" style="min-width:220px;"></select>
+              <button class="btn small" id="l_unlockBtn" style="display:none;"><i class="fa-solid fa-lock"></i> تعديل الحالة</button>
+            </div>
+            <div class="muted" style="margin-top:8px; font-weight:900;">آخر تحديث: <span id="l_updatedAt">—</span></div>
+          </div>
+          <div class="hrSoft"></div>
+          <div class="k" style="margin-bottom:6px;">سجل الحالة</div>
+          <div class="historyBox" id="l_historyBox"><div class="muted">لا يوجد سجل حتى الآن.</div></div>
+          <div class="hrSoft"></div>
+          <div class="k" style="margin-bottom:6px;">ملاحظة <span class="muted" id="l_noteReqStar" style="font-weight:1000; display:none;">(إجباري)</span></div>
+          <textarea id="l_noteAdd" class="textarea" placeholder="ملاحظة…"></textarea>
+          <div style="margin-top:10px;" class="saveRow">
+            <button class="btn primary" id="l_saveBtn"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+            <span class="muted" id="l_saveHint">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join Modal -->
+  <div class="modalJ" id="joinModal">
+    <div class="modalJCard" role="dialog" aria-modal="true" aria-label="تفاصيل طلب الانضمام">
+      <div class="modalJHead">
+        <h2><i class="fa-solid fa-user-plus"></i> طلب انضمام: <span id="j_id">—</span></h2>
+        <button class="closeX" id="joinCloseX" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modalJBody">
+        <div class="panel">
+          <h3><i class="fa-solid fa-id-card"></i> بيانات الطلب</h3>
+
+          <div class="grid2">
+            <div class="field"><div class="k">الاسم</div><div class="v" id="j_name">—</div></div>
+            <div class="field"><div class="k">البريد</div><div class="v" id="j_email">—</div></div>
+            <div class="field"><div class="k">الجوال</div><div class="v" id="j_phone">—</div></div>
+            <div class="field"><div class="k">رقم الهوية</div><div class="v" id="j_nationalId">—</div></div>
+            <div class="field"><div class="k">التخصص</div><div class="v" id="j_major">—</div></div>
+            <div class="field"><div class="k">المستوى الدراسي</div><div class="v" id="j_academicLevel">—</div></div>
+            <div class="field"><div class="k">الرقم الجامعي</div><div class="v" id="j_universityId">—</div></div>
+            <div class="field"><div class="k">طالب / خريج جامعة الملك سعود</div><div class="v" id="j_isKsu">—</div></div>
+            <div class="field"><div class="k">اللجنة</div><div class="v" id="j_committee">—</div></div>
+            <div class="field"><div class="k">الرغبة / الفريق</div><div class="v" id="j_subTeam">—</div></div>
+            <div class="field"><div class="k">التاريخ</div><div class="v" id="j_createdAt">—</div></div>
+            <div class="field"><div class="k">ترشيح للقيادة</div><div class="v" id="j_leadershipNomination">—</div></div>
+            <div class="field"><div class="k">الموافقة على مشاركة البيانات</div><div class="v" id="j_dataConsent">—</div></div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="k" style="margin-bottom:6px;">الخبرة التطوعية</div>
+            <div class="bigBox" id="j_volunteerExperience">—</div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="k" style="margin-bottom:6px;">السيرة الذاتية</div>
+            <div class="field"><div class="v" id="j_cvLink">—</div></div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="k" style="margin-bottom:6px;">إجابات أسئلة اللجنة / الفريق</div>
+            <div id="j_answers"><div class="muted">—</div></div>
+          </div>
+
+          <div id="j_rejectReasonWrap" class="field rejectReason" style="display:none; margin-top:10px;">
+            <div class="k"><i class="fa-solid fa-circle-xmark"></i> سبب الرفض</div>
+            <div class="v" id="j_rejectReasonText">—</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3><i class="fa-solid fa-circle-nodes"></i> الحالة + السجل</h3>
+          <div class="field" style="background:#fff;">
+            <div class="k">الحالة الحالية</div>
+            <div class="v" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <span class="pill j-review" id="j_statusPill">—</span>
+              <select id="j_statusSelect" class="select" style="min-width:220px;"></select>
+              <button class="btn small" id="j_unlockBtn" style="display:none;"><i class="fa-solid fa-lock"></i> تعديل الحالة</button>
+            </div>
+            <div class="muted" style="margin-top:8px; font-weight:900;">آخر تحديث: <span id="j_updatedAt">—</span></div>
+          </div>
+
+          <div id="j_returnedBanner" class="returnedBanner">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>عاد الطلب إلى مرحلة المقابلة — القرار القادم (قبول / رفض) هو التعديل الأخير ويُقفل بعده.</span>
+          </div>
+
+          <div id="j_finalEditWrap" class="field" style="display:none; margin-top:10px; background:#fff;">
+            <div class="k"><i class="fa-solid fa-user-pen"></i> آخر تعديل نهائي على القرار</div>
+            <div class="v" style="font-size:.88rem; line-height:2;">
+              بواسطة: <span id="j_finalEditBy">—</span><br>
+              بتاريخ: <span id="j_finalEditAt">—</span>
+            </div>
+          </div>
+
+          <div class="hrSoft"></div>
+          <div class="k" style="margin-bottom:6px;">سجل الحالة</div>
+          <div class="historyBox" id="j_historyBox"><div class="muted">لا يوجد سجل حتى الآن.</div></div>
+          <div class="hrSoft"></div>
+          <div class="k" style="margin-bottom:6px;">ملاحظة <span class="muted" id="j_noteReqStar" style="font-weight:1000; display:none;">(إجباري)</span></div>
+          <textarea id="j_noteAdd" class="textarea" placeholder="ملاحظة…"></textarea>
+          <div style="margin-top:10px;" class="saveRow">
+            <button class="btn primary" id="j_saveBtn"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+            <button class="btn danger" id="j_deleteBtn" style="display:none;"><i class="fa-solid fa-trash"></i> حذف الطلب نهائيًا</button>
+            <span class="muted" id="j_saveHint">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Modal (Add/Edit) -->
+  <div class="passModal" id="projectModal">
+    <div class="passCard" style="width:min(560px,94vw);">
+      <div class="passHead">
+        <h3><i class="fa-solid fa-diagram-project"></i> <span id="projectModalTitle">إضافة مشروع</span></h3>
+        <button class="closeX" id="projectCloseX" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="passBody">
+        <div class="field" style="margin-bottom:10px;">
+          <div class="k">اسم المشروع *</div>
+          <input id="proj_title" class="passInput" type="text" placeholder="اسم المشروع" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <div class="k">تاريخ المشروع</div>
+          <input id="proj_date" class="passInput" type="date" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <div class="k">التفاصيل</div>
+          <textarea id="proj_details" class="textarea" placeholder="تفاصيل المشروع…"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <div class="k">المسؤول عن المشروع (اختياري)</div>
+          <input id="proj_assigned" class="passInput" type="text" placeholder="اسم المسؤول (غير إلزامي)" />
+        </div>
+        <div class="passActions">
+          <button class="btn primary" id="projectSaveBtn"><i class="fa-solid fa-check"></i> حفظ</button>
+          <button class="btn" id="projectCancelBtn"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+          <span class="muted" id="projectSaveHint"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session idle modal -->
+  <div class="passModal" id="sessionModal" style="z-index:10001;">
+    <div class="passCard" style="width:min(380px,94vw); text-align:center;">
+      <div class="passBody" style="padding:22px 18px;">
+        <h3 style="margin-bottom:10px; color:var(--danger); font-weight:1000;"><i class="fa-solid fa-shield-halved"></i> تنبيه أمني</h3>
+        <p style="font-weight:800; line-height:2; margin-bottom:14px;">سيتم تسجيل خروجك تلقائيًا بعد <span id="countdown" style="font-weight:1000; color:var(--danger);">59</span> ثانية للحفاظ على أمان بياناتك.</p>
+        <button class="btn primary" id="extendBtn"><i class="fa-solid fa-clock-rotate-left"></i> تمديد الجلسة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Modal -->
+  <div class="passModal" id="passModal">
+    <div class="passCard">
+      <div class="passHead">
+        <h3><i class="fa-solid fa-lock"></i> تأكيد كلمة المرور</h3>
+        <button class="closeX" id="passCloseX" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="passBody">
+        <div class="muted" id="passTip" style="font-weight:900; margin-bottom:10px;">تغيير الحالة بعد القبول/الرفض يتطلب كلمة مرور.</div>
+        <input id="passInput" class="passInput" type="password" placeholder="اكتب كلمة المرور…" autocomplete="current-password"/>
+        <div class="passActions">
+          <button class="btn primary" id="passConfirmBtn"><i class="fa-solid fa-check"></i> تأكيد</button>
+          <button class="btn" id="passCancelBtn"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+          <span class="muted" id="passHint"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="passModal" id="exportModal">
+    <div class="passCard">
+      <div class="passHead">
+        <h3><i class="fa-solid fa-file-export"></i> تصدير إلى Excel (xlsx)</h3>
+        <button class="closeX" id="exportCloseX" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="passBody">
+        <div class="muted" id="exportTip" style="font-weight:900; margin-bottom:10px;">اختر طريقة التصدير:</div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:6px;">
+          <label style="display:flex; align-items:center; gap:8px; font-weight:900; cursor:pointer;">
+            <input type="radio" name="exportMode" id="exportModeCommittee" value="committee" checked>
+            تصدير حسب اللجنة / الفريق
+          </label>
+          <select id="exportCommitteeSelect" class="select" style="width:100%; min-width:0;"><option value="all">كل اللجان</option></select>
+          <label id="exportModeSelectedLabel" style="display:flex; align-items:center; gap:8px; font-weight:900; cursor:pointer;">
+            <input type="radio" name="exportMode" id="exportModeSelected" value="selected">
+            تصدير الأشخاص المحددين فقط (<span id="exportSelectedCount">0</span>)
+          </label>
+        </div>
+        <div class="passActions">
+          <button class="btn primary" id="exportConfirmBtn"><i class="fa-solid fa-download"></i> تصدير</button>
+          <button class="btn" id="exportCancelBtn"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+          <span class="muted" id="exportHint"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Google Sheets Modal -->
+  <div class="passModal" id="gsModal">
+    <div class="passCard" style="width:min(680px,95vw); max-height:92vh; overflow:auto;">
+      <div class="passHead">
+        <h3><i class="fa-brands fa-google-drive"></i> الربط مع Google Sheets</h3>
+        <button class="closeX" id="gsCloseX" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="passBody">
+        <div class="muted" style="font-weight:900; margin-bottom:6px;">إعداد لمرة واحدة (3 دقائق):</div>
+        <ol class="gsSteps">
+          <li>أنشئ Google Sheet جديد ← من القائمة: <b>الإضافات (Extensions) ← Apps Script</b>.</li>
+          <li>احذف كل الكود الموجود والصق الكود التالي ثم احفظ:</li>
+        </ol>
+        <textarea id="gsCode" class="codeBox" readonly>// ====================== الإعدادات ======================
+var SHEET_ID = "1nwiLrsuWwqVROgOuuy02scDVfxyU-NHjFwiQv1CxRSo";
+
+// ⚠️ غيّر المفتاحين قبل النشر (أي نص طويل عشوائي)
+// ADMIN_KEY  : للمزامنة الكاملة — يُكتب في لوحة الأدمن فقط (لا تضعه في صفحة التسجيل)
+// APPEND_KEY : لإضافة طلب جديد — يوضع في صفحة التسجيل (يقدر فقط يضيف صفًا)
+var ADMIN_KEY  = "CHANGE_ME_ADMIN_KEY";
+var APPEND_KEY = "CHANGE_ME_APPEND_KEY";
+
+var HEADERS = [
+  "الاسم", "البريد", "الجوال", "رقم الهوية", "التخصص", "المستوى الدراسي",
+  "الرقم الجامعي", "طالب/خريج جامعة الملك سعود", "اللجنة", "الرغبة/الفريق"
+];
+var ID_COL = 4; // عمود رقم الهوية (لمنع التكرار عند الإضافة)
+
+var OLD_SHEETS = ["Sheet1", "طلبات الانضمام", "بيانات المسجلين", "بيانات القادة", "الأعضاء", "التواصل", "المشاريع"];
+
+// ====================== نقطة الدخول ======================
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000); // يمنع تضارب مزامنة كاملة مع إضافة طلب جديد
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.openById(SHEET_ID);
+
+    if (data.action === "append") return handleAppend(ss, data);
+    if (data.action === "sync")   return handleFullSync(ss, data);
+    return out("unknown action");
+  } catch (err) {
+    return out("error: " + err);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function out(msg) {
+  return ContentService.createTextOutput(msg);
+}
+
+function cleanSheetName(n) {
+  var s = String(n == null ? "" : n).replace(/[\[\]:*?\/\\]/g, " ").trim().slice(0, 100);
+  return s || "بدون لجنة";
+}
+
+function writeHeader(sh) {
+  var rng = sh.getRange(1, 1, 1, HEADERS.length);
+  rng.setNumberFormat("@");
+  rng.setValues([HEADERS]);
+  rng.setFontWeight("bold");
+  sh.setFrozenRows(1);
+  sh.setRightToLeft(true);
+}
+
+// ====================== إضافة طلب جديد (فورية) ======================
+function handleAppend(ss, data) {
+  if (data.key !== APPEND_KEY) return out("forbidden");
+
+  var r = data.row || {};
+  var row = [r.name, r.email, r.phone, r.nationalId, r.major, r.academicLevel,
+             r.universityId, r.isKsu, r.committee, r.subTeam]
+    .map(function (v) { return String(v == null ? "" : v).slice(0, 300); });
+
+  var nid = row[ID_COL - 1];
+  if (!/^[0-9]{10}$/.test(nid) || !row[0] || !row[8]) return out("invalid");
+
+  var nm = cleanSheetName(row[8]);
+  var sh = ss.getSheetByName(nm);
+  if (!sh) {
+    sh = ss.insertSheet(nm);
+    writeHeader(sh);
+  } else if (sh.getLastRow() === 0) {
+    writeHeader(sh);
+  }
+
+  // منع التكرار بنفس رقم الهوية داخل نفس ورقة اللجنة
+  var last = sh.getLastRow();
+  if (last &gt; 1) {
+    var ids = sh.getRange(2, ID_COL, last - 1, 1).getValues();
+    for (var i = 0; i &lt; ids.length; i++) {
+      if (String(ids[i][0]) === nid) return out("duplicate");
+    }
+  }
+
+  var rng = sh.getRange(last + 1, 1, 1, HEADERS.length);
+  rng.setNumberFormat("@"); // نص: يحفظ الأصفار ويمنع تفسير أي نص كمعادلة
+  rng.setValues([row]);
+  return out("ok");
+}
+
+// ====================== مزامنة كاملة (من لوحة الأدمن) ======================
+function handleFullSync(ss, data) {
+  if (data.key !== ADMIN_KEY) return out("forbidden");
+
+  var names = [];
+  data.sheets.forEach(function (s) {
+    var nm = cleanSheetName(s.name);
+    names.push(nm);
+    var sh = ss.getSheetByName(nm) || ss.insertSheet(nm);
+    sh.clear();
+    if (s.rows &amp;&amp; s.rows.length &gt; 0) {
+      var cols = s.rows[0].length;
+      var rng = sh.getRange(1, 1, s.rows.length, cols);
+      rng.setNumberFormat("@"); // نص لكل الخلايا (يحفظ الأصفار في الجوال ورقم الهوية)
+      rng.setValues(s.rows);
+      sh.getRange(1, 1, 1, cols).setFontWeight("bold");
+      sh.setFrozenRows(1);
+    }
+    sh.setRightToLeft(true);
+  });
+
+  // حذف الأوراق القديمة التي لم تعد مستخدمة
+  OLD_SHEETS.forEach(function (n) {
+    var sh = ss.getSheetByName(n);
+    if (sh &amp;&amp; names.indexOf(n) === -1 &amp;&amp; ss.getSheets().length &gt; 1) ss.deleteSheet(sh);
+  });
+
+  return out("ok");
+}
+</textarea>
+        <div style="margin-top:8px;"><button class="btn small" id="gsCopyBtn"><i class="fa-regular fa-copy"></i> نسخ الكود</button></div>
+        <ol class="gsSteps" start="3">
+          <li>اضغط <b>نشر (Deploy) ← نشر جديد ← تطبيق ويب</b>. اجعل <b>تنفيذ باسم: أنا</b> و<b>من لديه صلاحية: أي شخص</b> ثم انسخ رابط <b>Web app URL</b>.</li>
+          <li>غيّر <b>ADMIN_KEY</b> و<b>APPEND_KEY</b> في أول الكود إلى نصوص سرّية خاصة بك، ثم الصق الرابط وADMIN_KEY هنا واضغط حفظ ثم "مزامنة الآن" (ترسل كل الطلبات الحالية).</li>
+          <li>لإرسال الطلبات الجديدة تلقائيًا: ضع الكود الموجود في ملف <b>form-snippet.js</b> في صفحة التسجيل (مع APPEND_KEY).</li>
+        </ol>
+
+        <div class="field" style="margin-bottom:10px;">
+          <div class="k">رابط Web app (ينتهي بـ /exec) *</div>
+          <input id="gsUrl" class="passInput" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <div class="k">رابط ملف الشيت (اختياري — لزر الفتح)</div>
+          <input id="gsSheetUrl" class="passInput" type="url" dir="ltr" placeholder="https://docs.google.com/spreadsheets/d/..." />
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <div class="k">مفتاح المزامنة ADMIN_KEY (نفس القيمة داخل Apps Script) *</div>
+          <input id="gsAdminKey" class="passInput" type="password" dir="ltr" placeholder="ADMIN_KEY" autocomplete="off" />
+        </div>
+
+        <div class="muted" style="font-weight:800; font-size:.82rem; line-height:1.9; margin-bottom:6px;">
+          سيتم نقل بيانات كل المسجلين (الاسم، البريد، الجوال، رقم الهوية، التخصص، المستوى، الرقم الجامعي، اللجنة…) — كل لجنة في ورقة مستقلة، وتُستبدل محتويات الأوراق في كل مزامنة.
+        </div>
+
+        <div class="passActions">
+          <button class="btn primary" id="gsSyncBtn"><i class="fa-solid fa-rotate"></i> مزامنة الآن</button>
+          <button class="btn" id="gsSaveBtn"><i class="fa-solid fa-floppy-disk"></i> حفظ الروابط</button>
+          <button class="btn green" id="gsOpenBtn"><i class="fa-solid fa-arrow-up-right-from-square"></i> فتح الشيت</button>
+          <span class="muted" id="gsHint"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getDatabase, ref, get, query, orderByChild, limitToLast, onValue, update, push, remove, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDyg-Z3Q_I8mAainqEKWZ0khv9NE_mNJWI",
+      authDomain: "reg-sf17-t1.firebaseapp.com",
+      databaseURL: "https://reg-sf17-t1-default-rtdb.firebaseio.com",
+      projectId: "reg-sf17-t1",
+      storageBucket: "reg-sf17-t1.firebasestorage.app",
+      messagingSenderId: "249303181715",
+      appId: "1:249303181715:web:24559a4b267fe17f882066",
+      measurementId: "G-WS7VV1256E"
+    };
+
+    let ADMIN_UIDS = new Set();
+    async function loadAllowedUids(){
+      try{
+        const snap = await get(ref(db, "allowedUids"));
+        const obj = snap.exists() ? (snap.val() || {}) : {};
+        ADMIN_UIDS = new Set(Object.keys(obj).filter(uid => obj[uid] === true));
+      }catch(err){
+        console.error("[ADMIN] loadAllowedUids failed:", err);
+        ADMIN_UIDS = new Set();
+      }
+    }
+
+    const ORDERS_LIMIT  = 1000;
+    const MEMBERS_LIMIT = 500;
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getDatabase(app);
+
+    const $ = (id)=>document.getElementById(id);
+
+    const appShell = $("appShell");
+    const deniedScreen = $("deniedScreen");
+    const deniedWho = $("deniedWho");
+    const deniedLogoutBtn = $("deniedLogoutBtn");
+
+    function showApp(){
+      if(appShell) appShell.style.display = "flex";
+      if(deniedScreen) deniedScreen.style.display = "none";
+    }
+    function showDenied(userLabel){
+      if(appShell) appShell.style.display = "none";
+      if(deniedScreen) deniedScreen.style.display = "flex";
+      if(deniedWho) deniedWho.textContent = userLabel || "—";
+    }
+
+    deniedLogoutBtn?.addEventListener("click", async ()=>{
+      try{ localStorage.removeItem("sf_last_activity_ts"); }catch{}
+      try{ await signOut(auth); }catch{}
+      location.href = "login.html";
+    });
+
+    const pageOrders  = $("page-orders");
+    const pageLeaders = $("page-leaders");
+    const pageJoin    = $("page-join");
+    const pageMembers = $("page-members");
+    const pageProjects = $("page-projects");
+    const pageStats   = $("page-stats");
+
+    const LAST_PAGE_KEY = "admin_last_page";
+
+    function getSavedPage(){
+      const v = (localStorage.getItem(LAST_PAGE_KEY) || "").trim();
+      if(["orders","leaders","join","members","projects","stats"].includes(v)) return v;
+      return "orders";
+    }
+    function savePage(name){ try{ localStorage.setItem(LAST_PAGE_KEY, name); }catch{} }
+
+    function setActivePage(name){
+      const pages = [
+        {name:"orders", el: pageOrders},
+        {name:"leaders", el: pageLeaders},
+        {name:"join", el: pageJoin},
+        {name:"members", el: pageMembers},
+        {name:"projects", el: pageProjects},
+        {name:"stats", el: pageStats},
+      ];
+      pages.forEach(p=>{ if(!p.el) return; p.el.classList.toggle("is-active", p.name === name); });
+      document.querySelectorAll(".nav a[data-page]").forEach(a=>{
+        a.classList.toggle("active", a.getAttribute("data-page") === name);
+      });
+      savePage(name);
+      if(name === "stats") renderStats();
+    }
+
+    document.querySelectorAll(".nav a[data-page]").forEach(a=>{
+      a.addEventListener("click", (e)=>{ e.preventDefault(); setActivePage(a.getAttribute("data-page")); });
+    });
+
+    const topHint = $("topHint");
+    const who     = $("who");
+    const logoutBtn = $("logoutBtn");
+
+    const navOrdersCount  = $("navOrdersCount");
+    const navLeadersCount = $("leaderData");
+    const navJoinCount    = $("navJoinCount");
+    const navMembersCount = $("navMembersCount");
+    const navProjectsCount = $("navProjectsCount");
+
+    logoutBtn.addEventListener("click", async ()=>{
+      try{ localStorage.removeItem("sf_last_activity_ts"); }catch{}
+      try{ await signOut(auth); }catch{}
+      location.href = "login.html";
+    });
+
+    const clean = (v)=> (v===null||v===undefined) ? "" : String(v).trim();
+    const toLower = (v)=> clean(v).toLowerCase();
+    const safeText = (v)=> clean(v) ? clean(v) : "—";
+
+    function escapeHtml(str){
+      return String(str ?? "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+    function escapeAttr(str){ return escapeHtml(str).replaceAll("\n"," ").trim(); }
+
+    function readTs(any){
+      if(any===null||any===undefined) return null;
+      if(typeof any === "number") return any;
+      if(typeof any === "string" && any.trim() && !Number.isNaN(Number(any))) return Number(any);
+      if(typeof any === "object"){
+        if(any.at !== undefined && any.at !== null){
+          const v = any.at;
+          if(typeof v==="number") return v;
+          if(typeof v==="string" && v.trim() && !Number.isNaN(Number(v))) return Number(v);
+          if(typeof v==="object" && v){ any = v; } else return null;
+        }
+        if(typeof any.seconds === "number"){
+          const ns = (typeof any.nanoseconds === "number") ? any.nanoseconds : 0;
+          return (any.seconds * 1000) + Math.floor(ns / 1e6);
+        }
+        if(any[".sv"] === "timestamp") return null;
+        if(any.value !== undefined){
+          const v = any.value;
+          if(typeof v==="number") return v;
+          if(typeof v==="string" && v.trim() && !Number.isNaN(Number(v))) return Number(v);
+        }
+      }
+      return null;
+    }
+
+    function formatDate(ts){
+      const ms = readTs(ts);
+      if(!ms) return "—";
+      try{
+        const d = new Date(Number(ms));
+        if(Number.isNaN(d.getTime())) return "—";
+        const dd = String(d.getDate()).padStart(2,"0");
+        const mm = String(d.getMonth()+1).padStart(2,"0");
+        const yyyy = d.getFullYear();
+        let h = d.getHours();
+        const ampm = h >= 12 ? "م" : "ص";
+        h = h % 12; if(h === 0) h = 12;
+        const hh = String(h).padStart(2,"0");
+        const min = String(d.getMinutes()).padStart(2,"0");
+        return `${dd}/${mm}/${yyyy} ${hh}:${min} ${ampm}`;
+      }catch{ return "—"; }
+    }
+
+    let CURRENT_PROFILE = { name:"Admin", email:null, uid:null };
+
+    async function loadMyProfile(user){
+      const email = user?.email || null;
+      let name = "Admin";
+      try{
+        const snap = await get(ref(db, `users/${user.uid}`));
+        if(snap.exists()) name = snap.val()?.name || "Admin";
+      }catch{}
+      const label = `${clean(name) || "Admin"}${email ? " | " + email : ""}`;
+      who.textContent = label;
+      return {name: clean(name) || "Admin", email, label};
+    }
+
+    function allowedByUid(uid){ return ADMIN_UIDS.has(uid); }
+
+    // ================= Password gate =================
+    const passModal = $("passModal");
+    const passCloseX = $("passCloseX");
+    const passInput = $("passInput");
+    const passConfirmBtn = $("passConfirmBtn");
+    const passCancelBtn = $("passCancelBtn");
+    const passHint = $("passHint");
+    const passTip  = $("passTip");
+
+    let JOIN_GATE = { hint: null, salt: null, passHash: null };
+    let PASS_RESOLVE = null;
+
+    async function sha256Hex(str){
+      const enc = new TextEncoder().encode(str);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+
+    async function loadJoinGate(){
+      try{
+        const snap = await get(ref(db, "adminSettings/joinStatusGate"));
+        const v = snap.exists() ? (snap.val() || {}) : {};
+        JOIN_GATE.hint = (v.hint !== undefined && v.hint !== null) ? v.hint : null;
+        JOIN_GATE.salt = clean(v.salt);
+        JOIN_GATE.passHash = clean(v.passHash);
+      }catch{
+        JOIN_GATE.hint = null; JOIN_GATE.salt = ""; JOIN_GATE.passHash = "";
+      }
+    }
+
+    function openPassModal(){
+      passHint.textContent = "—";
+      passInput.value = "";
+      if(passTip){
+        const h = (JOIN_GATE.hint !== null && JOIN_GATE.hint !== undefined) ? `Hint: ${JOIN_GATE.hint}` : "Hint: —";
+        passTip.textContent = `تغيير الحالة بعد القبول/الرفض يتطلب كلمة مرور. ${h}`;
+      }
+      passModal.style.display = "flex";
+      setTimeout(()=> passInput?.focus(), 30);
+      return new Promise((resolve)=>{ PASS_RESOLVE = resolve; });
+    }
+    function closePassModal(ok=false){
+      passModal.style.display = "none";
+      if(PASS_RESOLVE){ PASS_RESOLVE(ok); PASS_RESOLVE = null; }
+    }
+    passCloseX?.addEventListener("click", ()=> closePassModal(false));
+    passCancelBtn?.addEventListener("click", ()=> closePassModal(false));
+    passModal?.addEventListener("click", (e)=>{ if(e.target === passModal) closePassModal(false); });
+    passConfirmBtn?.addEventListener("click", async ()=>{
+      const p = clean(passInput.value);
+      if(!p){ passHint.textContent = "اكتب كلمة المرور."; return; }
+      if(!JOIN_GATE.passHash || !JOIN_GATE.salt){
+        passHint.textContent = "🚫 التحقق غير مفعّل أو (salt/passHash) غير موجود في القاعدة.";
+        return;
+      }
+      const raw = `${p}:${JOIN_GATE.salt}`;
+      const hx = await sha256Hex(raw);
+      if(hx !== JOIN_GATE.passHash){ passHint.textContent = "❌ كلمة مرور غير صحيحة"; return; }
+      passHint.textContent = "✅ تم التحقق";
+      closePassModal(true);
+    });
+
+    // ================= ORDERS =================
+    const tbody = $("tbody");
+    const statusFilter = $("statusFilter");
+    const searchInput  = $("searchInput");
+    const countHint    = $("countHint");
+
+    const modal = $("modal");
+    const closeX = $("closeX");
+
+    const m_id = $("m_id");
+    const m_name = $("m_name");
+    const m_email = $("m_email");
+    const m_subject = $("m_subject");
+    const m_created = $("m_created");
+    const m_message = $("m_message");
+    const m_statusPill = $("m_statusPill");
+    const m_updated = $("m_updated");
+    const m_assigned = $("m_assigned");
+    const m_assignedEmail = $("m_assignedEmail");
+    const m_updatedBy = $("m_updatedBy");
+    const finalWrap = $("finalWrap");
+    const m_finalText = $("m_finalText");
+    const m_finalAt = $("m_finalAt");
+
+    const t_new = $("t_new");
+    const t_review = $("t_review");
+    const t_replied = $("t_replied");
+    const t_closed = $("t_closed");
+
+    const STATUS_LABEL = { new: "تم الاستلام", review: "قيد المراجعة", replied: "تم الرد", closed: "مغلق" };
+    let LIST = [];
+
+    function pillHTML(status){
+      const s = (status || "new").toLowerCase();
+      const cls = ["new","review","replied","closed"].includes(s) ? s : "new";
+      return `<span class="pill ${cls}">${STATUS_LABEL[cls] || cls}</span>`;
+    }
+
+    function matchesFilter(item){
+      const sf = statusFilter.value;
+      if(sf !== "all" && (item.status || "new").toLowerCase() !== sf) return false;
+      const q = clean(searchInput.value).toLowerCase();
+      if(!q) return true;
+      const hay = [ item.id, item.name, item.email, item.subject, item.assignedName, item.assignedEmail ]
+        .map(x=>clean(x).toLowerCase()).join(" | ");
+      return hay.includes(q);
+    }
+
+    function buildList(ordersObj){
+      const obj = ordersObj || {};
+      const arr = Object.entries(obj).map(([id, d])=>{
+        const status = clean(d?.status || "new").toLowerCase();
+        return {
+          id, status,
+          createdAt: d?.createdAt || 0,
+          updatedAt: d?.updatedAt || 0,
+          name: d?.name || "",
+          email: d?.email || "",
+          subject: d?.subject || "",
+          message: d?.message || "",
+          assignedTo: d?.assignedTo || null,
+          assignedName: d?.assignedName || "",
+          assignedEmail: d?.assignedEmail || "",
+          updatedByName: d?.updatedByName || "",
+          updatedByEmail: d?.updatedByEmail || "",
+          statusHistory: d?.statusHistory || {},
+          finalReply: d?.finalReply || null,
+          finalReplyText: d?.finalReplyText || null,
+          finalReplyAt: d?.finalReplyAt || null,
+        };
+      });
+      arr.sort((a,b)=> (readTs(b.createdAt)||0) - (readTs(a.createdAt)||0));
+      LIST = arr;
+    }
+
+    function renderTable(){
+      if(!tbody) return;
+      const filtered = LIST.filter(matchesFilter);
+      navOrdersCount.textContent = `${filtered.length}`;
+      countHint.textContent = `عدد الطلبات الإجمالية : ${filtered.length}`;
+      if(filtered.length === 0){
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">لا توجد نتائج.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(item=>{
+        const assigned = item.assignedName ? item.assignedName : "غير مستلم";
+        return `
+          <tr>
+            <td style="font-weight:1000; color:var(--diwan-2);">${safeText(item.id)}</td>
+            <td>${safeText(assigned)}</td>
+            <td>${pillHTML(item.status)}</td>
+            <td>${formatDate(item.createdAt)}</td>
+            <td><button class="viewBtn" data-view="${item.id}"><i class="fa-solid fa-eye"></i> عرض</button></td>
+          </tr>
+        `;
+      }).join("");
+      tbody.querySelectorAll("[data-view]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{ openModal(btn.getAttribute("data-view")); });
+      });
+    }
+
+    function renderTimeline(item){
+      const h = item.statusHistory || {};
+      const newAt = readTs(h.newAt) ?? readTs(h.new) ?? readTs(item.createdAt) ?? null;
+      const reviewAt = readTs(h.reviewAt) ?? readTs(h.review) ?? null;
+      const repliedAt = readTs(h.repliedAt) ?? readTs(h.replied) ?? null;
+      const closedAt = readTs(h.closedAt) ?? readTs(h.closed) ?? null;
+      t_new.textContent = formatDate(newAt);
+      t_review.textContent = formatDate(reviewAt);
+      t_replied.textContent = formatDate(repliedAt);
+      t_closed.textContent = formatDate(closedAt);
+    }
+
+    function renderFinal(item){
+      const s = (item.status || "new").toLowerCase();
+      const frObj = item.finalReply || null;
+      const frText = (frObj && frObj.text !== undefined) ? frObj.text : item.finalReplyText;
+      const frAt   = (frObj && frObj.at   !== undefined) ? frObj.at   : item.finalReplyAt;
+      const has = frText !== null && frText !== undefined && clean(frText).length > 0;
+      if(s === "closed" && has){
+        finalWrap.style.display = "block";
+        m_finalText.textContent = safeText(frText);
+        m_finalAt.textContent = formatDate(frAt);
+      }else{
+        finalWrap.style.display = "none";
+        m_finalText.textContent = "—";
+        m_finalAt.textContent = "—";
+      }
+    }
+
+    function openModal(orderId){
+      const item = LIST.find(x=>x.id === orderId);
+      if(!item) return;
+      m_id.textContent = safeText(orderId);
+      m_name.textContent = safeText(item.name);
+      m_email.textContent = safeText(item.email);
+      m_subject.textContent = safeText(item.subject);
+      m_created.textContent = formatDate(item.createdAt);
+      m_message.textContent = safeText(item.message);
+      const s = (item.status || "new").toLowerCase();
+      const cls = ["new","review","replied","closed"].includes(s) ? s : "new";
+      m_statusPill.className = `pill ${cls}`;
+      m_statusPill.innerHTML = `${STATUS_LABEL[cls] || cls}`;
+      m_updated.textContent = formatDate(item.updatedAt);
+      if(item.assignedTo){
+        m_assigned.textContent = item.assignedName || "مستلم";
+        m_assignedEmail.textContent = item.assignedEmail || "—";
+      }else{
+        m_assigned.textContent = "غير مستلم";
+        m_assignedEmail.textContent = "—";
+      }
+      const upBy = [clean(item.updatedByName), clean(item.updatedByEmail)].filter(Boolean).join(" — ");
+      m_updatedBy.textContent = upBy ? upBy : "—";
+      renderTimeline(item);
+      renderFinal(item);
+      modal.style.display = "flex";
+    }
+
+    function closeModal(){ modal.style.display = "none"; }
+    closeX.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e)=>{ if(e.target === modal) closeModal(); });
+    document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && modal.style.display === "flex") closeModal(); });
+
+    statusFilter.addEventListener("change", ()=> renderTable());
+    searchInput.addEventListener("input", ()=> renderTable());
+
+    // ================= MEMBERS =================
+    const membersBody = $("membersBody");
+    const memberSearch = $("memberSearch");
+    const memberStatusFilter = $("memberStatusFilter");
+    const teamFilter = $("teamFilter");
+    const leaderFilter = $("leaderFilter");
+    const membersHint = $("membersHint");
+
+    let MEMBERS_AGG = [];
+
+    function normEmail(e){ return toLower(e); }
+    function normPhone(p){ return clean(p).replace(/\s+/g,""); }
+
+    function buildMembersAgg(membersObj){
+      const obj = membersObj || {};
+      const rows = Object.entries(obj).map(([id, m])=>{
+        const email = normEmail(m?.email);
+        const phone = normPhone(m?.phone);
+        const name  = clean(m?.name);
+        const key = email ? `email:${email}` : `np:${toLower(name)}|${phone}`;
+        return {
+          id, key, name, email, phone,
+          team: clean(m?.team),
+          status: clean(m?.status) || "نشط",
+          notes: clean(m?.notes),
+          leaderUid: clean(m?.leaderUid),
+          leaderName: clean(m?.leaderName),
+          createdAt: m?.createdAt || 0,
+        };
+      });
+
+      const map = new Map();
+      for(const r of rows){
+        if(!r.key) continue;
+        if(!map.has(r.key)){
+          map.set(r.key, {
+            key: r.key, name: r.name, email: r.email, phone: r.phone, team: r.team,
+            status: r.status, notes: r.notes, leaders: new Map(), lastCreatedAt: readTs(r.createdAt) || 0
+          });
+        }
+        const agg = map.get(r.key);
+        if(!agg.name && r.name) agg.name = r.name;
+        if(!agg.email && r.email) agg.email = r.email;
+        if(!agg.phone && r.phone) agg.phone = r.phone;
+        if(!agg.team && r.team) agg.team = r.team;
+        const s1 = clean(agg.status) || "نشط";
+        const s2 = clean(r.status)   || "نشط";
+        if(s1 !== "نشط" && s2 === "نشط") agg.status = "نشط";
+        const ln = r.leaderName || (r.leaderUid ? `(${r.leaderUid})` : "");
+        if(r.leaderUid || ln){
+          const k = r.leaderUid || ln;
+          agg.leaders.set(k, ln || r.leaderUid);
+        }
+        agg.lastCreatedAt = Math.max(agg.lastCreatedAt || 0, readTs(r.createdAt) || 0);
+      }
+
+      MEMBERS_AGG = [...map.values()]
+        .map(x=>{
+          const leadersArr = [...x.leaders.values()].filter(Boolean);
+          leadersArr.sort((a,b)=> a.localeCompare(b,"ar"));
+          return { ...x, leadersArr, leadersText: leadersArr.join(" - ") };
+        })
+        .sort((a,b)=> (b.lastCreatedAt||0) - (a.lastCreatedAt||0));
+    }
+
+    function fillFilterOptions(){
+      const teams = new Set();
+      const leaders = new Set();
+      MEMBERS_AGG.forEach(m=>{
+        if(m.team) teams.add(m.team);
+        (m.leadersArr || []).forEach(l=> { if(l) leaders.add(l); });
+      });
+      const teamsArr = [...teams].sort((a,b)=> a.localeCompare(b,"ar"));
+      const leadersArr = [...leaders].sort((a,b)=> a.localeCompare(b,"ar"));
+      if(teamFilter){
+        teamFilter.innerHTML = `<option value="all">كل اللجان</option>` +
+          teamsArr.map(t=> `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join("");
+      }
+      if(leaderFilter){
+        leaderFilter.innerHTML = `<option value="all">كل القادة</option>` +
+          leadersArr.map(l=> `<option value="${escapeAttr(l)}">${escapeHtml(l)}</option>`).join("");
+      }
+    }
+
+    function memberMatches(m){
+      const q = toLower(memberSearch?.value);
+      if(q){
+        const hay = [ m.name, m.email, m.phone, m.team, m.leadersText ].map(x=>toLower(x)).join(" | ");
+        if(!hay.includes(q)) return false;
+      }
+      const sf = clean(memberStatusFilter?.value || "all");
+      if(sf !== "all" && clean(m.status) !== sf) return false;
+      const tf = clean(teamFilter?.value || "all");
+      if(tf !== "all" && clean(m.team) !== tf) return false;
+      const lf = clean(leaderFilter?.value || "all");
+      if(lf !== "all"){
+        const leadersText = clean(m.leadersText);
+        if(!leadersText.includes(lf)) return false;
+      }
+      return true;
+    }
+
+    function renderMembersTable(){
+      if(!membersBody) return;
+      const filtered = MEMBERS_AGG.filter(memberMatches);
+      navMembersCount.textContent = `${filtered.length}`;
+      if(membersHint) membersHint.textContent = `عدد الأعضاء : ${filtered.length}`;
+      if(filtered.length === 0){
+        membersBody.innerHTML = `<tr><td colspan="7" class="muted">لا توجد نتائج.</td></tr>`;
+        return;
+      }
+      membersBody.innerHTML = filtered.map(m=>{
+        const isActive = (clean(m.status) || "نشط") === "نشط";
+        const statusBadge = isActive ? `<span class="badge ok"> نشط</span>` : `<span class="badge off"> غير نشط</span>`;
+        return `
+          <tr>
+            <td style="font-weight:1000; color:var(--diwan-2);">${escapeHtml(safeText(m.name))}</td>
+            <td class="muted">${escapeHtml(safeText(m.email))}</td>
+            <td>${escapeHtml(safeText(m.phone))}</td>
+            <td>${escapeHtml(safeText(m.team))}</td>
+            <td>${statusBadge}</td>
+            <td>${escapeHtml(safeText(m.leadersText || "—"))}</td>
+            <td class="muted">${formatDate(m.lastCreatedAt)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    memberSearch?.addEventListener("input", renderMembersTable);
+    memberStatusFilter?.addEventListener("change", renderMembersTable);
+    teamFilter?.addEventListener("change", renderMembersTable);
+    leaderFilter?.addEventListener("change", renderMembersTable);
+
+    // ================= Shared join/leader helpers =================
+    const LOCK_MSG = "🚫 لا يمكن التعديل مرة أخرى، تواصل مع المسؤول للموقع للتعديل.";
+    const RETURNED_MSG = "↩️ عاد الطلب إلى مرحلة المقابلة — القرار القادم (قبول / رفض) هو التعديل الأخير ويُقفل بعده.";
+
+    // لجان صفحة القادة
+    const COMMITTEE_LIST = [
+      "لجنة العلاقات العامة",
+      "لجنة إدارة المشاريع",
+      "لجنة الجودة والتطوير",
+      "اللجنة التنفيذية",
+      "لجنة الموارد البشرية",
+      "فريق التصميم",
+      "فريق التصوير و المونتاج",
+      "فريق إدارة المحتوى",
+    ];
+
+    // لجان فورم الانضمام الجديد
+    const JOIN_COMMITTEE_LIST = [
+      "لجنة العلاقات العامة",
+      "لجنة التسويق",
+      "اللجنة الإعلامية",
+      "لجنة التخطيط والتنفيذ",
+      "لجنة الموارد البشرية",
+      "لجنة شؤون المشاركين",
+    ];
+
+    function statusPillClass(s){
+      const v = clean(s) || "جديد";
+      if(v === "جديد") return "j-new";
+      if(v === "قيد المراجعة") return "j-review";
+      if(v === "مقابلة") return "j-interview";
+      if(v === "مقبول") return "j-accept";
+      if(v === "مرفوض") return "j-reject";
+      if(v === "منسحب") return "j-withdraw";
+      return "j-review";
+    }
+    function statusPillHTML(status){
+      const v = clean(status) || "جديد";
+      return `<span class="pill ${statusPillClass(v)}">${escapeHtml(v)}</span>`;
+    }
+    function isTerminalStatus(s){
+      const v = clean(s) || "جديد";
+      return (v === "مقبول" || v === "مرفوض" || v === "منسحب");
+    }
+    function isFinalLocked(item){
+      if(!item) return false;
+      return item.finalEditUsed === true || clean(item.finalEditUsed) === "true";
+    }
+
+    // ✅ انتقالات بيانات القادة (بدون مقابلة) — كما كانت
+    function isAllowedTransition(oldS, newS, isUnlockedFinalEdit){
+      oldS = clean(oldS) || "جديد";
+      newS = clean(newS) || oldS;
+      if(newS === oldS) return true;
+      if((oldS === "مقبول" || oldS === "مرفوض") && isUnlockedFinalEdit){
+        if(oldS === "مقبول") return (newS === "منسحب" || newS === "مرفوض");
+        if(oldS === "مرفوض") return (newS === "منسحب" || newS === "مقبول");
+      }
+      if(oldS === "جديد") return (newS === "قيد المراجعة");
+      if(oldS === "قيد المراجعة") return (newS === "مقبول" || newS === "مرفوض");
+      return false;
+    }
+
+    // ✅ انتقالات طلبات الانضمام (مع مرحلة المقابلة)
+    function isAllowedJoinTransition(oldS, newS, isUnlockedFinalEdit){
+      oldS = clean(oldS) || "جديد";
+      newS = clean(newS) || oldS;
+      if(newS === oldS) return true;
+      if((oldS === "مقبول" || oldS === "مرفوض") && isUnlockedFinalEdit){
+        // مقابلة أو منسحب أو القرار المعاكس
+        if(newS === "مقابلة" || newS === "منسحب") return true;
+        if(oldS === "مقبول") return newS === "مرفوض";
+        return newS === "مقبول";
+      }
+      if(oldS === "جديد") return (newS === "قيد المراجعة");
+      if(oldS === "قيد المراجعة") return (newS === "مقابلة" || newS === "مقبول" || newS === "مرفوض");
+      if(oldS === "مقابلة") return (newS === "مقبول" || newS === "مرفوض");
+      return false;
+    }
+
+    // ================= JOIN REQUESTS =================
+    const joinBody = $("joinBody");
+    const joinSearch = $("joinSearch");
+    const joinStatusFilter = $("joinStatusFilter");
+    const joinCommitteeFilter = $("joinCommitteeFilter");
+    const joinExportBtn = $("joinExportBtn");
+    const joinRegistrantsBtn = $("joinRegistrantsBtn");
+    const joinHint = $("joinHint");
+
+    function fillJoinCommitteeFilters(){
+      if(joinCommitteeFilter){
+        joinCommitteeFilter.innerHTML = `<option value="all">كل اللجان</option>` +
+          JOIN_COMMITTEE_LIST.map(c=>`<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("");
+      }
+    }
+    fillJoinCommitteeFilters();
+
+    const joinModal = $("joinModal");
+    const joinCloseX = $("joinCloseX");
+
+    const j_id = $("j_id");
+    const j_name = $("j_name");
+    const j_email = $("j_email");
+    const j_phone = $("j_phone");
+    const j_nationalId = $("j_nationalId");
+    const j_committee = $("j_committee");
+    const j_createdAt = $("j_createdAt");
+    const j_universityId = $("j_universityId");
+    const j_academicLevel = $("j_academicLevel");
+    const j_leadershipNomination = $("j_leadershipNomination");
+
+    const j_major = $("j_major");
+    const j_isKsu = $("j_isKsu");
+    const j_subTeam = $("j_subTeam");
+    const j_dataConsent = $("j_dataConsent");
+    const j_volunteerExperience = $("j_volunteerExperience");
+    const j_cvLink = $("j_cvLink");
+    const j_answers = $("j_answers");
+
+    const j_statusPill = $("j_statusPill");
+    const j_statusSelect = $("j_statusSelect");
+    const j_unlockBtn = $("j_unlockBtn");
+    const j_updatedAt = $("j_updatedAt");
+    const j_historyBox = $("j_historyBox");
+    const j_noteAdd = $("j_noteAdd");
+    const j_noteReqStar = $("j_noteReqStar");
+    const j_saveBtn = $("j_saveBtn");
+    const j_deleteBtn = $("j_deleteBtn");
+    const j_saveHint = $("j_saveHint");
+    const j_returnedBanner = $("j_returnedBanner");
+
+    const j_rejectReasonWrap = $("j_rejectReasonWrap");
+    const j_rejectReasonText = $("j_rejectReasonText");
+    const j_finalEditWrap = $("j_finalEditWrap");
+    const j_finalEditBy = $("j_finalEditBy");
+    const j_finalEditAt = $("j_finalEditAt");
+
+    let JOIN_LIST = [];
+    let JOIN_MAP = new Map();
+    let CURRENT_JOIN_ID = null;
+    const JOIN_UNLOCKED = new Set();
+    const JOIN_SELECTED = new Set();
+    let JOIN_LAST_FILTERED = [];
+
+    function joinPillHTML(status){ return statusPillHTML(status); }
+
+    function updateDeleteBtnVisibility(status){
+      if(!j_deleteBtn) return;
+      const show = CAN_DELETE_JOIN && isTerminalStatus(status);
+      j_deleteBtn.style.display = show ? "inline-flex" : "none";
+    }
+
+    function extractLatestNoteForStatus(item, targetStatus){
+      const h = item?.history;
+      if(!h || typeof h !== "object") return "";
+      const rows = Object.values(h).filter(v => clean(v?.to) === targetStatus);
+      if(!rows.length) return "";
+      rows.sort((a,b)=> (readTs(b.at)||0) - (readTs(a.at)||0));
+      return clean(rows[0]?.note || "");
+    }
+
+    function normalizeAnswers(v){
+      if(!v) return [];
+      const arr = Array.isArray(v) ? v : Object.values(v);
+      return arr
+        .filter(x => x && typeof x === "object")
+        .map(x => ({ question: clean(x.question), answer: clean(x.answer) }))
+        .filter(x => x.question || x.answer);
+    }
+
+    function buildJoinList(obj){
+      const data = obj || {};
+      let arr = Object.entries(data).map(([id, d])=>{
+        const st = clean(d?.status) || "جديد";
+        return {
+          id,
+          name: d?.name || d?.fullName || "",
+          email: d?.email || "",
+          phone: d?.phone || d?.mobile || "",
+          // ✅ رقم الهوية (موجود في القاعدة باسم nationalId)
+          nationalId: d?.nationalId || "",
+          committee: d?.committee || d?.team || "",
+          status: st,
+          createdAt: d?.createdAt || d?.receivedAt || 0,
+          updatedAt: d?.updatedAt || null,
+          history: d?.history || null,
+
+          major: d?.major || "",
+          academicLevel: d?.academicLevel || "",
+          universityId: d?.universityId || "",
+          isKsu: d?.isKsu || "",
+          volunteerExperience: d?.volunteerExperience || "",
+          cvLink: d?.cvLink || "",
+          subTeam: (clean(d?.subTeam) === "-") ? "" : (d?.subTeam || ""),
+          committeeAnswers: normalizeAnswers(d?.committeeAnswers),
+          about: d?.about || "",
+          dataConsent: (d?.dataConsent === true || d?.dataConsent === "true"),
+          leadershipNomination: (d?.leadershipNomination === true || d?.leadershipNomination === "true"),
+
+          finalDecisionAt: d?.finalDecisionAt || null,
+          finalEditUsed: d?.finalEditUsed || false,
+          finalEditAt: d?.finalEditAt || null,
+          finalEditBy: d?.finalEditBy || null,
+
+          // ✅ عاد الطلب للمقابلة بعد قرار نهائي (القرار التالي هو التعديل الأخير)
+          returnedToInterview: (d?.returnedToInterview === true || clean(d?.returnedToInterview) === "true")
+        };
+      });
+
+      arr.sort((a,b)=> (readTs(b.createdAt)||0) - (readTs(a.createdAt)||0));
+
+      if(!IS_SUPER_ADMIN && USER_PERMS && clean(USER_PERMS.joinTeam)){
+        const t = clean(USER_PERMS.joinTeam);
+        arr = arr.filter(x=> clean(x.committee) === t);
+      }
+
+      JOIN_LIST = arr;
+      JOIN_MAP = new Map();
+      arr.forEach(x=> JOIN_MAP.set(x.id, x));
+    }
+
+    function joinMatches(item){
+      const sf = clean(joinStatusFilter?.value || "all");
+      if(sf !== "all" && clean(item.status) !== sf) return false;
+      const cf1 = clean(joinCommitteeFilter?.value || "all");
+      if(cf1 !== "all" && clean(item.committee) !== cf1) return false;
+      const q = toLower(joinSearch?.value);
+      if(!q) return true;
+      const hay = [ item.id, item.name, item.email, item.phone, item.nationalId, item.committee, item.subTeam, item.major, item.universityId, item.status ]
+        .map(x=>toLower(x)).join(" | ");
+      return hay.includes(q);
+    }
+
+    function renderJoinTable(){
+      if(!joinBody) return;
+      const filtered = JOIN_LIST.filter(joinMatches);
+      JOIN_LAST_FILTERED = filtered;
+      navJoinCount.textContent = `${filtered.length}`;
+      if(joinHint) joinHint.textContent = `عدد طلبات الانضمام : ${filtered.length}`;
+      [...JOIN_SELECTED].forEach(id=>{ if(!JOIN_MAP.has(id)) JOIN_SELECTED.delete(id); });
+      updateJoinSelectionUI();
+      if(filtered.length === 0){
+        joinBody.innerHTML = `<tr><td colspan="7" class="muted">لا توجد نتائج.</td></tr>`;
+        return;
+      }
+      joinBody.innerHTML = filtered.map(item=>{
+        const checked = JOIN_SELECTED.has(item.id) ? "checked" : "";
+        return `
+          <tr>
+            <td><input type="checkbox" class="joinRowCheck" data-id="${escapeAttr(item.id)}" ${checked}/></td>
+            <td style="font-weight:1000; color:var(--diwan-2);">${escapeHtml(safeText(item.id))}</td>
+            <td>${escapeHtml(safeText(item.name))}</td>
+            <td>${escapeHtml(safeText(item.committee))}</td>
+            <td>${joinPillHTML(item.status)}</td>
+            <td class="muted">${formatDate(item.createdAt)}</td>
+            <td><button class="viewBtn" data-jview="${escapeAttr(item.id)}"><i class="fa-solid fa-eye"></i> عرض</button></td>
+          </tr>
+        `;
+      }).join("");
+      joinBody.querySelectorAll("[data-jview]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{ openJoinModal(btn.getAttribute("data-jview")); });
+      });
+      joinBody.querySelectorAll(".joinRowCheck").forEach(cb=>{
+        cb.addEventListener("change", ()=>{
+          const id = cb.getAttribute("data-id");
+          if(cb.checked) JOIN_SELECTED.add(id);
+          else JOIN_SELECTED.delete(id);
+          updateJoinSelectionUI();
+        });
+      });
+    }
+
+    function updateJoinSelectionUI(){
+      const joinSelectAll = $("joinSelectAll");
+      const joinClearSelectionBtn = $("joinClearSelectionBtn");
+      const joinSelectedCountBtn = $("joinSelectedCountBtn");
+      if(joinSelectedCountBtn) joinSelectedCountBtn.textContent = `${JOIN_SELECTED.size}`;
+      if(joinClearSelectionBtn) joinClearSelectionBtn.style.display = JOIN_SELECTED.size > 0 ? "inline-flex" : "none";
+      if(joinSelectAll){
+        const visibleIds = JOIN_LAST_FILTERED.map(x=>x.id);
+        const allChecked = visibleIds.length > 0 && visibleIds.every(id=> JOIN_SELECTED.has(id));
+        const someChecked = visibleIds.some(id=> JOIN_SELECTED.has(id));
+        joinSelectAll.checked = allChecked;
+        joinSelectAll.indeterminate = !allChecked && someChecked;
+      }
+    }
+
+    function renderJoinHistory(item){
+      const h = item.history || null;
+      if(!h || typeof h !== "object"){
+        j_historyBox.innerHTML = `<div class="muted">لا يوجد سجل حتى الآن.</div>`;
+        return;
+      }
+      const rows = Object.entries(h).map(([hid, v])=>{
+        return {
+          hid, to: clean(v?.to) || "—", from: clean(v?.from) || "",
+          at: v?.at ?? null, by: clean(v?.byName) || clean(v?.byEmail) || clean(v?.byUid) || "—",
+          note: clean(v?.note || v?.notes || "")
+        };
+      });
+      rows.sort((a,b)=> (readTs(b.at)||0) - (readTs(a.at)||0));
+      j_historyBox.innerHTML = rows.map(r=>{
+        const fromTxt = r.from ? ` <span class="muted" style="font-weight:1000;">(من: ${escapeHtml(r.from)})</span>` : "";
+        const noteBox = r.note ? `<div class="hNote"><i class="fa-regular fa-note-sticky"></i> ${escapeHtml(r.note)}</div>` : "";
+        return `
+          <div class="hItem">
+            <div class="hTop"><div class="hWho">${escapeHtml(r.by)}</div><div class="hWhen">${escapeHtml(formatDate(r.at))}</div></div>
+            <div class="hTxt">تغيّرت الحالة إلى: ${joinPillHTML(r.to)}${fromTxt}</div>
+            ${noteBox}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ✅ خيارات الحالة حسب المرحلة (مع المقابلة)
+    function setJoinOptionsByPhase(currentStatus){
+      const s = clean(currentStatus) || "جديد";
+      if(s === "جديد"){
+        j_statusSelect.disabled = false;
+        j_statusSelect.innerHTML = `<option value="قيد المراجعة">قيد المراجعة</option>`;
+        j_statusSelect.value = "قيد المراجعة";
+        return;
+      }
+      if(s === "قيد المراجعة"){
+        j_statusSelect.disabled = false;
+        j_statusSelect.innerHTML = `<option value="مقابلة">مقابلة</option><option value="مقبول">مقبول</option><option value="مرفوض">مرفوض</option>`;
+        j_statusSelect.value = "مقابلة";
+        return;
+      }
+      if(s === "مقابلة"){
+        j_statusSelect.disabled = false;
+        j_statusSelect.innerHTML = `<option value="مقبول">مقبول</option><option value="مرفوض">مرفوض</option>`;
+        j_statusSelect.value = "مقبول";
+        return;
+      }
+      j_statusSelect.disabled = true;
+      j_statusSelect.innerHTML = `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`;
+      j_statusSelect.value = s;
+    }
+
+    // ✅ الخيارات بعد إدخال كلمة المرور:
+    //   مقبول → مقابلة / منسحب / مرفوض
+    //   مرفوض → مقابلة / منسحب / مقبول
+    function finalUnlockOptions(oldStatus){
+      return (clean(oldStatus) === "مقبول")
+        ? ["مقابلة", "منسحب", "مرفوض"]
+        : ["مقابلة", "منسحب", "مقبول"];
+    }
+    function renderUnlockedSelect(oldStatus){
+      const allowed = finalUnlockOptions(oldStatus);
+      j_statusSelect.disabled = false;
+      j_statusSelect.innerHTML = allowed.map(x=>`<option value="${escapeAttr(x)}">${escapeHtml(x)}</option>`).join("");
+      j_statusSelect.value = allowed[0];
+    }
+
+    function applyNoteUI(el, star, {required=false, disabled=false, placeholder="ملاحظة…"}){
+      el.disabled = !!disabled;
+      star.style.display = required ? "inline" : "none";
+      el.placeholder = placeholder;
+      if(disabled){ el.value = ""; }
+    }
+    function setStatusPillValue(pillEl, v){
+      const s = clean(v) || "جديد";
+      pillEl.className = `pill ${statusPillClass(s)}`;
+      pillEl.textContent = s;
+    }
+
+    // ✅ متطلبات الملاحظة حسب الحالة المختارة (طلبات الانضمام)
+    function applyJoinNoteRequirement(newStatus, {isFinalUnlockedFlow=false} = {}){
+      if(isFinalUnlockedFlow){
+        applyNoteUI(j_noteAdd, j_noteReqStar, { required:true, disabled:false, placeholder:"اكتب سبب التعديل (إجباري)…" });
+        return;
+      }
+      if(clean(newStatus) === "مرفوض"){
+        applyNoteUI(j_noteAdd, j_noteReqStar, { required:true, disabled:false, placeholder:"اكتب سبب الرفض (إجباري)…" });
+      }else{
+        applyNoteUI(j_noteAdd, j_noteReqStar, { required:false, disabled:false, placeholder:"ملاحظة اختيارية…" });
+      }
+    }
+
+    function refreshReturnedBanner(item){
+      if(!j_returnedBanner) return;
+      const show = !!item && clean(item.status) === "مقابلة" && item.returnedToInterview === true && !isFinalLocked(item);
+      j_returnedBanner.style.display = show ? "flex" : "none";
+    }
+
+    function applyJoinFinalLockUI(status){
+      const s = clean(status) || "—";
+      setStatusPillValue(j_statusPill, s);
+      j_statusSelect.disabled = true;
+      j_statusSelect.innerHTML = `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`;
+      j_statusSelect.value = s;
+      j_unlockBtn.style.display = "none";
+      applyNoteUI(j_noteAdd, j_noteReqStar, {disabled:true, placeholder:"تم قفل التعديل نهائيًا."});
+      j_saveHint.textContent = LOCK_MSG;
+      if(j_returnedBanner) j_returnedBanner.style.display = "none";
+      updateDeleteBtnVisibility(s);
+    }
+
+    async function unlockFinalEdit(id){
+      const item = JOIN_MAP.get(id);
+      if(!item) return false;
+      const oldStatus = clean(item.status) || "جديد";
+      const isFinal = (oldStatus === "مقبول" || oldStatus === "مرفوض");
+      if(!isFinal) return false;
+      if(isFinalLocked(item)){ applyJoinFinalLockUI(oldStatus); return false; }
+      const ok = await openPassModal();
+      if(!ok){ j_saveHint.textContent = "تم الإلغاء."; return false; }
+      JOIN_UNLOCKED.add(id);
+      renderUnlockedSelect(oldStatus);
+      applyNoteUI(j_noteAdd, j_noteReqStar, { required:true, disabled:false, placeholder:"اكتب سبب التعديل (إجباري)…" });
+      const opposite = (oldStatus === "مقبول") ? "مرفوض" : "مقبول";
+      j_saveHint.textContent = `🔓 تم فتح التعديل — اختر (مقابلة / منسحب / ${opposite}) ثم اكتب السبب واضغط حفظ. اختيار (مقابلة) لا يقفل الطلب.`;
+      return true;
+    }
+
+    function refreshJoinExtraDetails(item){
+      const s = clean(item.status) || "جديد";
+      const rejectNote = extractLatestNoteForStatus(item, "مرفوض");
+      if(s === "مرفوض" && rejectNote){
+        if(j_rejectReasonWrap) j_rejectReasonWrap.style.display = "block";
+        if(j_rejectReasonText) j_rejectReasonText.textContent = rejectNote;
+      }else{
+        if(j_rejectReasonWrap) j_rejectReasonWrap.style.display = "none";
+      }
+      if(isFinalLocked(item) && item.finalEditBy){
+        const fb = item.finalEditBy || {};
+        const fbLabel = [clean(fb.name), clean(fb.email)].filter(Boolean).join(" — ") || safeText(fb.uid);
+        if(j_finalEditWrap) j_finalEditWrap.style.display = "block";
+        if(j_finalEditBy) j_finalEditBy.textContent = fbLabel || "—";
+        if(j_finalEditAt) j_finalEditAt.textContent = formatDate(item.finalEditAt);
+      }else{
+        if(j_finalEditWrap) j_finalEditWrap.style.display = "none";
+      }
+    }
+
+    function linkifyIfUrl(text){
+      const v = clean(text);
+      if(/^https?:\/\/\S+$/i.test(v)){
+        return `<a href="${escapeAttr(v)}" target="_blank" rel="noopener noreferrer">${escapeHtml(v)}</a>`;
+      }
+      return escapeHtml(v);
+    }
+
+    function renderJoinCv(link){
+      const v = clean(link);
+      if(!v){ j_cvLink.textContent = "—"; return; }
+      if(/^https?:\/\/\S+$/i.test(v)){
+        j_cvLink.innerHTML = `<a href="${escapeAttr(v)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> فتح السيرة الذاتية</a>`;
+      }else{
+        j_cvLink.textContent = v;
+      }
+    }
+
+    function renderJoinAnswers(item){
+      const list = item.committeeAnswers || [];
+      if(list.length){
+        j_answers.innerHTML = list.map(a => `
+          <div class="qaItem">
+            <div class="qaQ">${escapeHtml(a.question || "—")}</div>
+            <div class="qaA">${linkifyIfUrl(a.answer || "—")}</div>
+          </div>
+        `).join("");
+      }else if(clean(item.about)){
+        j_answers.innerHTML = `<div class="bigBox">${escapeHtml(item.about)}</div>`;
+      }else{
+        j_answers.innerHTML = `<div class="muted">—</div>`;
+      }
+    }
+
+    function openJoinModal(id){
+      const item = JOIN_MAP.get(id);
+      if(!item) return;
+      CURRENT_JOIN_ID = id;
+
+      j_id.textContent = safeText(item.id);
+      j_name.textContent = safeText(item.name);
+      j_email.textContent = safeText(item.email);
+      j_phone.textContent = safeText(item.phone);
+      j_nationalId.textContent = safeText(item.nationalId);
+      j_committee.textContent = safeText(item.committee);
+      j_createdAt.textContent = formatDate(item.createdAt);
+
+      j_major.textContent = safeText(item.major);
+      j_academicLevel.textContent = safeText(item.academicLevel);
+      j_universityId.textContent = safeText(item.universityId);
+      j_isKsu.textContent = safeText(item.isKsu);
+      j_subTeam.textContent = safeText(item.subTeam);
+      j_leadershipNomination.textContent = item.leadershipNomination ? "نعم" : "لا";
+      j_dataConsent.textContent = item.dataConsent ? "نعم" : "لا";
+      j_volunteerExperience.textContent = safeText(item.volunteerExperience);
+      renderJoinCv(item.cvLink);
+      renderJoinAnswers(item);
+
+      setStatusPillValue(j_statusPill, item.status);
+      j_updatedAt.textContent = formatDate(item.updatedAt);
+
+      renderJoinHistory(item);
+      refreshJoinExtraDetails(item);
+      refreshReturnedBanner(item);
+
+      j_saveHint.textContent = "—";
+      j_noteAdd.value = "";
+
+      const s = clean(item.status) || "جديد";
+
+      if(isFinalLocked(item)){
+        applyJoinFinalLockUI(s);
+        joinModal.style.display = "flex";
+        return;
+      }
+
+      const isFinal = (s === "مقبول" || s === "مرفوض");
+      if(isFinal){
+        if(JOIN_UNLOCKED.has(id)){
+          j_unlockBtn.style.display = "none";
+          renderUnlockedSelect(s);
+          applyJoinNoteRequirement(j_statusSelect.value, {isFinalUnlockedFlow:true});
+        }else{
+          setJoinOptionsByPhase(s);
+          j_unlockBtn.style.display = "inline-flex";
+          applyNoteUI(j_noteAdd, j_noteReqStar, {disabled:true, placeholder:"اضغط (تعديل الحالة) لإدخال كلمة المرور."});
+        }
+      }else{
+        setJoinOptionsByPhase(s);
+        j_unlockBtn.style.display = "none";
+        applyJoinNoteRequirement(j_statusSelect.value);
+        if(s === "مقابلة" && item.returnedToInterview) j_saveHint.textContent = RETURNED_MSG;
+      }
+
+      updateDeleteBtnVisibility(s);
+      joinModal.style.display = "flex";
+    }
+
+    function closeJoinModal(){
+      joinModal.style.display = "none";
+      CURRENT_JOIN_ID = null;
+    }
+    joinCloseX?.addEventListener("click", closeJoinModal);
+    joinModal?.addEventListener("click", (e)=>{ if(e.target === joinModal) closeJoinModal(); });
+    document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && joinModal?.style.display === "flex") closeJoinModal(); });
+
+    j_unlockBtn?.addEventListener("click", async ()=>{
+      const id = CURRENT_JOIN_ID;
+      if(!id) return;
+      const ok = await unlockFinalEdit(id);
+      if(ok) j_unlockBtn.style.display = "none";
+    });
+
+    j_deleteBtn?.addEventListener("click", async ()=>{
+      const id = CURRENT_JOIN_ID;
+      if(!id) return;
+      if(!CAN_DELETE_JOIN){ j_saveHint.textContent = "🚫 لا تملك صلاحية حذف طلبات الانضمام."; return; }
+      const item = JOIN_MAP.get(id);
+      if(!item || !isTerminalStatus(item.status)){
+        j_saveHint.textContent = "🚫 لا يمكن حذف طلب لم يُتخذ بشأنه قرار نهائي بعد.";
+        return;
+      }
+      const sure = confirm(`سيتم حذف طلب الانضمام (${item.name || id}) نهائيًا ولا يمكن التراجع. هل أنت متأكد؟`);
+      if(!sure) return;
+      j_deleteBtn.disabled = true;
+      j_saveHint.textContent = "جارٍ الحذف…";
+      try{
+        await remove(ref(db, `joinRequests/${id}`));
+        JOIN_MAP.delete(id);
+        JOIN_LIST = JOIN_LIST.filter(x=> x.id !== id);
+        renderJoinTable();
+        closeJoinModal();
+      }catch(err){
+        console.error(err);
+        j_saveHint.textContent = "❌ فشل الحذف (Permission Denied أو Rules)";
+      }finally{
+        j_deleteBtn.disabled = false;
+      }
+    });
+
+    j_statusSelect?.addEventListener("change", ()=>{
+      const id = CURRENT_JOIN_ID;
+      if(!id) return;
+      const item = JOIN_MAP.get(id);
+      if(!item) return;
+      if(isFinalLocked(item)){ applyJoinFinalLockUI(item.status); return; }
+      const oldStatus = clean(item.status) || "جديد";
+      const newStatus = clean(j_statusSelect.value) || oldStatus;
+      setStatusPillValue(j_statusPill, newStatus);
+      const isFinal = (oldStatus === "مقبول" || oldStatus === "مرفوض");
+      if(isFinal && JOIN_UNLOCKED.has(id)) applyJoinNoteRequirement(newStatus, {isFinalUnlockedFlow:true});
+      else if(!isFinal) applyJoinNoteRequirement(newStatus);
+    });
+
+    j_saveBtn?.addEventListener("click", async ()=>{
+      const id = CURRENT_JOIN_ID;
+      if(!id) return;
+      let serverItem = null;
+      try{
+        const snap = await get(ref(db, `joinRequests/${id}`));
+        serverItem = snap.exists() ? (snap.val() || {}) : null;
+      }catch{}
+      const item = JOIN_MAP.get(id);
+      if(!item || !serverItem){ j_saveHint.textContent = "❌ لا يمكن قراءة الطلب من القاعدة."; return; }
+
+      const locked = (serverItem.finalEditUsed === true || clean(serverItem.finalEditUsed) === "true");
+      if(locked){ applyJoinFinalLockUI(clean(serverItem.status) || clean(item.status)); return; }
+
+      const oldStatus = clean(serverItem.status) || clean(item.status) || "جديد";
+      const newStatus = clean(j_statusSelect?.value) || oldStatus;
+      const noteText  = clean(j_noteAdd?.value);
+      const isFinal = (oldStatus === "مقبول" || oldStatus === "مرفوض");
+      const isUnlocked = JOIN_UNLOCKED.has(id);
+      const returnedFlag = (serverItem.returnedToInterview === true || clean(serverItem.returnedToInterview) === "true");
+
+      if(!isAllowedJoinTransition(oldStatus, newStatus, isUnlocked)){
+        j_saveHint.textContent = "🚫 حركة غير مسموحة حسب التسلسل.";
+        setStatusPillValue(j_statusPill, oldStatus);
+        setJoinOptionsByPhase(oldStatus);
+        return;
+      }
+      if(newStatus === oldStatus && !noteText){ j_saveHint.textContent = "— لا يوجد تغييرات"; return; }
+      if(isFinal){
+        if(!isUnlocked){ j_saveHint.textContent = "🔒 اضغط (تعديل الحالة) ثم أدخل كلمة المرور."; return; }
+        if(newStatus === oldStatus){ j_saveHint.textContent = "— اختر حالة مختلفة أولًا."; return; }
+        if(!noteText){
+          j_saveHint.textContent = "✳️ السبب إلزامي عند التعديل بعد القبول/الرفض.";
+          j_noteAdd.disabled = false; j_noteAdd.focus();
+          return;
+        }
+      }
+      if(newStatus === "مرفوض" && !noteText){
+        j_saveHint.textContent = "✳️ سبب الرفض إلزامي.";
+        j_noteAdd.disabled = false; j_noteAdd.focus();
+        return;
+      }
+
+      // ✅ العودة للمقابلة لا تستهلك التعديل الأخير
+      const goingBackToInterview = (isFinal && isUnlocked && newStatus === "مقابلة");
+      // ✅ القرار (قبول/رفض) بعد العودة للمقابلة هو التعديل الأخير → قفل نهائي
+      const lastDecisionAfterReturn = (oldStatus === "مقابلة" && returnedFlag && (newStatus === "مقبول" || newStatus === "مرفوض"));
+      const usedFinalEditNow = (isFinal && newStatus !== oldStatus && !goingBackToInterview) || lastDecisionAfterReturn;
+
+      j_saveBtn.disabled = true;
+      j_saveHint.textContent = "جارٍ الحفظ…";
+
+      try{
+        const me = { uid: CURRENT_PROFILE.uid || "", name: CURRENT_PROFILE.name || "", email: CURRENT_PROFILE.email || "" };
+        const baseUpdate = {
+          status: newStatus, updatedAt: serverTimestamp(),
+          updatedByUid: me.uid, updatedByName: me.name, updatedByEmail: me.email
+        };
+        if((newStatus === "مقبول" || newStatus === "مرفوض") && !serverItem.finalDecisionAt){
+          baseUpdate.finalDecisionAt = serverTimestamp();
+        }
+        if(goingBackToInterview){
+          baseUpdate.returnedToInterview = true;
+          baseUpdate.returnedToInterviewAt = serverTimestamp();
+          baseUpdate.returnedToInterviewBy = me;
+        }
+        if(usedFinalEditNow){
+          baseUpdate.finalEditUsed = true;
+          baseUpdate.finalEditAt = serverTimestamp();
+          baseUpdate.finalEditBy = me;
+        }
+        await update(ref(db, `joinRequests/${id}`), baseUpdate);
+
+        const histRef = push(ref(db, `joinRequests/${id}/history`));
+        await update(histRef, {
+          to: newStatus, from: oldStatus, at: serverTimestamp(),
+          byUid: me.uid, byName: me.name, byEmail: me.email,
+          note: noteText || ""
+        });
+
+        item.status = newStatus;
+        item.updatedAt = Date.now();
+        item.history = item.history && typeof item.history === "object" ? item.history : {};
+        item.history[`local_${Date.now()}`] = {
+          to: newStatus, from: oldStatus, at: Date.now(),
+          byName: me.name, byEmail: me.email, note: noteText || ""
+        };
+        if(goingBackToInterview){
+          item.returnedToInterview = true;
+          JOIN_UNLOCKED.delete(id);
+        }
+        if(usedFinalEditNow){
+          item.finalEditUsed = true;
+          item.finalEditAt = Date.now();
+          item.finalEditBy = me;
+          JOIN_UNLOCKED.delete(id);
+        }
+
+        setStatusPillValue(j_statusPill, newStatus);
+        j_updatedAt.textContent = formatDate(item.updatedAt);
+        renderJoinHistory(item);
+        refreshJoinExtraDetails(item);
+        renderJoinTable();
+        j_noteAdd.value = "";
+
+        if(usedFinalEditNow){
+          j_saveHint.textContent = `✅ تم الحفظ. ${LOCK_MSG}`;
+          applyJoinFinalLockUI(newStatus);
+        }else if(goingBackToInterview){
+          setJoinOptionsByPhase("مقابلة");
+          j_unlockBtn.style.display = "none";
+          applyJoinNoteRequirement(j_statusSelect.value);
+          updateDeleteBtnVisibility("مقابلة");
+          refreshReturnedBanner(item);
+          j_saveHint.textContent = "✅ تم الحفظ. " + RETURNED_MSG;
+        }else{
+          j_saveHint.textContent = "✅ تم الحفظ";
+          setJoinOptionsByPhase(clean(newStatus) || "جديد");
+          applyJoinNoteRequirement(j_statusSelect.value);
+          refreshReturnedBanner(item);
+        }
+      }catch(err){
+        console.error(err);
+        j_saveHint.textContent = "❌ فشل الحفظ (Permission Denied أو Rules)";
+      }finally{
+        j_saveBtn.disabled = false;
+      }
+    });
+
+    joinSearch?.addEventListener("input", renderJoinTable);
+    joinStatusFilter?.addEventListener("change", renderJoinTable);
+    joinCommitteeFilter?.addEventListener("change", renderJoinTable);
+
+    $("joinSelectAll")?.addEventListener("change", (e)=>{
+      const checked = e.target.checked;
+      JOIN_LAST_FILTERED.forEach(item=>{
+        if(checked) JOIN_SELECTED.add(item.id);
+        else JOIN_SELECTED.delete(item.id);
+      });
+      renderJoinTable();
+    });
+    $("joinClearSelectionBtn")?.addEventListener("click", ()=>{
+      JOIN_SELECTED.clear();
+      renderJoinTable();
+    });
+
+    function refreshJoinModalIfOpen(){
+      if(!CURRENT_JOIN_ID) return;
+      if(joinModal.style.display !== "flex") return;
+      const item = JOIN_MAP.get(CURRENT_JOIN_ID);
+      if(!item) return;
+      setStatusPillValue(j_statusPill, item.status);
+      j_updatedAt.textContent = formatDate(item.updatedAt);
+      renderJoinHistory(item);
+      refreshJoinExtraDetails(item);
+      refreshReturnedBanner(item);
+
+      if(isFinalLocked(item)){ applyJoinFinalLockUI(item.status); return; }
+
+      const s = clean(item.status) || "جديد";
+      const isFinal = (s === "مقبول" || s === "مرفوض");
+      if(isFinal){
+        if(!JOIN_UNLOCKED.has(item.id)){
+          setJoinOptionsByPhase(s);
+          j_unlockBtn.style.display = "inline-flex";
+          applyNoteUI(j_noteAdd, j_noteReqStar, {disabled:true, placeholder:"اضغط (تعديل الحالة) لإدخال كلمة المرور."});
+        }
+      }else{
+        setJoinOptionsByPhase(s);
+        j_unlockBtn.style.display = "none";
+        applyJoinNoteRequirement(j_statusSelect.value);
+      }
+      updateDeleteBtnVisibility(s);
+    }
+
+    // ================= LEADER DATA =================
+    const leaderBody = $("leaderBody");
+    const leaderSearch = $("leaderSearch");
+    const leaderStatusFilter = $("leaderStatusFilter");
+    const leaderCommitteeFilter = $("leaderCommitteeFilter");
+    const leaderExportBtn = $("leaderExportBtn");
+    const leaderHint = $("leaderHint");
+
+    function fillLeaderCommitteeFilter(){
+      if(leaderCommitteeFilter){
+        leaderCommitteeFilter.innerHTML = `<option value="all">كل اللجان / الفرق</option>` +
+          COMMITTEE_LIST.map(c=>`<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("");
+      }
+    }
+    fillLeaderCommitteeFilter();
+
+    const leaderModal = $("leaderModal");
+    const leaderCloseX = $("leaderCloseX");
+    const l_id = $("l_id");
+    const l_name = $("l_name");
+    const l_email = $("l_email");
+    const l_phone = $("l_phone");
+    const l_committee = $("l_committee");
+    const l_createdAt = $("l_createdAt");
+    const l_statusPill = $("l_statusPill");
+    const l_statusSelect = $("l_statusSelect");
+    const l_unlockBtn = $("l_unlockBtn");
+    const l_updatedAt = $("l_updatedAt");
+    const l_historyBox = $("l_historyBox");
+    const l_noteAdd = $("l_noteAdd");
+    const l_noteReqStar = $("l_noteReqStar");
+    const l_saveBtn = $("l_saveBtn");
+    const l_saveHint = $("l_saveHint");
+
+    let LEADER_LIST = [];
+    let LEADER_MAP = new Map();
+    let CURRENT_LEADER_ID = null;
+    const LEADER_UNLOCKED = new Set();
+    const LEADER_SELECTED = new Set();
+    let LEADER_LAST_FILTERED = [];
+
+    function leaderPillHTML(status){ return statusPillHTML(status); }
+
+    function buildLeaderList(obj){
+      const data = obj || {};
+      let arr = Object.entries(data).map(([id, d])=>{
+        const st = clean(d?.status) || "جديد";
+        return {
+          id, name: d?.name || d?.fullName || "", email: d?.email || "", phone: d?.phone || d?.mobile || "",
+          committee: d?.committee || d?.team || "", status: st,
+          createdAt: d?.createdAt || d?.receivedAt || 0, updatedAt: d?.updatedAt || null, history: d?.history || null,
+          finalDecisionAt: d?.finalDecisionAt || null, finalEditUsed: d?.finalEditUsed || false,
+          finalEditAt: d?.finalEditAt || null, finalEditBy: d?.finalEditBy || null
+        };
+      });
+      arr.sort((a,b)=> (readTs(b.createdAt)||0) - (readTs(a.createdAt)||0));
+      if(!IS_SUPER_ADMIN && USER_PERMS && clean(USER_PERMS.leaderTeam)){
+        const t = clean(USER_PERMS.leaderTeam);
+        arr = arr.filter(x=> clean(x.committee) === t);
+      }
+      LEADER_LIST = arr;
+      LEADER_MAP = new Map();
+      arr.forEach(x=> LEADER_MAP.set(x.id, x));
+    }
+
+    function leaderMatches(item){
+      const sf = clean(leaderStatusFilter?.value || "all");
+      if(sf !== "all" && clean(item.status) !== sf) return false;
+      const cf = clean(leaderCommitteeFilter?.value || "all");
+      if(cf !== "all" && clean(item.committee) !== cf) return false;
+      const q = toLower(leaderSearch?.value);
+      if(!q) return true;
+      const hay = [ item.id, item.name, item.email, item.phone, item.committee, item.status ]
+        .map(x=>toLower(x)).join(" | ");
+      return hay.includes(q);
+    }
+
+    function renderLeaderTable(){
+      if(!leaderBody) return;
+      const filtered = LEADER_LIST.filter(leaderMatches);
+      LEADER_LAST_FILTERED = filtered;
+      if(navLeadersCount) navLeadersCount.textContent = `${filtered.length}`;
+      if(leaderHint) leaderHint.textContent = `عدد سجلات القادة : ${filtered.length}`;
+      [...LEADER_SELECTED].forEach(id=>{ if(!LEADER_MAP.has(id)) LEADER_SELECTED.delete(id); });
+      updateLeaderSelectionUI();
+      if(filtered.length === 0){
+        leaderBody.innerHTML = `<tr><td colspan="7" class="muted">لا توجد نتائج.</td></tr>`;
+        return;
+      }
+      leaderBody.innerHTML = filtered.map(item=>{
+        const checked = LEADER_SELECTED.has(item.id) ? "checked" : "";
+        return `
+          <tr>
+            <td><input type="checkbox" class="leaderRowCheck" data-id="${escapeAttr(item.id)}" ${checked}/></td>
+            <td style="font-weight:1000; color:var(--diwan-2);">${escapeHtml(safeText(item.id))}</td>
+            <td>${escapeHtml(safeText(item.name))}</td>
+            <td>${escapeHtml(safeText(item.committee))}</td>
+            <td>${leaderPillHTML(item.status)}</td>
+            <td class="muted">${formatDate(item.createdAt)}</td>
+            <td><button class="viewBtn" data-lview="${escapeAttr(item.id)}"><i class="fa-solid fa-eye"></i> عرض</button></td>
+          </tr>
+        `;
+      }).join("");
+      leaderBody.querySelectorAll("[data-lview]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{ openLeaderModal(btn.getAttribute("data-lview")); });
+      });
+      leaderBody.querySelectorAll(".leaderRowCheck").forEach(cb=>{
+        cb.addEventListener("change", ()=>{
+          const id = cb.getAttribute("data-id");
+          if(cb.checked) LEADER_SELECTED.add(id);
+          else LEADER_SELECTED.delete(id);
+          updateLeaderSelectionUI();
+        });
+      });
+    }
+
+    function updateLeaderSelectionUI(){
+      const leaderSelectAll = $("leaderSelectAll");
+      const leaderClearSelectionBtn = $("leaderClearSelectionBtn");
+      const leaderSelectedCountBtn = $("leaderSelectedCountBtn");
+      if(leaderSelectedCountBtn) leaderSelectedCountBtn.textContent = `${LEADER_SELECTED.size}`;
+      if(leaderClearSelectionBtn) leaderClearSelectionBtn.style.display = LEADER_SELECTED.size > 0 ? "inline-flex" : "none";
+      if(leaderSelectAll){
+        const visibleIds = LEADER_LAST_FILTERED.map(x=>x.id);
+        const allChecked = visibleIds.length > 0 && visibleIds.every(id=> LEADER_SELECTED.has(id));
+        const someChecked = visibleIds.some(id=> LEADER_SELECTED.has(id));
+        leaderSelectAll.checked = allChecked;
+        leaderSelectAll.indeterminate = !allChecked && someChecked;
+      }
+    }
+
+    function renderLeaderHistory(item){
+      const h = item.history || null;
+      if(!h || typeof h !== "object"){
+        l_historyBox.innerHTML = `<div class="muted">لا يوجد سجل حتى الآن.</div>`;
+        return;
+      }
+      const rows = Object.entries(h).map(([hid, v])=>{
+        return {
+          hid, to: clean(v?.to) || "—", from: clean(v?.from) || "",
+          at: v?.at ?? null, by: clean(v?.byName) || clean(v?.byEmail) || clean(v?.byUid) || "—",
+          note: clean(v?.note || v?.notes || "")
+        };
+      });
+      rows.sort((a,b)=> (readTs(b.at)||0) - (readTs(a.at)||0));
+      l_historyBox.innerHTML = rows.map(r=>{
+        const fromTxt = r.from ? ` <span class="muted" style="font-weight:1000;">(من: ${escapeHtml(r.from)})</span>` : "";
+        const noteBox = r.note ? `<div class="hNote"><i class="fa-regular fa-note-sticky"></i> ${escapeHtml(r.note)}</div>` : "";
+        return `
+          <div class="hItem">
+            <div class="hTop"><div class="hWho">${escapeHtml(r.by)}</div><div class="hWhen">${escapeHtml(formatDate(r.at))}</div></div>
+            <div class="hTxt">تغيّرت الحالة إلى: ${leaderPillHTML(r.to)}${fromTxt}</div>
+            ${noteBox}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setLeaderOptionsByPhase(currentStatus){
+      const s = clean(currentStatus) || "جديد";
+      if(s === "جديد"){
+        l_statusSelect.disabled = false;
+        l_statusSelect.innerHTML = `<option value="قيد المراجعة">قيد المراجعة</option>`;
+        l_statusSelect.value = "قيد المراجعة";
+        return;
+      }
+      if(s === "قيد المراجعة"){
+        l_statusSelect.disabled = false;
+        l_statusSelect.innerHTML = `<option value="مقبول">مقبول</option><option value="مرفوض">مرفوض</option>`;
+        l_statusSelect.value = "مقبول";
+        return;
+      }
+      l_statusSelect.disabled = true;
+      l_statusSelect.innerHTML = `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`;
+      l_statusSelect.value = s;
+    }
+
+    function applyLeaderFinalLockUI(status){
+      const s = clean(status) || "—";
+      setStatusPillValue(l_statusPill, s);
+      l_statusSelect.disabled = true;
+      l_statusSelect.innerHTML = `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`;
+      l_statusSelect.value = s;
+      l_unlockBtn.style.display = "none";
+      applyNoteUI(l_noteAdd, l_noteReqStar, {disabled:true, placeholder:"تم قفل التعديل نهائيًا."});
+      l_saveHint.textContent = LOCK_MSG;
+    }
+
+    async function unlockLeaderFinalEdit(id){
+      const item = LEADER_MAP.get(id);
+      if(!item) return false;
+      const oldStatus = clean(item.status) || "جديد";
+      const isFinal = (oldStatus === "مقبول" || oldStatus === "مرفوض");
+      if(!isFinal) return false;
+      if(isFinalLocked(item)){ applyLeaderFinalLockUI(oldStatus); return false; }
+      const ok = await openPassModal();
+      if(!ok){ l_saveHint.textContent = "تم الإلغاء."; return false; }
+      LEADER_UNLOCKED.add(id);
+      const allowed = (oldStatus === "مقبول") ? ["منسحب","مرفوض"] : ["منسحب","مقبول"];
+      l_statusSelect.disabled = false;
+      l_statusSelect.innerHTML = allowed.map(x=>`<option value="${escapeAttr(x)}">${escapeHtml(x)}</option>`).join("");
+      l_statusSelect.value = allowed[0];
+      applyNoteUI(l_noteAdd, l_noteReqStar, { required: true, disabled: false, placeholder: "اكتب سبب التعديل (إجباري)…" });
+      l_saveHint.textContent = "🔓 تم فتح التعديل — اختر الحالة الجديدة ثم اكتب السبب واضغط حفظ (مرة واحدة فقط).";
+      return true;
+    }
+
+    function openLeaderModal(id){
+      const item = LEADER_MAP.get(id);
+      if(!item) return;
+      CURRENT_LEADER_ID = id;
+      l_id.textContent = safeText(item.id);
+      l_name.textContent = safeText(item.name);
+      l_email.textContent = safeText(item.email);
+      l_phone.textContent = safeText(item.phone);
+      l_committee.textContent = safeText(item.committee);
+      l_createdAt.textContent = formatDate(item.createdAt);
+      setStatusPillValue(l_statusPill, item.status);
+      l_updatedAt.textContent = formatDate(item.updatedAt);
+      renderLeaderHistory(item);
+      l_saveHint.textContent = "—";
+      l_noteAdd.value = "";
+      const s = clean(item.status) || "جديد";
+      if(isFinalLocked(item)){
+        applyLeaderFinalLockUI(s);
+        leaderModal.style.display = "flex";
+        return;
+      }
+      const isFinal = (s === "مقبول" || s === "مرفوض");
+      if(isFinal){
+        if(LEADER_UNLOCKED.has(id)){
+          l_unlockBtn.style.display = "none";
+          const allowed = (s === "مقبول") ? ["منسحب","مرفوض"] : ["منسحب","مقبول"];
+          l_statusSelect.disabled = false;
+          l_statusSelect.innerHTML = allowed.map(x=>`<option value="${escapeAttr(x)}">${escapeHtml(x)}</option>`).join("");
+          l_statusSelect.value = allowed[0];
+          applyNoteUI(l_noteAdd, l_noteReqStar, {required:true, disabled:false, placeholder:"اكتب سبب التعديل (إجباري)…"});
+        }else{
+          setLeaderOptionsByPhase(s);
+          l_unlockBtn.style.display = "inline-flex";
+          applyNoteUI(l_noteAdd, l_noteReqStar, {disabled:true, placeholder:"اضغط (تعديل الحالة) لإدخال كلمة المرور."});
+        }
+      }else{
+        setLeaderOptionsByPhase(s);
+        l_unlockBtn.style.display = "none";
+        applyNoteUI(l_noteAdd, l_noteReqStar, {disabled:false, placeholder:"ملاحظة اختيارية…"});
+      }
+      leaderModal.style.display = "flex";
+    }
+
+    function closeLeaderModal(){ leaderModal.style.display = "none"; CURRENT_LEADER_ID = null; }
+    leaderCloseX?.addEventListener("click", closeLeaderModal);
+    leaderModal?.addEventListener("click", (e)=>{ if(e.target === leaderModal) closeLeaderModal(); });
+    document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && leaderModal?.style.display === "flex") closeLeaderModal(); });
+
+    l_unlockBtn?.addEventListener("click", async ()=>{
+      const id = CURRENT_LEADER_ID;
+      if(!id) return;
+      const ok = await unlockLeaderFinalEdit(id);
+      if(ok) l_unlockBtn.style.display = "none";
+    });
+
+    l_statusSelect?.addEventListener("change", ()=>{
+      const id = CURRENT_LEADER_ID;
+      if(!id) return;
+      const item = LEADER_MAP.get(id);
+      if(!item) return;
+      if(isFinalLocked(item)){ applyLeaderFinalLockUI(item.status); return; }
+      const oldStatus = clean(item.status) || "جديد";
+      const newStatus = clean(l_statusSelect.value) || oldStatus;
+      setStatusPillValue(l_statusPill, newStatus);
+      const isFinal = (oldStatus === "مقبول" || oldStatus === "مرفوض");
+      if(isFinal && LEADER_UNLOCKED.has(id)){
+        applyNoteUI(l_noteAdd, l_noteReqStar, { required: true, disabled: false, placeholder: "اكتب سبب التعديل (إجباري)…" });
+      }
+    });
+
+    l_saveBtn?.addEventListener("click", async ()=>{
+      const id = CURRENT_LEADER_ID;
+      if(!id) return;
+      let serverItem = null;
+      try{
+        const snap = await get(ref(db, `LeaderData/${id}`));
+        serverItem = snap.exists() ? (snap.val() || {}) : null;
+      }catch{}
+      const item = LEADER_MAP.get(id);
+      if(!item || !serverItem){ l_saveHint.textContent = "❌ لا يمكن قراءة السجل من القاعدة."; return; }
+      const locked = (serverItem.finalEditUsed === true || clean(serverItem.finalEditUsed) === "true");
+      if(locked){ applyLeaderFinalLockUI(clean(serverItem.status) || clean(item.status)); return; }
+
+      const oldStatus = clean(serverItem.status) || clean(item.status) || "جديد";
+      const newStatus = clean(l_statusSelect?.value) || oldStatus;
+      const noteText  = clean(l_noteAdd?.value);
+      const isFinal = (oldStatus === "مقبول" || oldStatus === "مرفوض");
+      const isUnlocked = LEADER_UNLOCKED.has(id);
+
+      const okTransition = isAllowedTransition(oldStatus, newStatus, isUnlocked);
+      if(!okTransition){
+        l_saveHint.textContent = "🚫 حركة غير مسموحة حسب التسلسل.";
+        setStatusPillValue(l_statusPill, oldStatus);
+        setLeaderOptionsByPhase(oldStatus);
+        return;
+      }
+      if(newStatus === oldStatus && !noteText){ l_saveHint.textContent = "— لا يوجد تغييرات"; return; }
+      if(isFinal){
+        if(!isUnlocked){ l_saveHint.textContent = "🔒 اضغط (تعديل الحالة) ثم أدخل كلمة المرور."; return; }
+        if(newStatus === oldStatus){ l_saveHint.textContent = "— اختر حالة مختلفة أولًا."; return; }
+        if(!noteText){
+          l_saveHint.textContent = "✳️ السبب إلزامي عند التعديل بعد القبول/الرفض.";
+          l_noteAdd.disabled = false; l_noteAdd.focus();
+          return;
+        }
+      }
+
+      l_saveBtn.disabled = true;
+      l_saveHint.textContent = "جارٍ الحفظ…";
+      try{
+        const baseUpdate = {
+          status: newStatus, updatedAt: serverTimestamp(),
+          updatedByUid: CURRENT_PROFILE.uid || "", updatedByName: CURRENT_PROFILE.name || "", updatedByEmail: CURRENT_PROFILE.email || ""
+        };
+        if((newStatus === "مقبول" || newStatus === "مرفوض") && !serverItem.finalDecisionAt){
+          baseUpdate.finalDecisionAt = serverTimestamp();
+        }
+        const usedFinalEditNow = (isFinal && newStatus !== oldStatus);
+        if(usedFinalEditNow){
+          baseUpdate.finalEditUsed = true;
+          baseUpdate.finalEditAt = serverTimestamp();
+          baseUpdate.finalEditBy = { uid: CURRENT_PROFILE.uid || "", name: CURRENT_PROFILE.name || "", email: CURRENT_PROFILE.email || "" };
+        }
+        await update(ref(db, `LeaderData/${id}`), baseUpdate);
+
+        const histRef = push(ref(db, `LeaderData/${id}/history`));
+        await update(histRef, {
+          to: newStatus, from: oldStatus, at: serverTimestamp(),
+          byUid: CURRENT_PROFILE.uid || "", byName: CURRENT_PROFILE.name || "", byEmail: CURRENT_PROFILE.email || "",
+          note: noteText || ""
+        });
+
+        item.status = newStatus;
+        item.updatedAt = Date.now();
+        item.history = item.history && typeof item.history === "object" ? item.history : {};
+        const localKey = `local_${Date.now()}`;
+        item.history[localKey] = {
+          to: newStatus, from: oldStatus, at: Date.now(),
+          byName: CURRENT_PROFILE.name || "", byEmail: CURRENT_PROFILE.email || "", note: noteText || ""
+        };
+        if(usedFinalEditNow){ item.finalEditUsed = true; LEADER_UNLOCKED.delete(id); }
+
+        setStatusPillValue(l_statusPill, newStatus);
+        l_updatedAt.textContent = formatDate(item.updatedAt);
+        renderLeaderHistory(item);
+        renderLeaderTable();
+        l_noteAdd.value = "";
+
+        if(usedFinalEditNow){
+          l_saveHint.textContent = `✅ تم الحفظ. ${LOCK_MSG}`;
+          applyLeaderFinalLockUI(newStatus);
+        }else{
+          l_saveHint.textContent = "✅ تم الحفظ";
+          setLeaderOptionsByPhase(clean(newStatus) || "جديد");
+        }
+      }catch(err){
+        console.error(err);
+        l_saveHint.textContent = "❌ فشل الحفظ (Permission Denied أو Rules)";
+      }finally{
+        l_saveBtn.disabled = false;
+      }
+    });
+
+    leaderSearch?.addEventListener("input", renderLeaderTable);
+    leaderStatusFilter?.addEventListener("change", renderLeaderTable);
+    leaderCommitteeFilter?.addEventListener("change", renderLeaderTable);
+
+    $("leaderSelectAll")?.addEventListener("change", (e)=>{
+      const checked = e.target.checked;
+      LEADER_LAST_FILTERED.forEach(item=>{
+        if(checked) LEADER_SELECTED.add(item.id);
+        else LEADER_SELECTED.delete(item.id);
+      });
+      renderLeaderTable();
+    });
+    $("leaderClearSelectionBtn")?.addEventListener("click", ()=>{
+      LEADER_SELECTED.clear();
+      renderLeaderTable();
+    });
+
+    function refreshLeaderModalIfOpen(){
+      if(!CURRENT_LEADER_ID) return;
+      if(leaderModal.style.display !== "flex") return;
+      const item = LEADER_MAP.get(CURRENT_LEADER_ID);
+      if(!item) return;
+      setStatusPillValue(l_statusPill, item.status);
+      l_updatedAt.textContent = formatDate(item.updatedAt);
+      renderLeaderHistory(item);
+      if(isFinalLocked(item)){ applyLeaderFinalLockUI(item.status); return; }
+      const s = clean(item.status) || "جديد";
+      const isFinal = (s === "مقبول" || s === "مرفوض");
+      if(isFinal){
+        if(!LEADER_UNLOCKED.has(item.id)){
+          setLeaderOptionsByPhase(s);
+          l_unlockBtn.style.display = "inline-flex";
+          applyNoteUI(l_noteAdd, l_noteReqStar, {disabled:true, placeholder:"اضغط (تعديل الحالة) لإدخال كلمة المرور."});
+        }
+      }else{
+        setLeaderOptionsByPhase(s);
+        l_unlockBtn.style.display = "none";
+        applyNoteUI(l_noteAdd, l_noteReqStar, {disabled:false, placeholder:"ملاحظة اختيارية…"});
+      }
+    }
+
+    // ================= PROJECTS (المشاريع) =================
+    const projectsBody = $("projectsBody");
+    const projectsHint = $("projectsHint");
+    const projectSearch = $("projectSearch");
+    const projectAddBtn = $("projectAddBtn");
+
+    const projectModal = $("projectModal");
+    const projectCloseX = $("projectCloseX");
+    const projectModalTitle = $("projectModalTitle");
+    const proj_title = $("proj_title");
+    const proj_date = $("proj_date");
+    const proj_details = $("proj_details");
+    const proj_assigned = $("proj_assigned");
+    const projectSaveBtn = $("projectSaveBtn");
+    const projectCancelBtn = $("projectCancelBtn");
+    const projectSaveHint = $("projectSaveHint");
+
+    let PROJECTS_LIST = [];
+    let PROJECTS_MAP = new Map();
+    let CURRENT_PROJECT_ID = null;
+
+    function buildProjectsList(obj){
+      const data = obj || {};
+      const arr = Object.entries(data).map(([id, d])=>({
+        id,
+        title: d?.title || "",
+        date: d?.date || null,
+        details: d?.details || "",
+        assignedTo: d?.assignedTo || "",
+        createdAt: d?.createdAt || 0
+      }));
+      arr.sort((a,b)=> (readTs(b.date) || readTs(b.createdAt) || 0) - (readTs(a.date) || readTs(a.createdAt) || 0));
+      PROJECTS_LIST = arr;
+      PROJECTS_MAP = new Map();
+      arr.forEach(x=> PROJECTS_MAP.set(x.id, x));
+    }
+
+    function projectMatches(item){
+      const q = toLower(projectSearch?.value);
+      if(!q) return true;
+      const hay = [item.title, item.details, item.assignedTo].map(toLower).join(" | ");
+      return hay.includes(q);
+    }
+
+    function renderProjectsTable(){
+      if(!projectsBody) return;
+      const filtered = PROJECTS_LIST.filter(projectMatches);
+      if(navProjectsCount) navProjectsCount.textContent = `${PROJECTS_LIST.length}`;
+      if(projectsHint) projectsHint.textContent = `عدد المشاريع : ${filtered.length}`;
+      if(filtered.length === 0){
+        projectsBody.innerHTML = `<tr><td colspan="5" class="muted">لا توجد مشاريع بعد.</td></tr>`;
+        return;
+      }
+      projectsBody.innerHTML = filtered.map(item=>`
+        <tr>
+          <td style="font-weight:1000; color:var(--diwan-2);">${escapeHtml(safeText(item.title))}</td>
+          <td>${item.date ? formatDate(item.date) : '<span class="muted">—</span>'}</td>
+          <td class="projDetails">${escapeHtml(safeText(item.details))}</td>
+          <td>${clean(item.assignedTo) ? `<span class="projTag"><i class="fa-regular fa-user"></i> ${escapeHtml(item.assignedTo)}</span>` : '<span class="muted">غير محدد</span>'}</td>
+          <td>
+            <button class="viewBtn" data-pedit="${escapeAttr(item.id)}" style="margin-inline-end:6px;"><i class="fa-solid fa-pen"></i> تعديل</button>
+            <button class="btn danger small" data-pdel="${escapeAttr(item.id)}"><i class="fa-solid fa-trash"></i> حذف</button>
+          </td>
+        </tr>
+      `).join("");
+
+      projectsBody.querySelectorAll("[data-pedit]").forEach(btn=>{
+        btn.addEventListener("click", ()=> openProjectModal(btn.getAttribute("data-pedit")));
+      });
+      projectsBody.querySelectorAll("[data-pdel]").forEach(btn=>{
+        btn.addEventListener("click", async ()=>{
+          const id = btn.getAttribute("data-pdel");
+          const item = PROJECTS_MAP.get(id);
+          if(!item) return;
+          if(!confirm(`سيتم حذف مشروع "${item.title || id}" نهائيًا. هل أنت متأكد؟`)) return;
+          try{
+            await remove(ref(db, `projects/${id}`));
+          }catch(err){
+            console.error(err);
+            alert("تعذر حذف المشروع (تأكد من Rules).");
+          }
+        });
+      });
+    }
+
+    function dateInputValue(ts){
+      const ms = readTs(ts);
+      if(!ms) return "";
+      const d = new Date(Number(ms));
+      if(Number.isNaN(d.getTime())) return "";
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const dd = String(d.getDate()).padStart(2,"0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function openProjectModal(id){
+      CURRENT_PROJECT_ID = id || null;
+      const item = id ? PROJECTS_MAP.get(id) : null;
+      projectModalTitle.textContent = item ? "تعديل مشروع" : "إضافة مشروع";
+      proj_title.value = item ? (item.title || "") : "";
+      proj_date.value = item ? dateInputValue(item.date) : "";
+      proj_details.value = item ? (item.details || "") : "";
+      proj_assigned.value = item ? (item.assignedTo || "") : "";
+      projectSaveHint.textContent = "";
+      projectModal.style.display = "flex";
+    }
+    function closeProjectModal(){
+      projectModal.style.display = "none";
+      CURRENT_PROJECT_ID = null;
+    }
+
+    projectAddBtn?.addEventListener("click", ()=> openProjectModal(null));
+    projectCloseX?.addEventListener("click", closeProjectModal);
+    projectCancelBtn?.addEventListener("click", closeProjectModal);
+    projectModal?.addEventListener("click", (e)=>{ if(e.target === projectModal) closeProjectModal(); });
+    document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && projectModal?.style.display === "flex") closeProjectModal(); });
+
+    projectSaveBtn?.addEventListener("click", async ()=>{
+      const title = clean(proj_title.value);
+      if(!title){
+        projectSaveHint.textContent = "اسم المشروع إلزامي.";
+        proj_title.focus();
+        return;
+      }
+      const dateVal = proj_date.value ? new Date(proj_date.value + "T00:00:00").getTime() : null;
+      const details = clean(proj_details.value);
+      const assignedTo = clean(proj_assigned.value);
+
+      projectSaveBtn.disabled = true;
+      projectSaveHint.textContent = "جارٍ الحفظ…";
+      try{
+        const payload = {
+          title, date: dateVal, details, assignedTo: assignedTo || null,
+          updatedAt: serverTimestamp(),
+          updatedByUid: CURRENT_PROFILE.uid || "",
+          updatedByName: CURRENT_PROFILE.name || ""
+        };
+        if(CURRENT_PROJECT_ID){
+          await update(ref(db, `projects/${CURRENT_PROJECT_ID}`), payload);
+        }else{
+          payload.createdAt = serverTimestamp();
+          payload.createdByUid = CURRENT_PROFILE.uid || "";
+          payload.createdByName = CURRENT_PROFILE.name || "";
+          await set(push(ref(db, "projects")), payload);
+        }
+        projectSaveHint.textContent = "✅ تم الحفظ";
+        closeProjectModal();
+      }catch(err){
+        console.error(err);
+        projectSaveHint.textContent = "❌ فشل الحفظ (تأكد من Rules الخاصة بـ projects)";
+      }finally{
+        projectSaveBtn.disabled = false;
+      }
+    });
+
+    projectSearch?.addEventListener("input", renderProjectsTable);
+
+    function bindProjectsLive(){
+      const q = query(ref(db, "projects"), orderByChild("createdAt"), limitToLast(500));
+      onValue(q, (snap)=>{
+        buildProjectsList(snap.val() || {});
+        renderProjectsTable();
+      }, (err)=>{
+        console.error("[ADMIN] projects onValue error:", err);
+        if(projectsBody) projectsBody.innerHTML = `<tr><td colspan="5" style="color:var(--danger); font-weight:1000;">فشل تحميل المشاريع (Permission Denied).</td></tr>`;
+      });
+    }
+
+    // ================= EXPORT TO EXCEL (XLSX) =================
+    const exportModal = $("exportModal");
+    const exportCloseX = $("exportCloseX");
+    const exportCommitteeSelect = $("exportCommitteeSelect");
+    const exportConfirmBtn = $("exportConfirmBtn");
+    const exportCancelBtn = $("exportCancelBtn");
+    const exportHint = $("exportHint");
+
+    let EXPORT_CONTEXT = "join";
+
+    // ✅ إنشاء وتنزيل ملف xlsx حقيقي (بدل CSV) — الورقة من اليمين لليسار
+    function downloadXLSX(filename, rows, sheetName){
+      if(typeof XLSX === "undefined"){
+        throw new Error("مكتبة XLSX لم يتم تحميلها (تحقق من الاتصال بالإنترنت).");
+      }
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      // عرض الأعمدة حسب أطول محتوى (بحد أقصى)
+      const colCount = rows.reduce((m,r)=> Math.max(m, r.length), 0);
+      const cols = [];
+      for(let c=0; c<colCount; c++){
+        let w = 10;
+        for(const r of rows){
+          const len = String(r[c] ?? "").split("\n").reduce((m,l)=> Math.max(m, l.length), 0);
+          if(len > w) w = len;
+        }
+        cols.push({ wch: Math.min(w + 2, 50) });
+      }
+      ws["!cols"] = cols;
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      const safeSheet = (sheetName || "Sheet1").replace(/[\[\]:*?\/\\]/g, " ").slice(0,31);
+      XLSX.utils.book_append_sheet(wb, ws, safeSheet);
+      XLSX.writeFile(wb, filename);
+    }
+    function committeeSuffix(val){
+      return (val && val !== "all") ? val.replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, "_") : "كل_اللجان";
+    }
+
+    // ---- بناء الصفوف (تُستخدم في التصدير) ----
+    const JOIN_FULL_HEADERS = [
+      "رقم الطلب","الاسم","البريد","الجوال","رقم الهوية","التخصص","المستوى الدراسي","الرقم الجامعي",
+      "طالب/خريج جامعة الملك سعود","اللجنة","الرغبة/الفريق","الحالة","تاريخ التقديم","آخر تحديث",
+      "الخبرة التطوعية","رابط السيرة الذاتية","ترشيح للقيادة","الموافقة على مشاركة البيانات",
+      "إجابات أسئلة اللجنة","سبب الرفض"
+    ];
+    function joinFullRows(list){
+      const out = [JOIN_FULL_HEADERS];
+      list.forEach(item=>{
+        const answersText = (item.committeeAnswers || [])
+          .map(a => `${a.question}: ${a.answer}`).join("\n");
+        out.push([
+          item.id, item.name, item.email, item.phone, item.nationalId, item.major, item.academicLevel, item.universityId,
+          item.isKsu, item.committee, item.subTeam, item.status,
+          formatDate(item.createdAt), formatDate(item.updatedAt),
+          item.volunteerExperience, item.cvLink,
+          item.leadershipNomination ? "نعم" : "لا",
+          item.dataConsent ? "نعم" : "لا",
+          answersText,
+          extractLatestNoteForStatus(item, "مرفوض")
+        ]);
+      });
+      return out;
+    }
+
+    // ✅ بيانات المسجلين: كل البيانات الشخصية بدون إجابات أسئلة اللجنة
+    const REG_HEADERS = [
+      "رقم الطلب","الاسم","البريد","الجوال","رقم الهوية","التخصص","المستوى الدراسي","الرقم الجامعي",
+      "طالب/خريج جامعة الملك سعود","اللجنة","الرغبة/الفريق","الحالة","تاريخ التقديم",
+      "الخبرة التطوعية","رابط السيرة الذاتية","ترشيح للقيادة","الموافقة على مشاركة البيانات"
+    ];
+    function registrantsRows(list){
+      const out = [REG_HEADERS];
+      list.forEach(item=>{
+        out.push([
+          item.id, item.name, item.email, item.phone, item.nationalId, item.major, item.academicLevel, item.universityId,
+          item.isKsu, item.committee, item.subTeam, item.status, formatDate(item.createdAt),
+          item.volunteerExperience, item.cvLink,
+          item.leadershipNomination ? "نعم" : "لا",
+          item.dataConsent ? "نعم" : "لا"
+        ]);
+      });
+      return out;
+    }
+
+    // ✅ صفوف قوقل شيت: البيانات الأساسية للمستخدمين فقط
+    //    (بدون: سبب الرفض / الحالة / رقم الطلب / التواريخ / الترشيح / الموافقة / إجابات اللجنة)
+    const SHEET_HEADERS = [
+      "الاسم","البريد","الجوال","رقم الهوية","التخصص","المستوى الدراسي","الرقم الجامعي",
+      "طالب/خريج جامعة الملك سعود","اللجنة","الرغبة/الفريق"
+    ];
+    function sheetRows(list){
+      const out = [SHEET_HEADERS];
+      list.forEach(item=>{
+        out.push([
+          item.name, item.email, item.phone, item.nationalId, item.major, item.academicLevel, item.universityId,
+          item.isKsu, item.committee, item.subTeam
+        ]);
+      });
+      return out;
+    }
+
+    function leaderRows(list){
+      const out = [["رقم الطلب","الاسم","البريد","الجوال","اللجنة / الفريق","الحالة","تاريخ التقديم","آخر تحديث"]];
+      list.forEach(item=>{
+        out.push([item.id, item.name, item.email, item.phone, item.committee, item.status, formatDate(item.createdAt), formatDate(item.updatedAt)]);
+      });
+      return out;
+    }
+
+    function membersRows(list){
+      const out = [["الاسم","البريد","الجوال","اللجنة","الحالة","القائد/القادة","آخر إضافة"]];
+      list.forEach(m=>{
+        out.push([m.name, m.email, m.phone, m.team, m.status, m.leadersText || "", formatDate(m.lastCreatedAt)]);
+      });
+      return out;
+    }
+
+    function ordersRows(list){
+      const out = [["رقم الطلب","الاسم","البريد","الموضوع","الرسالة","الحالة","المستلم","بريد المستلم","تاريخ الإرسال","آخر تحديث","الرد النهائي"]];
+      list.forEach(item=>{
+        const s = (item.status || "new").toLowerCase();
+        const frText = (item.finalReply && item.finalReply.text !== undefined) ? item.finalReply.text : item.finalReplyText;
+        out.push([
+          item.id, item.name, item.email, item.subject, item.message,
+          STATUS_LABEL[s] || s, item.assignedName || "", item.assignedEmail || "",
+          formatDate(item.createdAt), formatDate(item.updatedAt), clean(frText)
+        ]);
+      });
+      return out;
+    }
+
+    function projectsRows(list){
+      const out = [["اسم المشروع","التاريخ","التفاصيل","المسؤول"]];
+      list.forEach(p=>{
+        out.push([p.title, p.date ? formatDate(p.date) : "", p.details, p.assignedTo || ""]);
+      });
+      return out;
+    }
+
+    // ---- تصدير طلبات الانضمام ----
+    function exportJoinRows(rows, filenameSuffix){
+      downloadXLSX(`طلبات_الانضمام_${filenameSuffix}.xlsx`, joinFullRows(rows), "طلبات الانضمام");
+    }
+    function exportJoinCSV(committeeVal){
+      let rows = JOIN_LIST;
+      if(committeeVal && committeeVal !== "all") rows = rows.filter(x => clean(x.committee) === committeeVal);
+      exportJoinRows(rows, committeeSuffix(committeeVal));
+    }
+    function exportJoinSelected(){
+      const rows = JOIN_LIST.filter(x => JOIN_SELECTED.has(x.id));
+      exportJoinRows(rows, `محدد_${rows.length}_أشخاص`);
+    }
+
+    // ---- ✅ تصدير بيانات المسجلين ----
+    joinRegistrantsBtn?.addEventListener("click", ()=>{
+      try{
+        let rows, suffix;
+        if(JOIN_SELECTED.size > 0){
+          rows = JOIN_LIST.filter(x => JOIN_SELECTED.has(x.id));
+          suffix = `محدد_${rows.length}_أشخاص`;
+        }else{
+          rows = JOIN_LAST_FILTERED.length ? JOIN_LAST_FILTERED : JOIN_LIST.filter(joinMatches);
+          suffix = `${rows.length}_مسجل`;
+        }
+        if(!rows.length){
+          if(joinHint) joinHint.textContent = "لا توجد بيانات لتصديرها.";
+          return;
+        }
+        downloadXLSX(`بيانات_المسجلين_${suffix}.xlsx`, registrantsRows(rows), "بيانات المسجلين");
+      }catch(err){
+        console.error(err);
+        alert("تعذر إنشاء ملف Excel: " + (err?.message || err));
+      }
+    });
+
+    // ---- تصدير القادة ----
+    function exportLeaderRows(rows, filenameSuffix){
+      downloadXLSX(`بيانات_القادة_${filenameSuffix}.xlsx`, leaderRows(rows), "بيانات القادة");
+    }
+    function exportLeaderCSV(committeeVal){
+      let rows = LEADER_LIST;
+      if(committeeVal && committeeVal !== "all") rows = rows.filter(x => clean(x.committee) === committeeVal);
+      exportLeaderRows(rows, committeeSuffix(committeeVal));
+    }
+    function exportLeaderSelected(){
+      const rows = LEADER_LIST.filter(x => LEADER_SELECTED.has(x.id));
+      exportLeaderRows(rows, `محدد_${rows.length}_أشخاص`);
+    }
+
+    function currentExportSelectedSet(){ return EXPORT_CONTEXT === "leader" ? LEADER_SELECTED : JOIN_SELECTED; }
+
+    function openExportModal(context){
+      EXPORT_CONTEXT = context;
+      if(exportCommitteeSelect){
+        const list = (context === "leader") ? COMMITTEE_LIST : JOIN_COMMITTEE_LIST;
+        exportCommitteeSelect.innerHTML = `<option value="all">كل اللجان</option>` +
+          list.map(c=>`<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("");
+      }
+      const selectedCount = currentExportSelectedSet().size;
+      const exportSelectedCount = $("exportSelectedCount");
+      const exportModeSelected = $("exportModeSelected");
+      const exportModeCommittee = $("exportModeCommittee");
+      if(exportSelectedCount) exportSelectedCount.textContent = `${selectedCount}`;
+      if(exportModeSelected){
+        exportModeSelected.disabled = selectedCount === 0;
+        if(selectedCount > 0){
+          exportModeSelected.checked = true;
+          if(exportCommitteeSelect) exportCommitteeSelect.disabled = true;
+        }else{
+          if(exportModeCommittee) exportModeCommittee.checked = true;
+          if(exportCommitteeSelect) exportCommitteeSelect.disabled = false;
+        }
+      }
+      if(exportHint) exportHint.textContent = "";
+      if(exportModal) exportModal.style.display = "flex";
+    }
+    function closeExportModal(){ if(exportModal) exportModal.style.display = "none"; }
+
+    document.querySelectorAll('input[name="exportMode"]').forEach(radio=>{
+      radio.addEventListener("change", ()=>{
+        const mode = document.querySelector('input[name="exportMode"]:checked')?.value || "committee";
+        if(exportCommitteeSelect) exportCommitteeSelect.disabled = (mode === "selected");
+      });
+    });
+
+    joinExportBtn?.addEventListener("click", ()=> openExportModal("join"));
+    leaderExportBtn?.addEventListener("click", ()=> openExportModal("leader"));
+    exportCloseX?.addEventListener("click", closeExportModal);
+    exportCancelBtn?.addEventListener("click", closeExportModal);
+    exportModal?.addEventListener("click", (e)=>{ if(e.target === exportModal) closeExportModal(); });
+    document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && exportModal?.style.display === "flex") closeExportModal(); });
+
+    exportConfirmBtn?.addEventListener("click", ()=>{
+      const mode = document.querySelector('input[name="exportMode"]:checked')?.value || "committee";
+      try{
+        if(mode === "selected"){
+          const selectedSet = currentExportSelectedSet();
+          if(selectedSet.size === 0){
+            if(exportHint) exportHint.textContent = "لم يتم تحديد أي عنصر من الجدول.";
+            return;
+          }
+          if(EXPORT_CONTEXT === "leader") exportLeaderSelected(); else exportJoinSelected();
+        }else{
+          const val = clean(exportCommitteeSelect?.value || "all");
+          if(EXPORT_CONTEXT === "leader") exportLeaderCSV(val); else exportJoinCSV(val);
+        }
+        closeExportModal();
+      }catch(err){
+        console.error(err);
+        if(exportHint) exportHint.textContent = "❌ تعذر إنشاء ملف التصدير.";
+      }
+    });
+
+    // ================= GOOGLE SHEETS SYNC =================
+    const GS_URL_KEY = "admin_gs_webapp_url";
+    const GS_SHEET_KEY = "admin_gs_sheet_url";
+
+    const gsBtn = $("gsBtn");
+    const gsModal = $("gsModal");
+    const gsCloseX = $("gsCloseX");
+    const gsUrl = $("gsUrl");
+    const gsSheetUrl = $("gsSheetUrl");
+    const gsAdminKey = $("gsAdminKey");
+    const GS_KEY_KEY = "admin_gs_admin_key";
+    const gsHint = $("gsHint");
+    const gsSyncBtn = $("gsSyncBtn");
+    const gsSaveBtn = $("gsSaveBtn");
+    const gsOpenBtn = $("gsOpenBtn");
+    const gsCopyBtn = $("gsCopyBtn");
+    const gsCode = $("gsCode");
+
+    function lsGet(k){ try{ return localStorage.getItem(k) || ""; }catch{ return ""; } }
+    function lsSet(k,v){ try{ localStorage.setItem(k, v); }catch{} }
+
+    function openGsModal(){
+      gsUrl.value = lsGet(GS_URL_KEY);
+      gsSheetUrl.value = lsGet(GS_SHEET_KEY);
+      gsAdminKey.value = lsGet(GS_KEY_KEY);
+      gsHint.textContent = "";
+      gsModal.style.display = "flex";
+    }
+    function closeGsModal(){ gsModal.style.display = "none"; }
+
+    function saveGsLinks(){
+      const u = clean(gsUrl.value);
+      const s = clean(gsSheetUrl.value);
+      if(u && !/^https:\/\/script\.google\.com\/(macros\/s\/|a\/)/i.test(u)){
+        gsHint.textContent = "❌ الرابط غير صحيح — يجب أن يبدأ بـ https://script.google.com/macros/s/";
+        return false;
+      }
+      lsSet(GS_URL_KEY, u);
+      lsSet(GS_SHEET_KEY, s);
+      lsSet(GS_KEY_KEY, clean(gsAdminKey.value));
+      gsHint.textContent = "✅ تم حفظ الروابط";
+      return true;
+    }
+
+    // ✅ يُنقل فقط البيانات الأساسية للمسجلين — كل لجنة في ورقة مستقلة
+    function buildAllSheetsPayload(){
+      const byCommittee = new Map();
+      JOIN_COMMITTEE_LIST.forEach(c => byCommittee.set(c, []));   // اللجان المعروفة حتى لو فارغة
+      // ✅ كل الطلبات (الأقدم أولًا ليتوافق مع الإضافة التلقائية للطلبات الجديدة في آخر الورقة)
+      [...JOIN_LIST].sort((a,b)=> (readTs(a.createdAt)||0) - (readTs(b.createdAt)||0)).forEach(item=>{
+        const c = clean(item.committee) || "بدون لجنة";
+        if(!byCommittee.has(c)) byCommittee.set(c, []);
+        byCommittee.get(c).push(item);
+      });
+      if(byCommittee.has("بدون لجنة") && byCommittee.get("بدون لجنة").length === 0) byCommittee.delete("بدون لجنة");
+
+      return [...byCommittee.entries()].map(([name, list])=>{
+        const rows = sheetRows(list);
+        const w = rows.reduce((m,r)=> Math.max(m, r.length), 0);
+        return {
+          name: name.slice(0,100),
+          rows: rows.map(r=>{
+            const row = r.map(v => (v===null || v===undefined) ? "" : String(v));
+            while(row.length < w) row.push("");
+            return row;
+          })
+        };
+      });
+    }
+
+    async function syncToGoogleSheet(){
+      if(!saveGsLinks()) return;
+      const url = clean(gsUrl.value);
+      if(!url){ gsHint.textContent = "الصق رابط Web app أولاً."; gsUrl.focus(); return; }
+      if(!clean(gsAdminKey.value)){ gsHint.textContent = "اكتب مفتاح المزامنة ADMIN_KEY."; gsAdminKey.focus(); return; }
+      gsSyncBtn.disabled = true;
+      gsHint.textContent = "جارٍ نقل البيانات…";
+      try{
+        const sheets = buildAllSheetsPayload();
+        // text/plain + no-cors لتجنب مشاكل CORS مع Apps Script
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "sync", key: clean(gsAdminKey.value), sheets, sentAt: Date.now(), sentBy: CURRENT_PROFILE.email || "" })
+        });
+        const total = sheets.reduce((n,s)=> n + Math.max(0, s.rows.length - 1), 0);
+        gsHint.textContent = `✅ تم الإرسال (${total} سجل في ${sheets.length} أوراق). افتح الشيت للتأكد.`;
+      }catch(err){
+        console.error(err);
+        gsHint.textContent = "❌ فشل الإرسال — تأكد من الرابط ومن نشر التطبيق لـ (أي شخص).";
+      }finally{
+        gsSyncBtn.disabled = false;
+      }
+    }
+
+    gsBtn?.addEventListener("click", openGsModal);
+    gsCloseX?.addEventListener("click", closeGsModal);
+    gsModal?.addEventListener("click", (e)=>{ if(e.target === gsModal) closeGsModal(); });
+    document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && gsModal?.style.display === "flex") closeGsModal(); });
+    gsSaveBtn?.addEventListener("click", saveGsLinks);
+    gsSyncBtn?.addEventListener("click", syncToGoogleSheet);
+    gsOpenBtn?.addEventListener("click", ()=>{
+      const s = clean(gsSheetUrl.value) || lsGet(GS_SHEET_KEY);
+      if(!/^https?:\/\//i.test(s)){ gsHint.textContent = "أدخل رابط ملف الشيت أولاً."; return; }
+      lsSet(GS_SHEET_KEY, s);
+      window.open(s, "_blank", "noopener");
+    });
+    gsCopyBtn?.addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText(gsCode.value);
+        gsHint.textContent = "✅ تم نسخ الكود";
+      }catch{
+        gsCode.select();
+        document.execCommand("copy");
+        gsHint.textContent = "✅ تم نسخ الكود";
+      }
+    });
+
+    // ================= STATISTICS =================
+    const STAT_STATUSES = [
+      {key:"جديد", cls:"st-new", label:"جديد"},
+      {key:"قيد المراجعة", cls:"st-review", label:"قيد المراجعة"},
+      {key:"مقابلة", cls:"st-interview", label:"مقابلة"},
+      {key:"مقبول", cls:"st-accept", label:"مقبول"},
+      {key:"مرفوض", cls:"st-reject", label:"مرفوض"},
+      {key:"منسحب", cls:"st-withdraw", label:"منسحب"},
+    ];
+
+    function emptyCounts(){
+      return { "جديد":0, "قيد المراجعة":0, "مقابلة":0, "مقبول":0, "مرفوض":0, "منسحب":0 };
+    }
+
+    function computeStatusCounts(list){
+      const counts = emptyCounts();
+      list.forEach(item=>{
+        const s = clean(item.status) || "جديد";
+        if(counts[s] === undefined) counts[s] = 0;
+        counts[s]++;
+      });
+      return counts;
+    }
+
+    function computeCommitteeBreakdown(list, field, seedList){
+      field = field || "committee";
+      const map = new Map();
+      (seedList || COMMITTEE_LIST).forEach(name=>{
+        map.set(name, { total:0, counts: emptyCounts() });
+      });
+      list.forEach(item=>{
+        const raw = clean(item[field]);
+        if(!raw || raw === "-") return;
+        const committee = raw;
+        const s = clean(item.status) || "جديد";
+        if(!map.has(committee)){
+          map.set(committee, { total:0, counts: emptyCounts() });
+        }
+        const rec = map.get(committee);
+        rec.total++;
+        if(rec.counts[s] === undefined) rec.counts[s] = 0;
+        rec.counts[s]++;
+      });
+      return [...map.entries()].sort((a,b)=>{
+        if(b[1].total !== a[1].total) return b[1].total - a[1].total;
+        return a[0].localeCompare(b[0], "ar");
+      });
+    }
+
+    function statCardsHTML(counts, total, hiddenKeys){
+      hiddenKeys = hiddenKeys || [];
+      const totalCard = `
+        <div class="statCard total">
+          <div class="statNum">${total}</div>
+          <div class="statLabel"><i class="fa-solid fa-layer-group"></i> إجمالي الطلبات</div>
+        </div>`;
+      const rest = STAT_STATUSES.filter(s=> !hiddenKeys.includes(s.key)).map(s=>`
+        <div class="statCard ${s.cls}">
+          <div class="statNum">${counts[s.key] || 0}</div>
+          <div class="statLabel">${s.label}</div>
+        </div>
+      `).join("");
+      return totalCard + rest;
+    }
+
+    function committeeBarsHTML(breakdown){
+      if(!breakdown.length) return `<div class="muted" style="padding:10px 4px;">لا توجد بيانات بعد.</div>`;
+      const grandTotal = breakdown.reduce((sum, [, rec]) => sum + rec.total, 0);
+      const maxTotal = Math.max(1, ...breakdown.map(([, rec]) => rec.total));
+      return breakdown.map(([name, rec])=>{
+        const fillPct = (rec.total / maxTotal) * 100;
+        const overallPct = grandTotal > 0 ? Math.round((rec.total / grandTotal) * 100) : 0;
+        if(rec.total === 0){
+          return `
+            <div class="barRow">
+              <div class="barName">${escapeHtml(name)}</div>
+              <div class="barTrack"><div class="barFill zero"></div></div>
+              <div class="barTotal">0<span class="barPct">0%</span></div>
+            </div>
+          `;
+        }
+        const segs = STAT_STATUSES.map(s=>{
+          const n = rec.counts[s.key] || 0;
+          if(n <= 0) return "";
+          const segPct = (n / rec.total) * 100;
+          return `<div class="barSeg ${s.cls}" style="width:${segPct}%;" title="${s.label}: ${n}"></div>`;
+        }).join("");
+        return `
+          <div class="barRow">
+            <div class="barName">${escapeHtml(name)}</div>
+            <div class="barTrack"><div class="barFill" style="width:${fillPct}%;">${segs}</div></div>
+            <div class="barTotal">${rec.total}<span class="barPct">${overallPct}%</span></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStats(){
+      const joinCounts = computeStatusCounts(JOIN_LIST);
+      const joinTotal = JOIN_LIST.length;
+      const joinCardsEl = $("statsJoinCards");
+      if(joinCardsEl) joinCardsEl.innerHTML = statCardsHTML(joinCounts, joinTotal);
+      const statsJoinHint = $("statsJoinHint");
+      if(statsJoinHint) statsJoinHint.textContent = `إجمالي طلبات الانضمام : ${joinTotal}`;
+      const joinCommitteeEl = $("statsJoinByCommittee");
+      if(joinCommitteeEl) joinCommitteeEl.innerHTML = committeeBarsHTML(computeCommitteeBreakdown(JOIN_LIST, "committee", JOIN_COMMITTEE_LIST));
+
+      // بيانات القادة لا تحتوي مرحلة مقابلة → نخفي بطاقتها
+      const leaderCounts = computeStatusCounts(LEADER_LIST);
+      const leaderTotal = LEADER_LIST.length;
+      const leaderCardsEl = $("statsLeaderCards");
+      if(leaderCardsEl) leaderCardsEl.innerHTML = statCardsHTML(leaderCounts, leaderTotal, ["مقابلة"]);
+      const statsLeaderHint = $("statsLeaderHint");
+      if(statsLeaderHint) statsLeaderHint.textContent = `إجمالي سجلات القادة : ${leaderTotal}`;
+      const leaderCommitteeEl = $("statsLeaderByCommittee");
+      if(leaderCommitteeEl) leaderCommitteeEl.innerHTML = committeeBarsHTML(computeCommitteeBreakdown(LEADER_LIST, "committee"));
+    }
+
+    // ====== Idle timeout (مبني على الوقت الفعلي — يتحمل السكون وإغلاق غطاء اللابتوب) ======
+    // المشكلة القديمة: كانت المؤقتات setTimeout/setInterval تتجمّد أثناء السكون، فتبقى الجلسة
+    // مفتوحة لأيام. الحل: نخزّن وقت آخر نشاط (localStorage) ونقارنه بالساعة الحقيقية كل ثانية،
+    // وأيضًا لحظة العودة للتبويب/الاستيقاظ (visibilitychange / focus / pageshow / online).
+    const IDLE_LIMIT_MS = 10 * 60 * 1000;
+    const WARNING_SECONDS = 59;
+    const WARNING_AT_MS = IDLE_LIMIT_MS - (WARNING_SECONDS * 1000);
+    const ACTIVITY_KEY = "sf_last_activity_ts";
+
+    let IDLE_WARNING_ENABLED = true;
+    const CURRENT_UID_REF = ()=> CURRENT_PROFILE.uid;
+    const sessionModal = $("sessionModal");
+    const countdownEl = $("countdown");
+    const extendBtn = $("extendBtn");
+    let idleWatcher = null;
+    let idleLoggingOut = false;
+    let LOGIN_AT = 0;
+    let memLastActivity = 0;
+
+    function getStoredActivity(){
+      try{
+        const v = Number(localStorage.getItem(ACTIVITY_KEY));
+        return (Number.isFinite(v) && v > 0) ? v : 0;
+      }catch{ return 0; }
+    }
+    function setLastActivity(ts){
+      memLastActivity = ts;
+      try{ localStorage.setItem(ACTIVITY_KEY, String(ts)); }catch{}
+    }
+    function clearActivityStamp(){
+      memLastActivity = 0;
+      try{ localStorage.removeItem(ACTIVITY_KEY); }catch{}
+    }
+    function effectiveLastActivity(){
+      return Math.max(getStoredActivity(), memLastActivity, LOGIN_AT);
+    }
+
+    function isSessionModalOpen(){ return !!sessionModal && sessionModal.style.display === "flex"; }
+    function hideSessionModal(){ if(sessionModal) sessionModal.style.display = "none"; }
+    function showSessionModal(){ if(sessionModal) sessionModal.style.display = "flex"; }
+    function updateCountdown(remainingMs){
+      if(countdownEl) countdownEl.textContent = String(Math.max(0, Math.ceil(remainingMs / 1000)));
+    }
+
+    async function forceLogoutFromIdle(){
+      if(idleLoggingOut) return;
+      idleLoggingOut = true;
+      if(idleWatcher){ clearInterval(idleWatcher); idleWatcher = null; }
+      hideSessionModal();
+            clearActivityStamp();
+      try{
+        // لا ننتظر أكثر من 3 ثوانٍ (قد لا تكون الشبكة جاهزة مباشرة بعد الاستيقاظ)
+        await Promise.race([ signOut(auth), new Promise(r => setTimeout(r, 3000)) ]);
+      }catch{}
+      window.location.href = "login.html";
+    }
+
+    // الفحص الأساسي: يقارن الساعة الحقيقية بآخر نشاط
+    function checkIdle(){
+      if(idleLoggingOut || !CURRENT_UID_REF()) return;
+      const idleFor = Date.now() - effectiveLastActivity();
+      if(idleFor >= IDLE_LIMIT_MS){ forceLogoutFromIdle(); return; }
+      if(IDLE_WARNING_ENABLED && idleFor >= WARNING_AT_MS){
+        showSessionModal();
+        updateCountdown(IDLE_LIMIT_MS - idleFor);
+      }else{
+        hideSessionModal(); // نشاط من تبويب آخر ألغى التحذير
+      }
+    }
+
+    // تسجيل نشاط المستخدم
+    function markActivity(){
+      if(idleLoggingOut || !CURRENT_UID_REF()) return;
+      const now = Date.now();
+      // مهم: إذا كان الجهاز نائمًا وانتهت المهلة، أول حركة بعد الاستيقاظ لا تجدد الجلسة
+      if(now - effectiveLastActivity() >= IDLE_LIMIT_MS){ forceLogoutFromIdle(); return; }
+      if(isSessionModalOpen()) return;                 // أثناء التحذير: التمديد بالزر فقط
+      if(now - memLastActivity < 1000) return;         // تخفيف الكتابة في localStorage
+      setLastActivity(now);
+    }
+
+    extendBtn?.addEventListener("click", ()=>{
+      if(idleLoggingOut) return;
+      if(Date.now() - effectiveLastActivity() >= IDLE_LIMIT_MS){ forceLogoutFromIdle(); return; }
+      setLastActivity(Date.now());
+      hideSessionModal();
+    });
+
+    ["mousemove","mousedown","keydown","scroll","touchstart","click"].forEach(evt=>{
+      window.addEventListener(evt, markActivity, { passive:true, capture:true });
+    });
+
+    // عند العودة للتبويب / الاستيقاظ من السكون / رجوع الشبكة → فحص فوري
+    document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkIdle(); });
+    window.addEventListener("focus", checkIdle);
+    window.addEventListener("pageshow", checkIdle);
+    window.addEventListener("online", checkIdle);
+    // تزامن بين التبويبات: نشاط في تبويب آخر يحدّث هذا التبويب
+    window.addEventListener("storage", (e)=>{ if(e.key === ACTIVITY_KEY) checkIdle(); });
+
+    // يُستدعى فور تسجيل الدخول/تحميل الصفحة. يرجع true إذا كانت الجلسة منتهية أصلًا
+    // (مثلاً فتحت التبويب بعد أيام وهو ما زال مسجّل الدخول)
+    function initIdleState(user){
+      LOGIN_AT = Number(user?.metadata?.lastLoginAt) || 0;
+      if(effectiveLastActivity() === 0) setLastActivity(Date.now()); // أول دخول بدون سجل سابق
+      return (Date.now() - effectiveLastActivity()) >= IDLE_LIMIT_MS;
+    }
+    function startIdleTimers(){
+      if(idleWatcher) clearInterval(idleWatcher);
+      idleWatcher = setInterval(checkIdle, 1000);
+      checkIdle();
+    }
+
+    // ================= AUTH GATE =================
+    let USER_PERMS = null;
+    let IS_SUPER_ADMIN = false;
+    let CAN_DELETE_JOIN = false;
+
+    async function loadUserPermissions(uid){
+      try{
+        const snap = await get(ref(db, `users/${uid}/permissions`));
+        return snap.exists() ? (snap.val() || {}) : null;
+      }catch{ return null; }
+    }
+
+    function applyNavPermissions(){
+      if(IS_SUPER_ADMIN) return;
+      const pages = (USER_PERMS && USER_PERMS.pages) || {};
+      const allowOrders  = pages.orders  === true;
+      const allowLeaders = pages.leaders === true;
+      const allowJoin    = pages.join    === true;
+      const allowMembers = pages.members === true;
+      const allowProjects = pages.projects === true;
+      const allowStats   = pages.stats   === true || allowJoin || allowLeaders;
+
+      const navOrdersLink  = document.querySelector('.nav a[data-page="orders"]');
+      const navLeadersLink = document.querySelector('.nav a[data-page="leaders"]');
+      const navJoinLink    = document.querySelector('.nav a[data-page="join"]');
+      const navMembersLink = document.querySelector('.nav a[data-page="members"]');
+      const navProjectsLink = document.querySelector('.nav a[data-page="projects"]');
+      const navStatsLink   = document.querySelector('.nav a[data-page="stats"]');
+
+      if(navOrdersLink)  navOrdersLink.style.display  = allowOrders  ? "" : "none";
+      if(navLeadersLink) navLeadersLink.style.display = allowLeaders ? "" : "none";
+      if(navJoinLink)    navJoinLink.style.display    = allowJoin    ? "" : "none";
+      if(navMembersLink) navMembersLink.style.display = allowMembers ? "" : "none";
+      if(navProjectsLink) navProjectsLink.style.display = allowProjects ? "" : "none";
+      if(navStatsLink)   navStatsLink.style.display   = allowStats   ? "" : "none";
+
+      const order = [
+        ["orders", allowOrders], ["leaders", allowLeaders], ["join", allowJoin],
+        ["members", allowMembers], ["projects", allowProjects], ["stats", allowStats],
+      ];
+      const saved = getSavedPage();
+      const savedAllowed = order.find(([name, ok]) => name === saved && ok);
+      if(!savedAllowed){
+        const first = order.find(([, ok]) => ok);
+        setActivePage(first ? first[0] : "orders");
+      }
+    }
+
+    onAuthStateChanged(auth, async (user)=>{
+      if(!user){
+        if(idleWatcher){ clearInterval(idleWatcher); idleWatcher = null; }
+        showDenied("زائر (غير مسجّل الدخول)");
+        return;
+      }
+
+      const me = await loadMyProfile(user);
+      CURRENT_PROFILE = { name: me.name, email: me.email, uid: user.uid };
+
+      // ✅ إذا انتهت مهلة الخمول (سكون / تبويب قديم) نخرج فورًا
+      if(initIdleState(user)){
+        await forceLogoutFromIdle();
+        return;
+      }
+
+      await loadAllowedUids();
+      IS_SUPER_ADMIN = allowedByUid(user.uid);
+
+      if(!IS_SUPER_ADMIN){ USER_PERMS = await loadUserPermissions(user.uid); }
+      else{ USER_PERMS = null; }
+
+      CAN_DELETE_JOIN = IS_SUPER_ADMIN || (USER_PERMS && USER_PERMS.canDeleteJoin === true);
+      const canEnter = IS_SUPER_ADMIN || (USER_PERMS && USER_PERMS.canAccessAdmin === true);
+
+      if(!canEnter){
+        showDenied(me.label);
+        return;
+      }
+
+      showApp();
+      topHint.textContent = "اهلا بك في مساحتك الخاصة !";
+      // ✅ زر الربط مع قوقل شيت للمسؤول الأعلى فقط
+      if(gsBtn) gsBtn.style.display = IS_SUPER_ADMIN ? "inline-flex" : "none";
+      applyNavPermissions();
+      await loadJoinGate();
+
+      const ordersQ = query(ref(db, "orders"), orderByChild("createdAt"), limitToLast(ORDERS_LIMIT));
+      onValue(ordersQ, (snap)=>{
+        buildList(snap.val() || {});
+        renderTable();
+      }, (err)=>{
+        console.error(err);
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--danger); font-weight:1000;">فشل تحميل الطلبات (Permission Denied).</td></tr>`;
+      });
+
+      const membersQ = query(ref(db, "members"), orderByChild("createdAt"), limitToLast(MEMBERS_LIMIT));
+      onValue(membersQ, (snap)=>{
+        buildMembersAgg(snap.val() || {});
+        fillFilterOptions();
+        renderMembersTable();
+      }, (err)=>{
+        console.error(err);
+        membersBody.innerHTML = `<tr><td colspan="7" style="color:var(--danger); font-weight:1000;">فشل تحميل الأعضاء (Permission Denied).</td></tr>`;
+      });
+
+      const joinQ = query(ref(db, "joinRequests"), orderByChild("createdAt"), limitToLast(ORDERS_LIMIT));
+      onValue(joinQ, (snap)=>{
+        buildJoinList(snap.val() || {});
+        renderJoinTable();
+        refreshJoinModalIfOpen();
+        if(pageStats && pageStats.classList.contains("is-active")) renderStats();
+      }, (err)=>{
+        console.error(err);
+        navJoinCount.textContent = "—";
+        joinBody.innerHTML = `<tr><td colspan="7" style="color:var(--danger); font-weight:1000;">فشل تحميل طلبات الانضمام (Permission Denied).</td></tr>`;
+      });
+
+      const leadersQ = query(ref(db, "LeaderData"), orderByChild("createdAt"), limitToLast(ORDERS_LIMIT));
+      onValue(leadersQ, (snap)=>{
+        buildLeaderList(snap.val() || {});
+        renderLeaderTable();
+        refreshLeaderModalIfOpen();
+        if(pageStats && pageStats.classList.contains("is-active")) renderStats();
+      }, (err)=>{
+        console.error(err);
+        if(navLeadersCount) navLeadersCount.textContent = "—";
+        leaderBody.innerHTML = `<tr><td colspan="7" style="color:var(--danger); font-weight:1000;">فشل تحميل بيانات القادة (Permission Denied).</td></tr>`;
+      });
+
+      bindProjectsLive();
+
+      setActivePage(getSavedPage());
+      applyNavPermissions();
+      startIdleTimers();
+    });
+  </script>
+
+</body>
+</html>
